@@ -45,7 +45,14 @@ Desarrollar una aplicación web extensible para consultar la familia ISO/IEC 291
 
 ### Jonathan Jaguaco
 
-**Pendiente de completar por el integrante.**
+| Campo | Registro |
+|---|---|
+| Usuario GitHub | `JonathanJQ03` |
+| Rol | Responsable de frontend, navegación, autenticación, roles, accesibilidad y CI |
+| Responsabilidades | Arquitectura inicial; interfaz base; autenticación y roles; biblioteca y navegación; accesibilidad; integración continua. |
+| Tareas iniciales aceptadas | Definir la arquitectura inicial; implementar la interfaz base; implementar autenticación y roles; desarrollar la biblioteca y navegación; configurar controles de integración continua; apoyar las revisiones de seguridad y accesibilidad. |
+| Estimación o disponibilidad | Participación durante los tres sprints; entrega de los cambios mediante pull requests dentro de las fechas acordadas. |
+| Compromisos | Trabajar desde ramas actualizadas desde `develop`; incluir documentación y pruebas relacionadas; utilizar mi propia cuenta para los commits; solicitar revisión antes de integrar; no subir secretos ni contenido ISO protegido. |
 
 ### Carlos Caiza
 
@@ -88,6 +95,6 @@ Desarrollar una aplicación web extensible para consultar la familia ISO/IEC 291
 | Integrante | Usuario GitHub | Estado de aprobación | Commit de aceptación |
 |---|---|---|---|
 | Erick Obando | `Tenkenoz` | Aceptado | Pendiente de registrar en esta rama |
-| Jonathan Jaguaco | `JonathanJQ03` | Pendiente | Pendiente de completar por el integrante |
+| Jonathan Jaguaco | `JonathanJQ03` | Aceptado | Pendiente de completar por el integrante |
 | Carlos Caiza | `cdcaiza-5` | Aceptado | Ver commit de aceptación en esta rama |
 | Sebastián Lasso | `Sebaslv1503` | Pendiente | Pendiente de completar por el integrante |
