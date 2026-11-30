@@ -73,3 +73,29 @@ flowchart LR
   style BE fill:#EEEDFE,stroke:#534AB7,stroke-dasharray:6 4,color:#26215C
   linkStyle default stroke:#534AB7,stroke-width:2px
 
+  cat >> docs/evidencias-iso29110/ARQ-01-arquitectura.md << 'EOF'
+
+## Seguridad
+
+La seguridad se aplica en la capa de lógica de negocio (backend). La capa de presentación oculta opciones según el rol, pero no es la que decide: toda acción se valida en el servidor.
+
+### Medidas
+
+| Medida | Cómo se aplica | Requisito |
+|---|---|---|
+| Autenticación | Inicio de sesión con usuario y contraseña; el sistema entrega una sesión o token | RNF-03 |
+| Contraseñas | Se almacenan como hash, nunca en texto plano | RNF-03 |
+| Autorización | Cada petición se valida contra el rol del usuario | RNF-03 |
+| Validación | Los datos recibidos se validan en el servidor antes de procesarse | RF-07 |
+| Secretos | Contraseñas y archivos .env no se suben al repositorio | Plan del equipo |
+| Evidencias | Se admiten archivos o enlaces; se valida el tipo y el tamaño | RF-08 |
+
+### Permisos por rol
+
+| Acción | Administrador | Evaluador | Consultor |
+|---|---|---|---|
+| Consultar biblioteca y fichas | Sí | Sí | Sí |
+| Responder listas de verificación | No | Sí | No |
+| Ver tablero y reportes | Sí | Sí | Sí |
+| Gestionar normas, ítems y usuarios | Sí | No | No |
+EOF
