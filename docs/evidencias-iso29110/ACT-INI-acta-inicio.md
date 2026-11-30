@@ -51,12 +51,33 @@ Desarrollar una aplicación web extensible para consultar la familia ISO/IEC 291
 
 | Campo | Registro |
 |---|---|
+| Nombre | Carlos Caiza |
 | Usuario GitHub | `cdcaiza-5` |
-| Rol | Analista, diseño de datos y contenido |
-| Responsabilidades | Especificación de requisitos y criterios de aceptación; modelo de datos, migraciones y semillas; catálogo de normas, fichas y enlaces oficiales con paráfrasis propia; historial y comparación de evaluaciones; matriz de trazabilidad; manual técnico e instalación en otro equipo. |
-| Tareas iniciales aceptadas | REQ-01 (requisitos y modelo de datos) y esta acta de inicio; revisar los pull requests de Jonathan y comprobar la integridad del contenido. |
-| Estimación o disponibilidad | Trabajo distribuido en los tres sprints, con entrega del pull request los viernes y disponibilidad para revisiones durante la semana. |
-| Compromisos | No trabajar directamente en `main` o `develop`; usar Conventional Commits; relacionar cada cambio con su issue; revisar pruebas, documentación y evidencias antes de solicitar revisión; no subir documentos ISO protegidos, secretos ni datos personales. |
+| Rol | Responsable de requisitos, modelo de datos, catálogo, fichas, fuentes, trazabilidad y manual técnico. |
+
+**Tareas iniciales aceptadas**
+
+- Especificar requisitos.
+- Diseñar el modelo de datos.
+- Crear el esquema y las migraciones.
+- Preparar el catálogo inicial ISO/IEC 29110.
+- Implementar fichas y enlaces oficiales.
+- Mantener la trazabilidad.
+- Preparar el manual técnico.
+
+**Estimación o disponibilidad**
+
+- Participación durante los tres sprints.
+- Entrega progresiva de requisitos, datos, contenido y documentación técnica.
+
+**Compromisos**
+
+- Verificar las fuentes oficiales.
+- Utilizar paráfrasis propia.
+- No almacenar documentos ISO protegidos.
+- Relacionar requisitos, issues, pruebas y evidencias.
+- Utilizar mi propia cuenta para los commits.
+- Solicitar revisión antes de integrar.
 
 ### Sebastián Lasso
 
