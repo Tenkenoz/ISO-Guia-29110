@@ -98,4 +98,27 @@ La seguridad se aplica en la capa de lógica de negocio (backend). La capa de pr
 | Responder listas de verificación | No | Sí | No |
 | Ver tablero y reportes | Sí | Sí | Sí |
 | Gestionar normas, ítems y usuarios | Sí | No | No |
-EOF
+
+## 5. Decisiones de tecnología
+
+Las tecnologías de esta sección son una propuesta inicial basada en el Plan de desarrollo. Las marcadas como pendientes deben confirmarse con el equipo antes de construir. La guía exige justificar la elección tecnológica en el informe técnico.
+
+### 5.1 Decisiones
+
+| Componente | Opción | Alternativas | Justificación | Estado |
+|---|---|---|---|---|
+| Frontend | Angular o React | Vue, Blazor | Interfaz por componentes; permite reutilizar vistas y aplicar accesibilidad (RNF-07) | Pendiente: elegir |
+| Backend | Node.js/Express o Spring Boot | FastAPI, Django, ASP.NET | API REST que concentra la lógica y la fórmula de cumplimiento | Pendiente: elegir |
+| Base de datos | PostgreSQL | SQLite, MySQL | Modelo relacional con integridad entre normas, ítems y evaluaciones; persistencia (RNF-02) | Propuesta del Plan |
+| Autenticación | JWT | Sesiones en servidor | Permite validar el rol en cada petición (RNF-03) | Propuesta del Plan |
+| Documentación de la API | Swagger/OpenAPI | Postman | Documenta y permite probar los endpoints | Propuesta del Plan |
+| Instalación | Docker Compose | Instalación manual | Instalación reproducible en otro equipo (RNF-06) | Propuesta del Plan |
+| Control de versiones | Git y GitHub | - | Historial de commits por integrante y revisión por pull request | Definido |
+| Integración continua | GitHub Actions | - | Ejecuta lint y pruebas en cada pull request | Propuesta del Plan |
+
+### 5.2 Criterios de elección
+
+- Que el equipo conozca la tecnología o pueda aprenderla en el plazo.
+- Que permita pruebas automatizadas del cálculo de cumplimiento.
+- Que se instale y ejecute en otro equipo siguiendo el manual técnico.
+
