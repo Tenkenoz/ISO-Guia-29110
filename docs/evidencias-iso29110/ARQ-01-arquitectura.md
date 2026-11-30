@@ -1,4 +1,4 @@
-
+# Diagrama de Capas
 flowchart TB
   subgraph FE["FRONTEND"]
     PRE["<b>Presentación</b><br/>Vistas, formularios, gráficos"]
@@ -32,3 +32,44 @@ flowchart TB
   style ST fill:#FAEEDA,stroke:#BA7517,stroke-dasharray:6 4,color:#412402
 
   linkStyle default stroke:#534AB7,stroke-width:2px capas
+  
+  
+  
+# Diagrama de módulos de Backend y Frontend
+flowchart LR
+  subgraph FE["FRONTEND"]
+    direction TB
+    F1["<b>Biblioteca y fichas</b><br/>M1, M2, M3"]
+    F2["<b>Lista de verificación</b><br/>M4"]
+    F3["<b>Tablero y reportes</b><br/>M5, M6"]
+    F4["<b>Administración</b><br/>M7"]
+    F5["<b>Login y rutas protegidas</b>"]
+  end
+
+  subgraph BE["BACKEND (API REST)"]
+    direction TB
+    B1["<b>Servicio de normas</b>"]
+    B2["<b>Servicio de evaluaciones</b>"]
+    B3["<b>Servicio de cálculo</b><br/>fórmula y estados"]
+    B4["<b>Servicio de reportes</b>"]
+    B5["<b>Servicio de administración</b>"]
+    B6["<b>Autenticación y roles</b>"]
+  end
+
+  F1 --> B1
+  F2 --> B2
+  F3 --> B3
+  F3 --> B4
+  F4 --> B5
+  F5 --> B6
+  B2 --> B3
+
+  classDef fe fill:#0F6E56,stroke:#085041,color:#ffffff,stroke-width:2px
+  classDef be fill:#534AB7,stroke:#3C3489,color:#ffffff,stroke-width:2px
+  class F1,F2,F3,F4,F5 fe
+  class B1,B2,B3,B4,B5,B6 be
+
+  style FE fill:#E1F5EE,stroke:#0F6E56,stroke-dasharray:6 4,color:#04342C
+  style BE fill:#EEEDFE,stroke:#534AB7,stroke-dasharray:6 4,color:#26215C
+  linkStyle default stroke:#534AB7,stroke-width:2px
+
