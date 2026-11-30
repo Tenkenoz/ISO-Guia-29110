@@ -1,4 +1,115 @@
-# Diagrama de Capas
+# ARQ-01 Arquitectura inicial — ISO-Guía 29110
+
+| Campo | Detalle |
+|---|---|
+| Producto | ARQ-01 Diseño |
+| Proyecto | ISO-Guía 29110 (Grupo 1) |
+| Autor | Jonathan Jaguaco |
+| Revisor técnico | Carlos Caiza |
+| Aprobación | Erick Obando |
+| Sprint | 1 — Inicio y base del proyecto |
+| Rama | `docs/jonathan-arquitectura-base` |
+| Fecha | 29 de noviembre de 2026 |
+| Estado | Borrador para revisión |
+
+## Contenido
+
+1. [Contexto del sistema](#1-contexto-del-sistema)
+2. [Arquitectura por capas](#2-arquitectura-por-capas)
+3. [Módulos de frontend y backend](#3-módulos-de-frontend-y-backend)
+4. [Seguridad](#4-seguridad)
+5. [Decisiones de tecnología](#5-decisiones-de-tecnología)
+6. [Pendientes por confirmar](#6-pendientes-por-confirmar)
+
+Los diagramas están en la carpeta [`diagramas/`](diagramas/). Cada uno se muestra como imagen y, debajo, se conserva su código fuente en Mermaid para poder editarlo.
+
+---
+
+## 1. Contexto del sistema
+
+El diagrama de contexto muestra a ISO-Guía 29110 como una aplicación web única, sin detallar su estructura interna, junto con los actores que interactúan con ella y los datos que intercambian.
+
+### 1.1 Actores
+
+| Actor | Tipo | Interacción |
+|---|---|---|
+| Administrador | Persona | Gestiona normas, ítems y usuarios |
+| Evaluador | Persona | Registra organizaciones, responde las listas de verificación, adjunta evidencias y obtiene reportes |
+| Consultor | Persona | Consulta fichas y resultados sin modificar contenido |
+| Fuentes oficiales de la norma | Sistema externo | Recibe al usuario cuando este abre el enlace a una norma |
+
+### 1.2 Diagrama
+
+![Diagrama de contexto de ISO-Guía 29110](diagramas/diagrama-contexto.png)
+
+<details>
+<summary>Ver código fuente (Mermaid)</summary>
+
+```text
+flowchart TB
+  FUE["Fuentes oficiales<br/>de la norma"]
+  ADM["<b>Administrador</b>"]
+  CON["<b>Consultor</b>"]
+  EVA["<b>Evaluador</b>"]
+  SYS(("<b>GUÍA WEB</b><br/>ISO 29110"))
+
+  SYS -->|"Enlace a la norma"| FUE
+
+  ADM -->|"normas, ítems, usuarios"| SYS
+  SYS -->|"Confirmaciones, listados"| ADM
+
+  CON -->|"credenciales, consulta"| SYS
+  SYS -->|"fichas, resultados"| CON
+
+  EVA -->|"organización, respuestas y evidencias"| SYS
+  SYS -->|"Porcentajes, brechas y reportes"| EVA
+
+  classDef actor fill:#AFA9FF,stroke:#534AB7,color:#26215C,stroke-width:2px
+  classDef sistema fill:#2C2C2A,stroke:#2C2C2A,color:#ffffff,stroke-width:2px
+  classDef externo fill:#AFA9FF,stroke:#534AB7,color:#26215C,stroke-width:2px
+
+  class ADM,CON,EVA actor
+  class SYS sistema
+  class FUE externo
+
+  linkStyle default stroke:#444441,stroke-width:1.5px
+```
+
+</details>
+
+### 1.3 Flujos de información
+
+- **Usuarios → sistema:** credenciales, contenido de las normas, respuestas y evidencias.
+- **Sistema → usuarios:** fichas, porcentaje de cumplimiento, brechas y reportes.
+- **Sistema → fuentes oficiales:** enlace a la norma. El flujo es unidireccional: el sistema no descarga ni almacena documentos oficiales, por respeto a los derechos de autor de ISO e IEC.
+
+### 1.4 Alcance
+
+Quedan fuera de este diagrama la base de datos y los módulos internos, que se detallan en las secciones siguientes.
+
+---
+
+## 2. Arquitectura por capas
+
+El sistema se organiza en cuatro capas. Cada capa solo usa a la que tiene debajo, y la presentación nunca accede directamente a la base de datos.
+
+### 2.1 Responsabilidades
+
+| Capa | Responsabilidad | Regla |
+|---|---|---|
+| Presentación | Vistas, navegación, formularios, gráficos y accesibilidad | No contiene reglas de cálculo ni acceso directo a la base |
+| Lógica de negocio | Autenticación, evaluaciones, fórmula, estados, brechas y reportes | Validación obligatoria en el servidor |
+| Datos | Entidades, relaciones, migraciones, semillas y consultas | Contenido configurable, sin codificar normas en componentes |
+| Contenido | Normas y checklists en JSON/YAML o tablas | Permite agregar otras familias sin recompilar |
+
+### 2.2 Diagrama
+
+![Diagrama de capas de ISO-Guía 29110](diagramas/diagrama-capas.png)
+
+<details>
+<summary>Ver código fuente (Mermaid)</summary>
+
+```text
 flowchart TB
   subgraph FE["FRONTEND"]
     PRE["<b>Presentación</b><br/>Vistas, formularios, gráficos"]
@@ -31,11 +142,38 @@ flowchart TB
   style BE fill:#EEEDFE,stroke:#534AB7,stroke-dasharray:6 4,color:#26215C
   style ST fill:#FAEEDA,stroke:#BA7517,stroke-dasharray:6 4,color:#412402
 
-  linkStyle default stroke:#534AB7,stroke-width:2px capas
-  
-  
-  
-# Diagrama de módulos de Backend y Frontend
+  linkStyle default stroke:#534AB7,stroke-width:2px
+```
+
+</details>
+
+---
+
+## 3. Módulos de frontend y backend
+
+La fórmula de cumplimiento vive solo en el backend, en el servicio de cálculo, para probarla con pruebas unitarias y no duplicarla en las pantallas.
+
+### 3.1 Módulos
+
+| Módulo | Frontend (qué ve el usuario) | Backend (qué procesa) |
+|---|---|---|
+| M1 Biblioteca | Índice, buscador, mapa de la familia, navegación | Servicio de normas: listado por tipo y búsqueda |
+| M2 Fichas | Vista de ficha con propósito, audiencia y relaciones | Servicio de normas: detalle de cada parte |
+| M3 Acceso oficial | Botón de consulta y etiqueta de acceso | Entrega la URL y el tipo de acceso |
+| M4 Lista de verificación | Formulario Cumple / Parcial / No cumple / No aplica, con evidencias | Servicio de evaluaciones: guarda respuestas y evidencias |
+| M5 Tablero | Gráficos, porcentaje, estado y brechas | Servicio de cálculo: fórmula, estados y brechas |
+| M6 Reportes | Botón de exportar PDF o Excel | Servicio de reportes |
+| M7 Administración | Gestión de usuarios, normas e ítems | Servicio de administración con permisos por rol |
+| Transversal | Login y rutas protegidas | Autenticación y autorización por rol |
+
+### 3.2 Diagrama
+
+![Diagrama de módulos de frontend y backend](diagramas/diagrama-modulos.png)
+
+<details>
+<summary>Ver código fuente (Mermaid)</summary>
+
+```text
 flowchart LR
   subgraph FE["FRONTEND"]
     direction TB
@@ -72,14 +210,17 @@ flowchart LR
   style FE fill:#E1F5EE,stroke:#0F6E56,stroke-dasharray:6 4,color:#04342C
   style BE fill:#EEEDFE,stroke:#534AB7,stroke-dasharray:6 4,color:#26215C
   linkStyle default stroke:#534AB7,stroke-width:2px
+```
 
-  cat >> docs/evidencias-iso29110/ARQ-01-arquitectura.md << 'EOF'
+</details>
 
-## Seguridad
+---
+
+## 4. Seguridad
 
 La seguridad se aplica en la capa de lógica de negocio (backend). La capa de presentación oculta opciones según el rol, pero no es la que decide: toda acción se valida en el servidor.
 
-### Medidas
+### 4.1 Medidas
 
 | Medida | Cómo se aplica | Requisito |
 |---|---|---|
@@ -87,10 +228,10 @@ La seguridad se aplica en la capa de lógica de negocio (backend). La capa de pr
 | Contraseñas | Se almacenan como hash, nunca en texto plano | RNF-03 |
 | Autorización | Cada petición se valida contra el rol del usuario | RNF-03 |
 | Validación | Los datos recibidos se validan en el servidor antes de procesarse | RF-07 |
-| Secretos | Contraseñas y archivos .env no se suben al repositorio | Plan del equipo |
+| Secretos | Contraseñas y archivos `.env` no se suben al repositorio | Plan del equipo |
 | Evidencias | Se admiten archivos o enlaces; se valida el tipo y el tamaño | RF-08 |
 
-### Permisos por rol
+### 4.2 Permisos por rol
 
 | Acción | Administrador | Evaluador | Consultor |
 |---|---|---|---|
@@ -99,9 +240,13 @@ La seguridad se aplica en la capa de lógica de negocio (backend). La capa de pr
 | Ver tablero y reportes | Sí | Sí | Sí |
 | Gestionar normas, ítems y usuarios | Sí | No | No |
 
+> Los permisos son una propuesta inicial y se confirman con el equipo (ver sección 6).
+
+---
+
 ## 5. Decisiones de tecnología
 
-Las tecnologías de esta sección son una propuesta inicial basada en el Plan de desarrollo. Las marcadas como pendientes deben confirmarse con el equipo antes de construir. La guía exige justificar la elección tecnológica en el informe técnico.
+Las tecnologías son una propuesta inicial basada en el Plan de desarrollo. Las marcadas como pendientes deben confirmarse antes de construir. La guía exige justificar la elección tecnológica en el informe técnico.
 
 ### 5.1 Decisiones
 
@@ -113,8 +258,8 @@ Las tecnologías de esta sección son una propuesta inicial basada en el Plan de
 | Autenticación | JWT | Sesiones en servidor | Permite validar el rol en cada petición (RNF-03) | Propuesta del Plan |
 | Documentación de la API | Swagger/OpenAPI | Postman | Documenta y permite probar los endpoints | Propuesta del Plan |
 | Instalación | Docker Compose | Instalación manual | Instalación reproducible en otro equipo (RNF-06) | Propuesta del Plan |
-| Control de versiones | Git y GitHub | - | Historial de commits por integrante y revisión por pull request | Definido |
-| Integración continua | GitHub Actions | - | Ejecuta lint y pruebas en cada pull request | Propuesta del Plan |
+| Control de versiones | Git y GitHub | — | Historial de commits por integrante y revisión por pull request | Definido |
+| Integración continua | GitHub Actions | — | Ejecuta lint y pruebas en cada pull request | Propuesta del Plan |
 
 ### 5.2 Criterios de elección
 
@@ -122,3 +267,11 @@ Las tecnologías de esta sección son una propuesta inicial basada en el Plan de
 - Que permita pruebas automatizadas del cálculo de cumplimiento.
 - Que se instale y ejecute en otro equipo siguiendo el manual técnico.
 
+---
+
+## 6. Pendientes por confirmar
+
+- [ ] Elegir la tecnología de frontend y backend (sección 5).
+- [ ] Confirmar la tabla de permisos por rol (sección 4.2).
+- [ ] Revisión técnica de Carlos Caiza.
+- [ ] Aprobación de Erick Obando.
