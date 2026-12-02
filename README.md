@@ -33,8 +33,29 @@ La pila técnica confirmada para el proyecto es **React + Spring Boot + PostgreS
 issue [#36](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36).
 
 El Sprint 1 entregó la documentación de inicio, arquitectura, requisitos, modelo
-de datos, riesgos y planificación de pruebas. La implementación de los módulos
-comienza en el Sprint 2; todavía no hay resultados de pruebas de software.
+de datos, riesgos y planificación de pruebas. El Sprint 2 inicia la plataforma
+base y los módulos obligatorios; los resultados de pruebas se publicarán solo
+cuando existan evidencias reproducibles.
+
+## Inicio local del Sprint 2
+
+Requisitos: Java 21, Node.js 22+, Docker Compose y una copia local de
+`deploy/.env.example` como `deploy/.env` con contraseñas locales no versionadas.
+
+```bash
+# Frontend
+cd frontend && npm install && npm run dev
+
+# Backend
+cd backend && ./mvnw spring-boot:run
+
+# Servicios completos (desde deploy/)
+cp .env.example .env
+# editar .env con valores locales
+sudo docker compose up --build
+```
+
+El healthcheck del backend se publica en `http://localhost:8080/actuator/health`.
 
 ## Evidencias de Sprint 1
 
