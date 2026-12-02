@@ -1,0 +1,45 @@
+# Matriz de trazabilidad de pruebas — ISO-Guía 29110
+
+## Convenciones
+
+Esta matriz usa el catálogo canónico de requisitos de
+[`REQ-01`](../evidencias-iso29110/REQ-01-requisitos-y-modelo-datos.md)
+(secciones 3 y 4). Los IDs RF-01…RF-15 y RNF-01…RNF-07 conservan el significado,
+módulo y criterio de aceptación definidos allí; no se usan asociaciones
+provisionales. “Pendiente” significa que todavía no existe una ejecución o
+evidencia registrada. Cuando no existe un caso específico, se declara la brecha de
+pruebas en lugar de atribuir cobertura inexistente.
+
+| Requisito | Definición canónica (REQ-01) | Módulo | Caso(s) | Resultado esperado | Responsable principal | Evidencia prevista | Estado |
+|---|---|---|---|---|---|---|---|
+| RF-01 | Listar las partes de la familia agrupadas por tipo de documento | M1 | CP-02, CP-15 | Biblioteca con el catálogo agrupado sin faltantes | Jonathan + Sebastián | Captura de biblioteca y catálogo | Pendiente |
+| RF-02 | Ficha con paráfrasis propia, fuentes y enlaces | M2 | CP-02, CP-15 | Ficha con propósito, audiencia, fuentes y enlaces verificables | Carlos + Sebastián | Captura de ficha y fuentes | Pendiente |
+| RF-03 | Mapa gráfico navegable de la familia | M1 | CP-15 | Cada nodo abre una ficha existente, sin enlaces rotos | Jonathan + Sebastián | Captura del mapa y navegación | Pendiente |
+| RF-04 | Acceso al documento oficial con tipo de acceso | M3 | CP-02, CP-15 | Botón y etiqueta de acceso correctos; enlace verificable | Carlos + Sebastián | URL y fecha de comprobación | Pendiente |
+| RF-05 | Registrar organizaciones o proyectos a evaluar | M5 | CP-01 | Organización ficticia creada, editada y consultable | Erick + Sebastián | Registro de ejecución | Pendiente |
+| RF-06 | Lista de verificación por proceso, actividad y tarea | M4 | CP-03, CP-04 | Checklist completo y jerarquía conservada | Sebastián + Carlos | Captura de checklist | Pendiente |
+| RF-07 | Respuestas Cumple, Parcial, No cumple o No aplica | M4 | CP-05, CP-06, CP-14 | Valores válidos guardados y recuperados sin duplicados | Sebastián | Ejecución y reconsulta | Pendiente |
+| RF-08 | Evidencias, observación, responsable y fecha por ítem | M4 | CP-07, CP-08 | Evidencia y metadatos asociados al ítem correcto | Sebastián | Archivo o enlace ficticio y consulta | Pendiente |
+| RF-09 | Cálculo de cumplimiento por norma, proceso y organización | M5 | CP-10, CP-F01…F13 | Fórmula, exclusión NA y recálculo correctos | Erick + Sebastián | Tabla de entradas y salidas | Pendiente |
+| RF-10 | Estado de aplicación según el porcentaje | M5 | CP-11, CP-F01…F10 | Límites 0, 39, 40, 79, 80, 99 y 100 % con el estado esperado | Erick + Sebastián | Resultado por cada límite | Pendiente |
+| RF-11 | Tablero con indicadores y gráficos del avance | M5 | CP-09, CP-10, CP-11 | Porcentaje, estado y desglose C/P/NC/NA visibles | Erick + Sebastián | Captura del tablero | Pendiente |
+| RF-12 | Brechas (NC y P) con acción de mejora | M5 | CP-09 | Ítems P/NC listados con acción de mejora registrable | Sebastián + Erick | Captura del detalle de brechas | Pendiente |
+| RF-13 | Exportación de reportes a PDF y hoja de cálculo | M6 | CP-12 | Reporte completo y abierto sin errores en el programa de destino | Erick + Sebastián | Archivo de reporte ficticio | Pendiente |
+| RF-14 | Historial de evaluaciones para comparar avance | M5 | — | Comparación de dos evaluaciones con diferencia de porcentaje y estado | Carlos + Sebastián | Brecha de pruebas: falta caso específico | Pendiente |
+| RF-15 | Administración de normas, ítems y usuarios por rol | M7 | CP-13 | Solo el administrador modifica; otros roles reciben 403 | Jonathan + Sebastián | Matriz rol/acción y prueba negativa | Pendiente |
+| RNF-01 | Usabilidad: marcar un ítem en menos de tres clics | Transversal | CA-11 | Tarea guiada completada y conteo de clics registrado | Sebastián | Protocolo y observaciones | Pendiente |
+| RNF-02 | Persistencia de evaluaciones, respuestas y evidencias | M4 / transversal | CP-01, CP-05, CP-14 | Datos conservados tras recarga o reinicio | Carlos + Sebastián | Evidencia antes y después | Pendiente |
+| RNF-03 | Seguridad: hash de contraseñas y roles en el servidor | Transversal | CP-07, CP-13 | 401/403 correctos, hash verificado y sin secretos en el repositorio | Jonathan + Sebastián | Pruebas de autorización e inspección | Pendiente |
+| RNF-04 | Rendimiento: ficha y checklist en menos de dos segundos | Transversal | — | Medición con catálogo inicial y checklist del Perfil Básico | Erick + Sebastián | Brecha de pruebas: falta caso y ambiente de medición | Pendiente |
+| RNF-05 | Mantenibilidad: Git, README y documentación de módulos | Transversal | CA-13 | Revisión documental y de repositorio en el cierre de sprint | Todos | Checklist documental | Pendiente |
+| RNF-06 | Portabilidad: instalación en un equipo distinto | Transversal | CA-12 | Instalación limpia documentada y reproducible | Carlos + Sebastián | Pasos y registro del entorno | Pendiente |
+| RNF-07 | Accesibilidad: contraste, texto alternativo y teclado | Transversal | — | Revisión con lista de comprobación de accesibilidad | Jonathan + Sebastián | Brecha de pruebas: falta caso específico | Pendiente |
+
+## Actualización durante los sprints
+
+En cada ejecución añadir versión/commit, fecha, ambiente, estado (Aprobado,
+Fallido, Bloqueado o No aplica justificado), enlace a defecto y evidencia. El
+catálogo canónico es REQ-01; si cambia, actualizar de forma conjunta requisitos,
+casos y esta matriz, conservar el historial de cambios y revisar que cada
+requisito tenga caso y criterio observable. Los requisitos sin cobertura deben
+quedar visibles como brecha de pruebas.
