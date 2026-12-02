@@ -51,8 +51,10 @@ revisables.
 
 `Cumplimiento (%) = ((C + 0,5 × P) / (T − NA)) × 100`.
 
-Si no existen ítems aplicables evaluados, el resultado es `0 %` y el estado es
-`No iniciado`. Los estados son: 1–39 En inicio; 40–79 En progreso; 80–99 Casi
+Si no hay respuestas registradas, el resultado es `0 %` y el estado es `No
+iniciado`. Si todos los ítems son No aplica (`T − NA = 0`), el estado es **Sin
+ítems aplicables**, sin porcentaje y excluido de los promedios del tablero
+(REQ-01, RN-04). Los estados son: 1–39 En inicio; 40–79 En progreso; 80–99 Casi
 conforme; 100 Conforme.
 
 ## Criterios de aceptación de producto

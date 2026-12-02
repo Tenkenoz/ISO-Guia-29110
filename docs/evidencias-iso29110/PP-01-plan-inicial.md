@@ -43,10 +43,11 @@ ISO/IEC 29110.
 La fecha de entrega oficial se confirmará en Moodle; el cronograma interno no la
 sustituye.
 
-## Decisiones pendientes
+## Decisiones y seguimiento
 
-- Confirmar tecnología de frontend, backend, almacenamiento, autenticación,
-  despliegue y estrategia de archivos.
+- Confirmada la pila base: React + Spring Boot + PostgreSQL + JWT + Docker Compose
+  (Sprint 1, issue #36).
+- Pendiente la estrategia de almacenamiento de evidencias.
 - Confirmar autorización del equipo de cuatro integrantes.
 - Confirmar NRC/paralelo y fecha de entrega oficial.
 

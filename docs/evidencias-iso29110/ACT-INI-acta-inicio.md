@@ -122,7 +122,7 @@ Desarrollar una aplicación web extensible para consultar la familia ISO/IEC 291
 
 | Integrante | Usuario GitHub | Estado de aprobación | Commit de aceptación |
 |---|---|---|---|
-| Erick Obando | `Tenkenoz` | Aceptado | Pendiente de registrar en esta rama |
-| Jonathan Jaguaco | `JonathanJQ03` | Aceptado | Pendiente de completar por el integrante |
-| Carlos Caiza | `cdcaiza-5` | Aceptado | Ver commit de aceptación en esta rama |
-| Sebastián Lasso | `Sebaslv1503` | Aceptado | Pendiente de completar por el integrante |
+| Erick Obando | `Tenkenoz` | Aceptado | `778078a` — aceptar rol y acuerdos en el acta de inicio |
+| Jonathan Jaguaco | `JonathanJQ03` | Aceptado | `ef5a5db` — registro de aceptación de Jonathan Jaguaco |
+| Carlos Caiza | `cdcaiza-5` | Aceptado | `f0785f2` — registrar aceptación de Carlos |
+| Sebastián Lasso | `Sebaslv1503` | Aceptado | `4885d75` — registrar aceptación de Sebastián |
