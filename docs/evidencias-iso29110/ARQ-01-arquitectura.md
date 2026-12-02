@@ -10,7 +10,7 @@
 | Sprint | 1 — Inicio y base del proyecto |
 | Rama | `docs/jonathan-arquitectura-base` |
 | Fecha | 29 de noviembre de 2026 |
-| Estado | Borrador para revisión |
+| Estado | Línea base integrada; revisión técnica aprobada en PR #32; quedan pendientes decisiones funcionales de permisos por rol. |
 
 ## Contenido
 
@@ -19,7 +19,7 @@
 3. [Módulos de frontend y backend](#3-módulos-de-frontend-y-backend)
 4. [Seguridad](#4-seguridad)
 5. [Decisiones de tecnología](#5-decisiones-de-tecnología)
-6. [Pendientes por confirmar](#6-pendientes-por-confirmar)
+6. [Pendientes de revisión y aprobación](#6-pendientes-de-revisión-y-aprobación)
 
 Los diagramas están en la carpeta [`diagramas/`](diagramas/). Cada uno se muestra como imagen y, debajo, se conserva su código fuente en Mermaid para poder editarlo.
 
@@ -246,18 +246,18 @@ La seguridad se aplica en la capa de lógica de negocio (backend). La capa de pr
 
 ## 5. Decisiones de tecnología
 
-Las tecnologías son una propuesta inicial basada en el Plan de desarrollo. Las marcadas como pendientes deben confirmarse antes de construir. La guía exige justificar la elección tecnológica en el informe técnico.
+La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36), 2 de diciembre de 2026): **React + Spring Boot + PostgreSQL + JWT + Docker Compose**. Las filas de documentación de API e integración continua conservan su estado de propuesta. La justificación original se mantiene para trazabilidad y la guía exige justificarla en el informe técnico.
 
 ### 5.1 Decisiones
 
 | Componente | Opción | Alternativas | Justificación | Estado |
 |---|---|---|---|---|
-| Frontend | Angular o React | Vue, Blazor | Interfaz por componentes; permite reutilizar vistas y aplicar accesibilidad (RNF-07) | Pendiente: elegir |
-| Backend | Node.js/Express o Spring Boot | FastAPI, Django, ASP.NET | API REST que concentra la lógica y la fórmula de cumplimiento | Pendiente: elegir |
-| Base de datos | PostgreSQL | SQLite, MySQL | Modelo relacional con integridad entre normas, ítems y evaluaciones; persistencia (RNF-02) | Propuesta del Plan |
-| Autenticación | JWT | Sesiones en servidor | Permite validar el rol en cada petición (RNF-03) | Propuesta del Plan |
-| Documentación de la API | Swagger/OpenAPI | Postman | Documenta y permite probar los endpoints | Propuesta del Plan |
-| Instalación | Docker Compose | Instalación manual | Instalación reproducible en otro equipo (RNF-06) | Propuesta del Plan |
+| Frontend | React | Vue, Angular, Blazor | Interfaz por componentes; permite reutilizar vistas y aplicar accesibilidad (RNF-07) | Confirmada (Sprint 1, #36) |
+| Backend | Spring Boot | Node.js/Express, FastAPI, Django, ASP.NET | API REST que concentra la lógica y la fórmula de cumplimiento | Confirmada (Sprint 1, #36) |
+| Base de datos | PostgreSQL | SQLite, MySQL | Modelo relacional con integridad entre normas, ítems y evaluaciones; persistencia (RNF-02) | Confirmada (Sprint 1, #36) |
+| Autenticación | JWT | Sesiones en servidor | Permite validar el rol en cada petición (RNF-03) | Confirmada (Sprint 1, #36) |
+| Documentación de la API | Swagger/OpenAPI | Postman | Documenta y permite probar los endpoints | Propuesta |
+| Instalación | Docker Compose | Instalación manual | Instalación reproducible en otro equipo (RNF-06) | Confirmada (Sprint 1, #36) |
 | Control de versiones | Git y GitHub | — | Historial de commits por integrante y revisión por pull request | Definido |
 | Integración continua | GitHub Actions | — | Ejecuta lint y pruebas en cada pull request | Propuesta del Plan |
 
@@ -269,9 +269,9 @@ Las tecnologías son una propuesta inicial basada en el Plan de desarrollo. Las 
 
 ---
 
-## 6. Pendientes por confirmar
+## 6. Pendientes de revisión y aprobación
 
-- [ ] Elegir la tecnología de frontend y backend (sección 5).
+- [x] Pila base confirmada: React, Spring Boot, PostgreSQL, JWT y Docker Compose (Sprint 1, #36).
 - [ ] Confirmar la tabla de permisos por rol (sección 4.2).
 - [ ] Revisión técnica de Carlos Caiza.
 - [ ] Aprobación de Erick Obando.

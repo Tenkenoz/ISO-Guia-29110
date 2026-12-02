@@ -78,8 +78,10 @@ paráfrasis propia y acceso permitido.
 | Aceptación | Adecuación a criterios del proyecto | Demostración de escenarios y revisión de matriz de aceptación | Equipo y docente/representante académico | Criterios demostrados y pendientes explícitos; aprobación registrada por quien corresponda |
 
 Todas las categorías anteriores están **planificadas**. Ninguna se declara
-ejecutada en esta versión. La herramienta de pruebas, stack, navegador soportado,
-infraestructura y límites de rendimiento quedan pendientes de decisión técnica.
+ejecutada en esta versión. La pila base está confirmada (React + Spring Boot +
+PostgreSQL + JWT + Docker Compose, Sprint 1 #36); la herramienta de pruebas,
+navegador soportado, infraestructura y límites de rendimiento siguen pendientes
+de decisión técnica.
 
 ## 5. Criterios de entrada y salida
 
@@ -105,14 +107,14 @@ criterios no ejecutados no se consideran aprobados.
 | Elemento | Situación inicial |
 |---|---|
 | Navegador y versiones | Pendiente de selección y registro por el equipo |
-| Entorno de ejecución y sistema operativo | Pendiente; no hay aplicación implementada en el repositorio |
-| Base de datos | Pendiente; no hay motor o esquema seleccionado |
+| Entorno de ejecución y sistema operativo | Pila confirmada: React + Spring Boot + PostgreSQL + JWT + Docker Compose; sin aplicación implementada en el repositorio al cierre del Sprint 1 |
+| Base de datos | PostgreSQL confirmado (Sprint 1, #36); esquema y migraciones aún no implementados |
 | Datos | Datos ficticios y controlados: organizaciones, normas y respuestas de prueba; sin datos personales ni copias protegidas |
-| Herramientas de pruebas/API | Pendientes de selección según tecnología acordada |
+| Herramientas de pruebas/API | Pendientes de selección; la API se implementará con Spring Boot |
 | Configuración | Documentar versión, commit, variables de ejemplo no secretas, navegador y datos usados en cada ejecución |
 
-Al definirse el stack, actualizar esta sección antes de la primera ejecución
-técnica. No se presupone una tecnología.
+La pila base está definida; antes de la primera ejecución técnica deben registrarse
+navegador, herramientas de prueba, infraestructura y umbrales.
 
 ## 7. Responsabilidades
 
@@ -120,7 +122,7 @@ técnica. No se presupone una tecnología.
 |---|---|
 | Erick Obando | Liderazgo, planificación, métricas, tablero e integración; colaboración en fórmula y umbrales de rendimiento |
 | Jonathan Jaguaco | Arquitectura frontend, biblioteca, navegación y seguridad; pruebas de interfaz y permisos de su alcance |
-| Carlos Caiza | Requisitos, modelo de datos, fichas y contenido; confirmar catálogo RF/RNF y apoyar pruebas de contenido/persistencia |
+| Carlos Caiza | Requisitos, modelo de datos, fichas y contenido; mantener el catálogo RF/RNF de REQ-01 y apoyar pruebas de contenido/persistencia |
 | Sebastián Lasso | Evaluaciones, checklist, respuestas, evidencias, brechas, QA, pruebas, defectos y documentación de usuario |
 
 Cada desarrollador prepara/verifica su cambio; Sebastián coordina casos, evidencia,
@@ -129,27 +131,29 @@ se registran cuando ocurran.
 
 ## 8. Casos iniciales de prueba
 
-Los casos tienen estado inicial **Pendiente de implementación**. RF/RNF se enlazan
-por el catálogo provisional de `MATRIZ-DE-TRAZABILIDAD-PRUEBAS.md`; debe validarse
-con el catálogo oficial del equipo antes de usarse como línea base.
+Los casos tienen estado inicial **Pendiente de implementación**. Los IDs RF/RNF y
+sus significados se toman del catálogo canónico de
+[`REQ-01`](../evidencias-iso29110/REQ-01-requisitos-y-modelo-datos.md)
+(secciones 3 y 4); la correspondencia con casos se mantiene en
+[`MATRIZ-DE-TRAZABILIDAD-PRUEBAS.md`](MATRIZ-DE-TRAZABILIDAD-PRUEBAS.md).
 
 | Código | Nombre | Requisito | Objetivo | Precondiciones y datos | Pasos | Resultado esperado | Prioridad | Responsable | Estado inicial |
 |---|---|---|---|---|---|---|---|---|---|
-| CP-01 | Registrar organización | RF-01, RNF-02 | Crear organización con datos válidos | Usuario con permiso; datos ficticios completos | Abrir registro, ingresar datos, guardar y volver a consultar | Registro creado una vez y disponible tras recarga | Alta | Sebastián + responsable de módulo | Pendiente de implementación |
-| CP-02 | Seleccionar norma | RF-02, RF-03 | Asociar una norma disponible a evaluación | Organización existente; catálogo con ficha y fuente | Abrir catálogo, consultar ficha, seleccionar norma | Se selecciona norma correcta y se conserva su referencia | Alta | Sebastián + Carlos | Pendiente de implementación |
-| CP-03 | Iniciar evaluación | RF-04 | Crear evaluación para organización/norma | Organización y norma existentes; permiso válido | Iniciar evaluación y abrirla | Evaluación identificable, vinculada y con estado inicial definido | Alta | Sebastián | Pendiente de implementación |
-| CP-04 | Visualizar checklist | RF-05 | Comprobar lista y metadatos | Evaluación creada y checklist disponible | Abrir evaluación y recorrer ítems | Ítems completos, identificables y asociados a la norma | Alta | Sebastián + Carlos | Pendiente de implementación |
-| CP-05 | Registrar respuesta | RF-06, RNF-02 | Guardar respuesta permitida | Evaluación abierta; ítem aplicable | Elegir C, guardar, salir y volver | Respuesta se conserva en el ítem correcto | Alta | Sebastián | Pendiente de implementación |
-| CP-06 | Validar valores C/P/NC/NA | RF-06, RNF-01 | Aceptar solo estados definidos | Evaluación abierta | Probar cada valor permitido y un valor inválido por interfaz/servicio | C/P/NC/NA aceptados; valor inválido rechazado con mensaje y sin alterar datos | Alta | Sebastián + Jonathan | Pendiente de implementación |
-| CP-07 | Adjuntar evidencia | RF-07, RNF-03 | Asociar referencia/archivo de evidencia | Evaluación e ítem existentes; formato permitido por definir | Adjuntar evidencia válida, guardar, reabrir; intentar archivo no permitido | Evidencia válida queda ligada al ítem; inválida se rechaza sin pérdida | Alta | Sebastián + responsable backend | Pendiente de implementación |
+| CP-01 | Registrar organización | RF-05, RNF-02 | Crear organización con datos válidos | Usuario con permiso; datos ficticios completos | Abrir registro, ingresar datos, guardar y volver a consultar | Registro creado una vez y disponible tras recarga | Alta | Sebastián + responsable de módulo | Pendiente de implementación |
+| CP-02 | Seleccionar norma | RF-01, RF-02, RF-04 | Asociar una norma disponible a evaluación | Organización existente; catálogo con ficha y fuente | Abrir catálogo, consultar ficha, comprobar acceso oficial y seleccionar norma | Se selecciona norma correcta y se conserva su referencia | Alta | Sebastián + Carlos | Pendiente de implementación |
+| CP-03 | Iniciar evaluación | RF-06 | Crear evaluación para organización/norma | Organización y norma existentes; permiso válido | Iniciar evaluación y abrirla | Evaluación identificable, vinculada y con checklist disponible | Alta | Sebastián | Pendiente de implementación |
+| CP-04 | Visualizar checklist | RF-06 | Comprobar lista y metadatos | Evaluación creada y checklist disponible | Abrir evaluación y recorrer ítems | Ítems completos, identificables y asociados a la norma | Alta | Sebastián + Carlos | Pendiente de implementación |
+| CP-05 | Registrar respuesta | RF-07, RNF-02 | Guardar respuesta permitida | Evaluación abierta; ítem aplicable | Elegir C, guardar, salir y volver | Respuesta se conserva en el ítem correcto | Alta | Sebastián | Pendiente de implementación |
+| CP-06 | Validar valores C/P/NC/NA | RF-07 | Aceptar solo estados definidos | Evaluación abierta | Probar cada valor permitido y un valor inválido por interfaz/servicio | C/P/NC/NA aceptados; valor inválido rechazado con mensaje y sin alterar datos | Alta | Sebastián + Jonathan | Pendiente de implementación |
+| CP-07 | Adjuntar evidencia | RF-08, RNF-03 | Asociar referencia/archivo de evidencia | Evaluación e ítem existentes; formato permitido por definir | Adjuntar evidencia válida, guardar, reabrir; intentar archivo no permitido | Evidencia válida queda ligada al ítem; inválida se rechaza sin pérdida | Alta | Sebastián + responsable backend | Pendiente de implementación |
 | CP-08 | Registrar observación | RF-08 | Guardar nota contextual | Evaluación e ítem existentes | Ingresar observación, guardar y consultar | Texto se asocia al ítem correcto y persiste | Media | Sebastián | Pendiente de implementación |
-| CP-09 | Identificar brechas | RF-09 | Mostrar ítems no conformes/parciales | Respuestas NC y P guardadas | Abrir tablero/detalle de brechas | Se listan los ítems con brecha y referencia para acción | Alta | Sebastián + Erick | Pendiente de implementación |
-| CP-10 | Calcular cumplimiento | RF-10, RF-11 | Verificar fórmula y reglas de estado | Conjuntos de respuesta de CP-F01…F10 | Calcular y comparar numerador, denominador, porcentaje y estado | Coincide con valores de la sección 9; NA queda excluido | Alta | Sebastián + Erick | Pendiente de implementación |
-| CP-11 | Asignar estados | RF-11 | Comprobar límites y rótulos | Porcentajes de prueba 0, 39, 40, 79, 80, 99 y 100 | Evaluar cada límite | Estado coincide exactamente con tabla oficial del plan del proyecto | Alta | Sebastián + Erick | Pendiente de implementación |
-| CP-12 | Generar reporte | RF-12, RNF-05 | Presentar resultado trazable | Evaluación con datos; M6 disponible | Solicitar y abrir reporte | Reporte coincide con evaluación y respeta formato acordado | Media | Sebastián + Erick | Pendiente de implementación |
-| CP-13 | Controlar permisos | RF-13, RNF-04 | Impedir acción no autorizada | Usuarios ficticios con roles distintos; roles definidos | Ejecutar lectura/escritura permitida y denegada | Solo rol autorizado accede; denegación no revela datos de otro ámbito | Alta | Sebastián + Jonathan | Pendiente de implementación |
-| CP-14 | Persistencia de datos | RF-14, RNF-02 | Comprobar conservación tras cierre/recarga | Datos ficticios creados en evaluación | Guardar respuesta y evidencia; recargar o iniciar sesión nuevamente | Datos conservados sin duplicación ni asociación incorrecta | Alta | Sebastián + Carlos | Pendiente de implementación |
-| CP-15 | Consultar biblioteca y ficha | RF-15, RF-02, RNF-06 | Verificar búsqueda y contenido atribuible | Catálogo con fichas y fuentes aprobadas | Buscar norma, abrir ficha y fuente oficial | Resultado pertinente; ficha incluye fuente/edición y enlace verificable | Media | Sebastián + Carlos | Pendiente de implementación |
+| CP-09 | Identificar brechas | RF-12 | Mostrar ítems no conformes/parciales | Respuestas NC y P guardadas | Abrir tablero/detalle de brechas | Se listan los ítems con brecha y referencia para acción | Alta | Sebastián + Erick | Pendiente de implementación |
+| CP-10 | Calcular cumplimiento | RF-09 | Verificar fórmula y reglas de cálculo | Conjuntos de respuesta de CP-F01…F13 | Calcular y comparar numerador, denominador, porcentaje y estado | Coincide con valores de la sección 9; NA queda excluido | Alta | Sebastián + Erick | Pendiente de implementación |
+| CP-11 | Asignar estados | RF-10 | Comprobar límites y rótulos | Porcentajes de prueba 0, 39, 40, 79, 80, 99 y 100 | Evaluar cada límite | Estado coincide exactamente con la tabla de REQ-01 | Alta | Sebastián + Erick | Pendiente de implementación |
+| CP-12 | Generar reporte | RF-13 | Presentar resultado trazable | Evaluación con datos; M6 disponible | Solicitar y abrir reporte | Reporte coincide con evaluación y respeta formato acordado | Media | Sebastián + Erick | Pendiente de implementación |
+| CP-13 | Controlar permisos | RF-15, RNF-03 | Impedir acción no autorizada | Usuarios ficticios con roles distintos; roles definidos | Ejecutar lectura/escritura permitida y denegada | Solo rol autorizado accede; denegación no revela datos de otro ámbito | Alta | Sebastián + Jonathan | Pendiente de implementación |
+| CP-14 | Persistencia de datos | RNF-02, RF-07, RF-08 | Comprobar conservación tras cierre/recarga | Datos ficticios creados en evaluación | Guardar respuesta y evidencia; recargar o iniciar sesión nuevamente | Datos conservados sin duplicación ni asociación incorrecta | Alta | Sebastián + Carlos | Pendiente de implementación |
+| CP-15 | Consultar biblioteca, mapa y ficha | RF-01, RF-02, RF-03, RF-04 | Verificar búsqueda, mapa y contenido atribuible | Catálogo con fichas y fuentes aprobadas | Buscar norma, recorrer el mapa, abrir ficha y fuente oficial | Resultado pertinente; cada nodo del mapa abre una ficha existente; ficha incluye fuente/edición y enlace verificable | Media | Sebastián + Carlos | Pendiente de implementación |
 
 ### Registro de ejecución
 
@@ -177,19 +181,18 @@ Casi conforme; 100 = Conforme.
 | CP-F07 | (80,0,20,0; 100) | 80/100×100 = 80 % | Casi conforme |
 | CP-F08 | (99,0,1,0; 100) | 99/100×100 = 99 % | Casi conforme |
 | CP-F09 | (8,0,0,0; 8) | 8/8×100 = 100 % | Conforme |
-| CP-F10 | (0,0,0,4; 4) | Denominador 0: no calcular porcentaje matemático | **Pendiente de decisión**: EDT-01 define 0 %, No iniciado cuando no existen ítems aplicables evaluados; confirmar si se aplica también a todos-NA y reflejarlo en requisito/regla antes de implementar |
+| CP-F10 | (0,0,0,4; 4) | Denominador 0: no se evalúa la fórmula | Sin ítems aplicables; sin porcentaje; excluido de los promedios del tablero |
 | CP-F11 | (1,0,1,1; 3) | 1/(3−1)×100 = 50 % | En progreso; confirma exclusión NA |
 | CP-F12 | (1,1,0,0; 2) | 1.5/2×100 = 75 % antes de redondeo | En progreso; confirmar presentación de decimales |
 | CP-F13 | Conteos negativos, fraccionarios, no numéricos, NA>T o C+P+NC+NA≠T | Entrada inválida, sin cálculo ni persistencia parcial | Error de validación definido y registrado; regla técnica pendiente |
 
-El caso de todos-NA exige evitar división por cero. El EDT-01 disponible declara
-0 %/No iniciado cuando no hay ítems aplicables evaluados, pero el prompt del Sprint
-1 exige que este caso se someta a decisión y no se invente una regla. Se registra,
-por tanto, como pendiente de confirmación explícita por Erick/equipo y actualización
-del requisito. No se asume que el redondeo sea entero: guardar precisión de cálculo
-y acordar formato de presentación antes de la ejecución. Validar que repetir el
-mismo conjunto produce el mismo resultado y que cambiar un único estado cambia el
-resultado de forma coherente.
+El caso de todos-NA exige evitar la división por cero. La regla está confirmada en
+REQ-01 (RN-04 y D-03) y en la decisión del Sprint 1 (issue #36): cuando
+`T - NA = 0`, el estado es **Sin ítems aplicables**, no se asigna porcentaje y la
+evaluación se excluye de los promedios del tablero. No se asume que el redondeo sea
+entero: guardar la precisión de cálculo y acordar el formato de presentación antes
+de la ejecución. Validar que repetir el mismo conjunto produce el mismo resultado y
+que cambiar un único estado cambia el resultado de forma coherente.
 
 ## 10. Plan de aceptación
 
@@ -202,17 +205,17 @@ permanecen **Pendiente** hasta contar con evidencia real.
 |---|---|---|---|---|---|
 | CA-01 | Requisitos funcionales de alcance cubiertos | RF-01–RF-15 | Revisar trazabilidad y ejecutar casos aplicables | Funciones requeridas demostradas o excepción acordada | Pendiente |
 | CA-02 | Requisitos no funcionales verificados | RNF-01–RNF-07 | Ejecución/revisión según criterio medible acordado | Evidencia por RNF; objetivos aprobados | Pendiente |
-| CA-03 | Checklist muestra ítems completos y permite responder C/P/NC/NA | RF-05, RF-06 | CP-04, CP-06 y recorrido guiado | Respuestas válidas asociadas al ítem correcto | Pendiente |
-| CA-04 | Respuestas persisten | RF-06, RF-14, RNF-02 | CP-05, CP-14 | Reapertura mantiene valores sin duplicación | Pendiente |
-| CA-05 | Evidencias se registran y consultan | RF-07, RNF-03 | CP-07; comprobar asociación y acceso | Evidencia autorizada asociada a respuesta | Pendiente |
-| CA-06 | Porcentaje correcto, incluidos límites y NA | RF-10 | CP-10 y CP-F01–F13 | Coincide con cálculo esperado y decisión aprobada para denominador cero | Pendiente |
-| CA-07 | Estado automático correcto | RF-11 | CP-11 y CP-F01–F10 | Etiquetas coinciden en todos los límites | Pendiente |
-| CA-08 | Brechas identificables | RF-09 | CP-09 | Ítems con P/NC visibles y accionables | Pendiente |
-| CA-09 | Reportes fieles a evaluación | RF-12, RNF-05 | CP-12 y comparación con fuente | Contenido consistente y formato aprobado | Pendiente; módulo complementario |
-| CA-10 | Permisos protegen operaciones/datos | RF-13, RNF-04 | CP-13, revisión de seguridad | Lecturas y escrituras limitadas a permisos | Pendiente |
-| CA-11 | Uso comprensible | RNF-06 | Pruebas de tareas con participantes y registro de fricciones | Tareas prioritarias completables; hallazgos resueltos/aceptados | Pendiente |
-| CA-12 | Instalación reproducible | RNF-07 | Instalación limpia en entorno acordado | Aplicación inicia siguiendo documentación | Pendiente |
-| CA-13 | Documentación suficiente y contenido trazable | RNF-05, RF-15 | Revisión de manuales, fuentes, versiones y enlaces | Instrucciones claras y referencias verificables | Pendiente |
+| CA-03 | Checklist muestra ítems completos y permite responder C/P/NC/NA | RF-06, RF-07 | CP-04, CP-06 y recorrido guiado | Respuestas válidas asociadas al ítem correcto | Pendiente |
+| CA-04 | Respuestas persisten | RF-07, RNF-02 | CP-05, CP-14 | Reapertura mantiene valores sin duplicación | Pendiente |
+| CA-05 | Evidencias se registran y consultan | RF-08, RNF-03 | CP-07; comprobar asociación y acceso | Evidencia autorizada asociada a respuesta | Pendiente |
+| CA-06 | Porcentaje correcto, incluidos límites y NA | RF-09 | CP-10 y CP-F01–F13 | Coincide con el cálculo esperado, incluida la regla Sin ítems aplicables | Pendiente |
+| CA-07 | Estado automático correcto | RF-10 | CP-11 y CP-F01–F10 | Etiquetas coinciden en todos los límites | Pendiente |
+| CA-08 | Brechas identificables | RF-12 | CP-09 | Ítems con P/NC visibles y accionables | Pendiente |
+| CA-09 | Reportes fieles a evaluación | RF-13 | CP-12 y comparación con fuente | Contenido consistente y formato aprobado | Pendiente; módulo complementario |
+| CA-10 | Permisos protegen operaciones/datos | RF-15, RNF-03 | CP-13, revisión de seguridad | Lecturas y escrituras limitadas a permisos | Pendiente |
+| CA-11 | Uso comprensible | RNF-01 | Pruebas de tareas con participantes y registro de fricciones | Tareas prioritarias completables; hallazgos resueltos/aceptados | Pendiente |
+| CA-12 | Instalación reproducible | RNF-06 | Instalación limpia en entorno acordado | Aplicación inicia siguiendo documentación | Pendiente |
+| CA-13 | Documentación suficiente y contenido trazable | RNF-05, RF-01, RF-02, RF-04 | Revisión de manuales, fuentes, versiones y enlaces | Instrucciones claras y referencias verificables | Pendiente |
 
 La aceptación no se declara mientras haya criterios sin ejecutar, defectos críticos
 abiertos, reglas de negocio pendientes que afecten resultados o evidencia incompleta.
@@ -229,11 +232,11 @@ resultado de regresión.
 
 La matriz de requisitos → casos → módulos → resultado esperado → evidencia se
 mantiene en [`MATRIZ-DE-TRAZABILIDAD-PRUEBAS.md`](MATRIZ-DE-TRAZABILIDAD-PRUEBAS.md).
-Los significados exactos de RF-01…RF-15 y RNF-01…RNF-07 deben cotejarse con el
-catálogo de requisitos aprobado: ese catálogo no está incluido en la rama base ni
-en el enunciado revisado. Las asociaciones de esta línea base se identifican como
-provisionales para evitar atribuir contenido no confirmado a identificadores
-oficiales.
+Los significados de RF-01…RF-15 y RNF-01…RNF-07 se toman del catálogo canónico de
+[`REQ-01`](../evidencias-iso29110/REQ-01-requisitos-y-modelo-datos.md)
+(secciones 3 y 4). Si el catálogo cambia, deben actualizarse la matriz, los casos y
+la trazabilidad de forma conjunta; los requisitos sin caso específico quedan
+visibles como brecha de pruebas.
 
 ## 13. Aporte al acta de inicio
 

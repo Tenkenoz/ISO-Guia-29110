@@ -69,7 +69,7 @@ ID del defecto: DEF-EJEMPLO-001
 Título: El filtro ficticio de biblioteca conserva una consulta anterior
 Fecha de detección (AAAA-MM-DD): 2026-11-29 (fecha ilustrativa del ejemplo)
 Módulo afectado: M1 Biblioteca
-Requisito relacionado (RF/RNF): RF-15 (asociación provisional)
+Requisito relacionado (RF/RNF): RF-01 (catálogo canónico de REQ-01)
 Caso de prueba relacionado: CP-15 (escenario hipotético)
 Versión / commit probado: no aplica; ejemplo sin ejecución
 Ambiente (SO, navegador, configuración): no aplica

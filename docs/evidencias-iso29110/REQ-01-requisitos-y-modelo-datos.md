@@ -12,8 +12,8 @@
 | Rama | `docs/carlos-requisitos-modelo` |
 | Issue | [#4 — docs(requirements): especificar requisitos y modelo de datos](https://github.com/Tenkenoz/ISO-Guia-29110/issues/4) |
 | Fecha | 30 de noviembre de 2026 |
-| Estado | Borrador para revisión |
-| Nota de entrega | Se publica al inicio del Sprint 2 por el cierre del Sprint 1; se integra en la revisión del Sprint 2. |
+| Estado | Línea base integrada; validación académica pendiente. |
+| Nota de entrega | Integrado en `develop` mediante PR #34; las futuras revisiones deben conservar la trazabilidad con la matriz de pruebas. |
 
 ## Contenido
 
@@ -199,11 +199,11 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 
 ### 6.1 Convenciones
 
-- Modelo relacional normalizado (tercera forma) implementado en PostgreSQL como propuesta de ARQ-01, pendiente de confirmación (D-01).
+- Modelo relacional normalizado (tercera forma) implementado en PostgreSQL, confirmado como parte de la decisión técnica del Sprint 1 (D-01, issue #36).
 - Nombres de tablas y columnas en `snake_case`; llave primaria `id` con `BIGINT` autoincremental; llaves foráneas con sufijo `_id`.
 - Marcas de tiempo `creado_en` y `actualizado_en` con zona horaria en todas las entidades editables.
 - El contenido (normas, apartados, ítems) usa baja lógica con `activo` para no romper evaluaciones históricas.
-- Los tipos se expresan en PostgreSQL; si el equipo confirma otro motor, se ajustan en las migraciones sin cambiar el modelo lógico.
+- Los tipos se expresan en PostgreSQL; el modelo lógico se mantiene independiente del motor y cualquier cambio futuro requeriría una nueva decisión registrada.
 
 ### 6.2 Entidades
 
@@ -517,9 +517,9 @@ Requisitos habilitantes sin requisito funcional directo: [#8](https://github.com
 
 | Código | Tema | Decisión propuesta | Estado |
 |---|---|---|---|
-| D-01 | Motor de base de datos | PostgreSQL, según ARQ-01 y el plan. El modelo lógico se mantiene si cambia el motor. | Pendiente de confirmación del equipo |
+| D-01 | Motor de base de datos | PostgreSQL, confirmado en la decisión técnica del Sprint 1 (React + Spring Boot + PostgreSQL + JWT + Docker Compose, issue #36). El modelo lógico se mantiene independiente del motor. | Confirmada (Sprint 1, #36) |
 | D-02 | Redondeo y estados | Aplicar los rangos sobre el valor exacto y mostrar un decimal (5.3). | Propuesta para revisión |
-| D-03 | Todos los ítems no aplicables | Estado extendido «Sin ítems aplicables», sin porcentaje y excluido de promedios (5.4). | Propuesta para revisión |
+| D-03 | Todos los ítems no aplicables | Estado extendido «Sin ítems aplicables», sin porcentaje y excluido de los promedios del tablero (5.4, RN-04). | Confirmada (Sprint 1, #36) |
 | D-04 | 0 % con respuestas | Se mantiene «No iniciado» y se distingue en la interfaz si hubo respuestas registradas. | Propuesta para revisión |
 | D-05 | Indicador por organización | Lista de indicadores por norma; no se define promedio ponderado entre normas. | Propuesta para revisión |
 | D-06 | Almacenamiento de evidencias | Archivos en almacenamiento local del servidor con ruta relativa controlada; enlaces validados. | Pendiente en #8 |
