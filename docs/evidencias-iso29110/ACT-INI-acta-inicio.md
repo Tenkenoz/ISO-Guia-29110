@@ -88,7 +88,35 @@ Desarrollar una aplicación web extensible para consultar la familia ISO/IEC 291
 
 ### Sebastián Lasso
 
-**Pendiente de completar por el integrante.**
+| Campo | Registro |
+|---|---|
+| Nombre | Sebastián Lasso |
+| Usuario GitHub | `Sebaslv1503` |
+| Rol | Responsable de evaluaciones, checklist, evidencias, brechas, pruebas y manual de usuario. |
+
+**Tareas iniciales aceptadas**
+
+1. Definir la estrategia y los casos iniciales de prueba.
+2. Implementar el flujo de evaluación.
+3. Registrar respuestas C, P, NC y NA.
+4. Gestionar evidencias y brechas.
+5. Completar las listas de verificación.
+6. Ejecutar pruebas de extremo a extremo.
+7. Preparar el manual de usuario.
+
+**Estimación o disponibilidad**
+
+- Participación durante los tres sprints.
+- Entrega progresiva del flujo de evaluación, pruebas y documentación de usuario.
+
+**Compromisos**
+
+1. Incluir evidencia verificable de las pruebas.
+2. No utilizar datos personales reales sin autorización.
+3. Mantener el checklist trazable.
+4. Utilizar mi propia cuenta para los commits.
+5. Documentar los casos de error y resultados.
+6. Solicitar revisión antes de integrar.
 
 ## Tabla final de aprobación
 
@@ -97,4 +125,4 @@ Desarrollar una aplicación web extensible para consultar la familia ISO/IEC 291
 | Erick Obando | `Tenkenoz` | Aceptado | Pendiente de registrar en esta rama |
 | Jonathan Jaguaco | `JonathanJQ03` | Aceptado | Pendiente de completar por el integrante |
 | Carlos Caiza | `cdcaiza-5` | Aceptado | Ver commit de aceptación en esta rama |
-| Sebastián Lasso | `Sebaslv1503` | Pendiente | Pendiente de completar por el integrante |
+| Sebastián Lasso | `Sebaslv1503` | Aceptado | Pendiente de completar por el integrante |
