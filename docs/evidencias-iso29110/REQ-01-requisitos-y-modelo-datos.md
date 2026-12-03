@@ -204,6 +204,7 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 - Marcas de tiempo `creado_en` y `actualizado_en` con zona horaria en todas las entidades editables.
 - El contenido (normas, apartados, ítems) usa baja lógica con `activo` para no romper evaluaciones históricas.
 - Los tipos se expresan en PostgreSQL; el modelo lógico se mantiene independiente del motor y cualquier cambio futuro requeriría una nueva decisión registrada.
+- El diccionario físico (columnas, tipos, restricciones e índices) está en DIS-01; los nombres físicos coinciden con las entidades de esta sección.
 
 ### 6.2 Entidades
 
