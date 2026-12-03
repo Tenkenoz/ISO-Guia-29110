@@ -48,6 +48,26 @@ El directorio `database/` de la raíz conserva la documentación de la capa de d
 
 ## 3. Diccionario de tablas
 
+### 3.0 Diagrama de relaciones
+
+El diagrama reproduce las relaciones físicas creadas por la migración; coincide con el diagrama lógico de REQ-01 §6.4.
+
+```mermaid
+erDiagram
+  FAMILIA ||--o{ NORMA : agrupa
+  NORMA ||--o{ APARTADO : contiene
+  APARTADO ||--o{ ITEM_VERIFICACION : contiene
+  NORMA ||--o{ RELACION_NORMA : origen
+  NORMA ||--o{ RELACION_NORMA : destino
+  ORGANIZACION ||--o{ EVALUACION : registra
+  NORMA ||--o{ EVALUACION : evalua
+  USUARIO ||--o{ EVALUACION : realiza
+  EVALUACION ||--o{ RESPUESTA : incluye
+  ITEM_VERIFICACION ||--o{ RESPUESTA : responde
+  USUARIO ||--o{ RESPUESTA : responsable
+  RESPUESTA ||--o{ EVIDENCIA : adjunta
+```
+
 ### 3.1 `familia`
 
 | Columna | Tipo | Nulo | Restricción |
