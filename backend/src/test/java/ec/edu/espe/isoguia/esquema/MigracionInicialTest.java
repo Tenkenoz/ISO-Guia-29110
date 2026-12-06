@@ -59,6 +59,16 @@ class MigracionInicialTest {
     }
 
     @Test
+    void rechazaCorreosDuplicadosSinDistinguirMayusculas() {
+        jdbcTemplate.update("insert into usuario (nombre, correo, contrasena_hash, rol) values (?, ?, ?, ?)",
+                "Primero", "Usuario@Ejemplo.com", "hash", "EVALUADOR");
+
+        assertThrows(DataIntegrityViolationException.class, () -> jdbcTemplate.update(
+                "insert into usuario (nombre, correo, contrasena_hash, rol) values (?, ?, ?, ?)",
+                "Segundo", "usuario@ejemplo.com", "hash", "EVALUADOR"));
+    }
+
+    @Test
     void rechazaApartadosConCodigoDuplicadoEnLaMismaNorma() {
         jdbcTemplate.update("insert into familia (nombre, descripcion) values (?, ?)",
                 "ISO/IEC 29110", "Familia de prueba");

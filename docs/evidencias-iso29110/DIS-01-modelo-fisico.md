@@ -136,7 +136,7 @@ erDiagram
 |---|---|---|---|
 | `id` | BIGINT | No | PK, identidad |
 | `nombre` | VARCHAR(120) | No | — |
-| `correo` | VARCHAR(160) | No | Único |
+| `correo` | VARCHAR(160) | No | Único sin distinguir mayúsculas mediante índice sobre `LOWER(correo)` |
 | `contrasena_hash` | TEXT | No | Hash con sal, nunca texto plano |
 | `rol` | VARCHAR(20) | No | `ADMINISTRADOR`, `EVALUADOR`, `CONSULTOR` |
 | `activo` | BOOLEAN | No | `TRUE` |
