@@ -87,6 +87,21 @@ class MigracionInicialTest {
     }
 
     @Test
+    void cadaParteApuntaASuFichaIsoCorrespondiente() {
+        var fichas = java.util.Map.ofEntries(
+                java.util.Map.entry("29110-1-1", "85337"), java.util.Map.entry("29110-1-2", "85338"),
+                java.util.Map.entry("29110-2-1", "62712"), java.util.Map.entry("29110-3-1", "71951"),
+                java.util.Map.entry("29110-3-2", "62732"), java.util.Map.entry("29110-4-1", "67223"),
+                java.util.Map.entry("29110-5-1-1", "60389"), java.util.Map.entry("29110-5-1-2", "51153"),
+                java.util.Map.entry("29110-5-1-3", "69603"), java.util.Map.entry("29110-5-1-4", "72898"),
+                java.util.Map.entry("29110-5-3", "69049"), java.util.Map.entry("29110-5-4", "82668"),
+                java.util.Map.entry("29110-5-6-1", "66342"), java.util.Map.entry("29110-5-6-2", "63371"));
+        fichas.forEach((codigo, ficha) -> assertEquals("https://www.iso.org/standard/" + ficha + ".html",
+                jdbcTemplate.queryForObject("select enlace_oficial from norma where codigo = ?", String.class, codigo),
+                "Ficha incorrecta para " + codigo));
+    }
+
+    @Test
     void rechazaApartadosConCodigoDuplicadoEnLaMismaNorma() {
         jdbcTemplate.update("insert into familia (nombre, descripcion) values (?, ?)",
                 "Familia de prueba", "Familia creada solo para la prueba");

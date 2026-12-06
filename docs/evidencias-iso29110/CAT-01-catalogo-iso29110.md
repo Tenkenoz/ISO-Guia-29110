@@ -44,19 +44,19 @@ El contenido es de elaboración propia a partir de fuentes públicas: la guía d
 
 Las migraciones repetibles se ejecutan con Flyway al arrancar el backend o al correr las pruebas. Se vuelven a aplicar únicamente cuando cambia su checksum, de modo que una actualización del catálogo no exige borrar la base ni crear otra migración versionada.
 
-Cada fila incluye los campos del modelo `norma` definido en REQ-01 y materializado en DIS-01. Los textos de `proposito` e `introduccion` son paráfrasis propia; los títulos conservan el resumen en español de la Tabla 6 para facilitar la navegación, mientras que el título oficial en inglés se registra en la sección 3.
+Cada fila incluye los campos del modelo `norma` definido en REQ-01 y materializado en DIS-01. Los textos de `proposito` e `introduccion` son paráfrasis propia; los títulos conservan el resumen en español de la Tabla 6 para facilitar la navegación. La sección 3 incluye denominaciones descriptivas abreviadas en inglés, no títulos oficiales completos; las fichas ISO enlazadas son la fuente de los títulos oficiales.
 
 ## 3. Catálogo verificado
 
 Los identificadores de las URLs se comprobaron uno a uno contra la ficha pública del catálogo ISO el 6 de diciembre de 2026. El precio se tomó de la misma ficha; `CHF 0` se registró como `GRATUITO`, un precio mayor a cero como `PAGO` y los casos sin precio público verificable como `VERIFICAR`.
 
-| Código | Título resumido | Edición Tabla 6 | Denominación oficial | URL verificada | Acceso |
+| Código | Título resumido | Edición Tabla 6 | Denominación descriptiva abreviada (no título oficial completo) | URL verificada | Acceso |
 |---|---|---|---|---|---|
 | 29110-1-1 | Visión general | 2024 | ISO/IEC 29110-1-1:2024 — Overview | https://www.iso.org/standard/85337.html | GRATUITO (CHF 0) |
 | 29110-1-2 | Vocabulario | 2024 | ISO/IEC 29110-1-2:2024 — Vocabulary | https://www.iso.org/standard/85338.html | GRATUITO (CHF 0) |
 | 29110-2-1 | Marco y taxonomía de perfiles | 2015 | ISO/IEC 29110-2-1:2015 — Framework and taxonomy | https://www.iso.org/standard/62712.html | PAGO (CHF 159) |
 | 29110-3-1 | Guía de evaluación | 2020 | ISO/IEC TR 29110-3-1:2020 — Process assessment guide | https://www.iso.org/standard/71951.html | PAGO (CHF 227) |
-| 29110-3-2 | Esquema de certificación de conformidad | 2018 + Amd 1:2025 | ISO/IEC 29110-3-2:2018 — Conformity certification scheme | https://www.iso.org/standard/62732.html | PAGO (ficha de catálogo) |
+| 29110-3-2 | Esquema de certificación de conformidad | 2018 + Amd 1:2025 | ISO/IEC 29110-3-2:2018 — Conformity certification scheme | https://www.iso.org/standard/62732.html | PAGO (CHF 135, norma base) |
 | 29110-4-1 | Especificaciones de perfiles de software | 2018 | ISO/IEC 29110-4-1:2018 — Software engineering, profile specifications: Generic profile group | https://www.iso.org/standard/67223.html | PAGO (CHF 100) |
 | 29110-5-1-1 | Guía del Perfil de Entrada | 2012 | ISO/IEC TR 29110-5-1-1:2012 — Management and engineering guide: Generic profile group, Entry profile | https://www.iso.org/standard/60389.html | VERIFICAR (retirada) |
 | 29110-5-1-2 | Guía del Perfil Básico | 2011 | ISO/IEC TR 29110-5-1-2:2011 — Management and engineering guide: Generic profile group, Basic profile | https://www.iso.org/standard/51153.html | VERIFICAR (retirada) |
@@ -67,7 +67,7 @@ Los identificadores de las URLs se comprobaron uno a uno contra la ficha públic
 | 29110-5-6-1 | Guía de ingeniería de sistemas — Entrada | 2015 | ISO/IEC TR 29110-5-6-1:2015 — Systems engineering guidelines for the generic entry profile | https://www.iso.org/standard/66342.html | GRATUITO (CHF 0) |
 | 29110-5-6-2 | Guía de ingeniería de sistemas — Básico | 2014 | ISO/IEC TR 29110-5-6-2:2014 — Systems engineering guidelines for the generic Basic profile | https://www.iso.org/standard/63371.html | GRATUITO (CHF 0) |
 
-Nota: para 29110-3-2 la ficha pública no mostró precio durante la verificación; se conserva el destino de catálogo ISO indicado por la Tabla 6 y se deja como `PAGO` para no sugerir acceso gratuito no comprobado. La enmienda 1:2025 tiene ficha propia: https://www.iso.org/standard/91116.html.
+Nota: la ficha ISO de 29110-3-2:2018 muestra CHF 135 para la norma base. La enmienda 1:2025 se ofrece por separado (CHF 18) en https://www.iso.org/standard/91116.html; esos importes no representan un precio de edición compuesta.
 
 ## 4. Clasificación por tipo
 
@@ -112,7 +112,7 @@ Decisión: se mantiene la edición de la Tabla 6 en el campo `edicion` para que 
 La clase `MigracionInicialTest` levanta PostgreSQL 16 con Testcontainers, aplica la migración `V1` y las migraciones repetibles, y comprueba:
 
 1. Que las diez tablas del modelo existen y Flyway registra la migración exitosa.
-2. Que existen las catorce partes del catálogo con enlace oficial y tipo de acceso.
+2. Que existen las catorce partes del catálogo con enlace oficial y tipo de acceso, y que cada código apunta a su ficha ISO esperada.
 3. Que se mantiene la restricción de códigos únicos de apartado.
 4. Que se mantiene la restricción de correos sin distinguir mayúsculas.
 
@@ -121,7 +121,7 @@ cd backend
 ./mvnw test
 ```
 
-Resultado de la ejecución local del 6 de diciembre de 2026: 6 pruebas, 0 fallos, `BUILD SUCCESS`. La prueba se ejecuta en cada pull request hacia `develop` mediante el job `backend` de CI.
+Resultado de la ejecución local del 6 de diciembre de 2026: 7 pruebas, 0 fallos, `BUILD SUCCESS`. La prueba se ejecuta en cada pull request hacia `develop` mediante el job `backend` de CI.
 
 ## 8. Trazabilidad
 
