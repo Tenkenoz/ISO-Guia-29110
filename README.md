@@ -76,3 +76,8 @@ Los artefactos se integraron mediante los pull requests
 [#33](https://github.com/Tenkenoz/ISO-Guia-29110/pull/33),
 [#34](https://github.com/Tenkenoz/ISO-Guia-29110/pull/34) y
 [#35](https://github.com/Tenkenoz/ISO-Guia-29110/pull/35).
+
+## Evidencias de Sprint 2
+
+- [DIS-01 — Diseño físico de la base de datos](docs/evidencias-iso29110/DIS-01-modelo-fisico.md)
+- [CAT-01 — Catálogo inicial ISO/IEC 29110](docs/evidencias-iso29110/CAT-01-catalogo-iso29110.md)

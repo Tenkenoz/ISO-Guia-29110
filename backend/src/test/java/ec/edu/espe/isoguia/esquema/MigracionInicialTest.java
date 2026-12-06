@@ -1,5 +1,6 @@
 package ec.edu.espe.isoguia.esquema;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -69,22 +70,54 @@ class MigracionInicialTest {
     }
 
     @Test
+    void cargaElCatalogoInicialConLasCatorcePartesDeLaGuia() {
+        List<String> codigos = List.of("29110-1-1", "29110-1-2", "29110-2-1", "29110-3-1",
+                "29110-3-2", "29110-4-1", "29110-5-1-1", "29110-5-1-2", "29110-5-1-3",
+                "29110-5-1-4", "29110-5-3", "29110-5-4", "29110-5-6-1", "29110-5-6-2");
+
+        Integer cargadas = jdbcTemplate.queryForObject(
+                "select count(*) from norma where codigo in (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                Integer.class, codigos.toArray());
+        Integer sinEnlaceValido = jdbcTemplate.queryForObject(
+                "select count(*) from norma where enlace_oficial not like 'https://%' or tipo_acceso is null",
+                Integer.class);
+
+        assertEquals(14, cargadas, "Faltan partes del catálogo inicial de la Tabla 6");
+        assertEquals(0, sinEnlaceValido, "Hay normas sin enlace oficial o sin tipo de acceso");
+    }
+
+    @Test
+    void cadaParteApuntaASuFichaIsoCorrespondiente() {
+        var fichas = java.util.Map.ofEntries(
+                java.util.Map.entry("29110-1-1", "85337"), java.util.Map.entry("29110-1-2", "85338"),
+                java.util.Map.entry("29110-2-1", "62712"), java.util.Map.entry("29110-3-1", "71951"),
+                java.util.Map.entry("29110-3-2", "62732"), java.util.Map.entry("29110-4-1", "67223"),
+                java.util.Map.entry("29110-5-1-1", "60389"), java.util.Map.entry("29110-5-1-2", "51153"),
+                java.util.Map.entry("29110-5-1-3", "69603"), java.util.Map.entry("29110-5-1-4", "72898"),
+                java.util.Map.entry("29110-5-3", "69049"), java.util.Map.entry("29110-5-4", "82668"),
+                java.util.Map.entry("29110-5-6-1", "66342"), java.util.Map.entry("29110-5-6-2", "63371"));
+        fichas.forEach((codigo, ficha) -> assertEquals("https://www.iso.org/standard/" + ficha + ".html",
+                jdbcTemplate.queryForObject("select enlace_oficial from norma where codigo = ?", String.class, codigo),
+                "Ficha incorrecta para " + codigo));
+    }
+
+    @Test
     void rechazaApartadosConCodigoDuplicadoEnLaMismaNorma() {
         jdbcTemplate.update("insert into familia (nombre, descripcion) values (?, ?)",
-                "ISO/IEC 29110", "Familia de prueba");
+                "Familia de prueba", "Familia creada solo para la prueba");
         Long familiaId = jdbcTemplate.queryForObject(
-                "select id from familia where nombre = ?", Long.class, "ISO/IEC 29110");
+                "select id from familia where nombre = ?", Long.class, "Familia de prueba");
 
         jdbcTemplate.update("""
                 insert into norma (familia_id, codigo, titulo, edicion, tipo, audiencia, proposito,
                                    introduccion, enlace_oficial, tipo_acceso)
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                familiaId, "29110-5-1-2", "Guía del Perfil Básico", "2011", "PERFIL", "VSE",
+                familiaId, "TEST-5-1-2", "Guía de prueba", "2011", "PERFIL", "VSE",
                 "Propósito de prueba", "Introducción de prueba", "https://www.iso.org", "VERIFICAR");
 
         Long normaId = jdbcTemplate.queryForObject(
-                "select id from norma where codigo = ?", Long.class, "29110-5-1-2");
+                "select id from norma where codigo = ?", Long.class, "TEST-5-1-2");
 
         jdbcTemplate.update("insert into apartado (norma_id, codigo, nombre, orden) values (?, ?, ?, ?)",
                 normaId, "GP.1", "Gestión de proyectos", 1);
