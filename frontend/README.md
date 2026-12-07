@@ -30,3 +30,26 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Variables de entorno
+
+| Variable | Descripción | Valor de ejemplo |
+|---|---|---|
+| `VITE_API_URL` | URL base del backend Spring Boot | `http://localhost:8080` |
+
+Copia `.env.example` como `.env` y ajusta los valores. El archivo `.env` no se
+versiona. Las variables `VITE_*` son públicas en el navegador: no deben contener
+secretos.
+
+## Usuarios de prueba (solo desarrollo, login simulado)
+
+Contraseña de los tres: `demo1234`
+
+| Correo | Rol |
+|---|---|
+| `admin@iso-guia.test` | Administrador |
+| `evaluador@iso-guia.test` | Evaluador |
+| `consultor@iso-guia.test` | Consultor |
+
+Estos usuarios no existen en el backend. Se reemplazan por el login real cuando
+esté disponible el endpoint `POST /api/auth/login`.
