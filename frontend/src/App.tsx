@@ -1,23 +1,46 @@
-import './App.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthContext'
+import { MODULOS } from './auth/permisos'
+import { ProtectedRoute } from './auth/ProtectedRoute'
+import { Layout } from './layout/Layout'
+import { InicioPage } from './pages/InicioPage'
+import { LoginPage } from './pages/LoginPage'
+import { ModuloPage } from './pages/ModuloPage'
+import { NoAutorizadoPage } from './pages/NoAutorizadoPage'
+import { NoEncontradaPage } from './pages/NoEncontradaPage'
 
-function App() {
+export default function App() {
   return (
-    <main className="app-shell">
-      <a className="skip-link" href="#contenido">Saltar al contenido</a>
-      <header>
-        <p className="eyebrow">ISO/IEC 29110</p>
-        <h1>ISO-Guía 29110</h1>
-        <p>Base técnica del Sprint 2: biblioteca, autoevaluación y tablero.</p>
-      </header>
-      <section id="contenido" aria-labelledby="estado-title">
-        <h2 id="estado-title">Plataforma preparada</h2>
-        <p>
-          La estructura React + Spring Boot + PostgreSQL está en preparación. Las funciones de
-          biblioteca, autenticación, organizaciones y evaluaciones se implementarán por issues.
-        </p>
-      </section>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/" element={<InicioPage />} />
+              <Route path="/no-autorizado" element={<NoAutorizadoPage />} />
+
+              {MODULOS.map((modulo) => (
+                <Route key={modulo.ruta} element={<ProtectedRoute roles={modulo.roles} />}>
+                  <Route
+                    path={modulo.ruta}
+                    element={
+                      <ModuloPage
+                        titulo={modulo.etiqueta}
+                        modulos={modulo.modulos}
+                        descripcion={modulo.descripcion}
+                      />
+                    }
+                  />
+                </Route>
+              ))}
+
+              <Route path="*" element={<NoEncontradaPage />} />
+            </Route>
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
-
-export default App
