@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '../auth/useAuth'
+import { demoHabilitado } from '../auth/authService'
 
 export function LoginPage() {
   const { sesion, login } = useAuth()
@@ -9,6 +10,7 @@ export function LoginPage() {
   const [contrasena, setContrasena] = useState('')
   const [error, setError] = useState('')
   const [cargando, setCargando] = useState(false)
+  const demo = demoHabilitado()
 
   if (sesion) {
     return <Navigate to="/" replace />
@@ -53,6 +55,11 @@ export function LoginPage() {
           ISO-Guía 29110
         </h1>
         <p style={{ margin: 0, textAlign: 'center' }}>Iniciar sesión</p>
+        <p role="status">
+          {demo
+            ? 'Modo demo: sin autenticación real ni conexión al backend.'
+            : 'Inicio de sesión demo desactivado. La autenticación real aún no está integrada.'}
+        </p>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
           Correo
@@ -82,7 +89,7 @@ export function LoginPage() {
           </p>
         )}
 
-        <button type="submit" disabled={cargando}>
+        <button type="submit" disabled={cargando || !demo}>
           {cargando ? 'Ingresando...' : 'Ingresar'}
         </button>
       </form>

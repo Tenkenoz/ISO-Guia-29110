@@ -1,22 +1,25 @@
-import { createContext, useContext, useState } from 'react'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { iniciarSesion } from './authService'
+import { demoHabilitado, iniciarSesion } from './authService'
 import type { Sesion } from './authService'
+import { esSesion } from './sesion'
+import { AuthContext } from './auth-context'
 
-interface AuthContextValue {
-  sesion: Sesion | null
-  login: (correo: string, contrasena: string) => Promise<void>
-  logout: () => void
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
 const CLAVE_SESION = 'iso-guia-sesion'
 
 function leerSesion(): Sesion | null {
   try {
     const guardada = sessionStorage.getItem(CLAVE_SESION)
-    return guardada ? (JSON.parse(guardada) as Sesion) : null
+    const valor: unknown = guardada ? JSON.parse(guardada) : null
+    if (demoHabilitado() && esSesion(valor)) return valor
+    sessionStorage.removeItem(CLAVE_SESION)
+    return null
   } catch {
+    try {
+      sessionStorage.removeItem(CLAVE_SESION)
+    } catch {
+      // El navegador puede bloquear tanto la lectura como el borrado.
+    }
     return null // sin almacenamiento disponible: se empieza sin sesión
   }
 }
@@ -48,12 +51,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  const contexto = useContext(AuthContext)
-  if (!contexto) {
-    throw new Error('useAuth debe usarse dentro de AuthProvider')
-  }
-  return contexto
 }
