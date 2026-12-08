@@ -65,6 +65,16 @@ public class SecurityConfig {
                                 "/api/v1/standards/*",
                                 "/api/v1/standards/*/checklist").permitAll()
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me").authenticated()
+                        // Organizaciones: lectura autenticada; escritura según rol.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/organizations",
+                                "/api/v1/organizations/*").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/organizations")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/organizations/*")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/organizations/*")
+                        .hasRole("ADMINISTRADOR")
                         .anyRequest().denyAll())
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

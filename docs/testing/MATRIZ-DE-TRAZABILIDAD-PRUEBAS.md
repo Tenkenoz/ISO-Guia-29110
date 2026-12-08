@@ -16,7 +16,7 @@ pruebas en lugar de atribuir cobertura inexistente.
 | RF-02 | Ficha con paráfrasis propia, fuentes y enlaces | M2 | CP-02, CP-15 | Ficha con propósito, audiencia, fuentes y enlaces verificables | Carlos + Sebastián | Captura de ficha y fuentes | Pendiente |
 | RF-03 | Mapa gráfico navegable de la familia | M1 | CP-15 | Cada nodo abre una ficha existente, sin enlaces rotos | Jonathan + Sebastián | Captura del mapa y navegación | Pendiente |
 | RF-04 | Acceso al documento oficial con tipo de acceso | M3 | CP-02, CP-15 | Botón y etiqueta de acceso correctos; enlace verificable | Carlos + Sebastián | URL y fecha de comprobación | Pendiente |
-| RF-05 | Registrar organizaciones o proyectos a evaluar | M5 | CP-01 | Organización ficticia creada, editada y consultable | Erick + Sebastián | Registro de ejecución | Pendiente |
+| RF-05 | Registrar organizaciones o proyectos a evaluar | M5 | CP-01 | Organización ficticia creada, editada y consultable | Erick + Sebastián | [ORGANIZACIONES-S2](ORGANIZACIONES-S2.md) | Preparado en rama; pendiente revisión e integración |
 | RF-06 | Lista de verificación por proceso, actividad y tarea | M4 | CP-03, CP-04 | Checklist completo y jerarquía conservada | Sebastián + Carlos | Captura de checklist | Pendiente |
 | RF-07 | Respuestas Cumple, Parcial, No cumple o No aplica | M4 | CP-05, CP-06, CP-14 | Valores válidos guardados y recuperados sin duplicados | Sebastián | Ejecución y reconsulta | Pendiente |
 | RF-08 | Evidencias, observación, responsable y fecha por ítem | M4 | CP-07, CP-08 | Evidencia y metadatos asociados al ítem correcto | Sebastián | Archivo o enlace ficticio y consulta | Pendiente |

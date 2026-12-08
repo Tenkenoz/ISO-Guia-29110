@@ -16,6 +16,10 @@ No equivale a integración en `develop` hasta que otro integrante revise y se
 fusione el PR. Las demás secciones de `openapi.yaml` siguen siendo planificación
 salvo evidencia específica del módulo; disponer del contrato NO crea endpoints.
 Catálogo y organizaciones no se declaran entregados por esta rama de autenticación.
+La implementación preparatoria de #10 (`/organizations` y pantalla real) vive en la
+rama `feature/erick-organizations`; su evidencia está en
+[ORGANIZACIONES-S2](../testing/ORGANIZACIONES-S2.md). No se considera integrada ni
+desbloquea #13 hasta revisión e integración en `develop`.
 
 ## Antecedente: revisión de PR #44
 
