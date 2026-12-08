@@ -56,6 +56,9 @@ export function Layout() {
           <NavLink to="/" end style={estiloEnlace}>
             Inicio
           </NavLink>
+          <NavLink to="/organizaciones" style={estiloEnlace}>
+            Organizaciones
+          </NavLink>
           {enlaces.map((modulo) => (
             <NavLink key={modulo.ruta} to={modulo.ruta} style={estiloEnlace}>
               {modulo.etiqueta}

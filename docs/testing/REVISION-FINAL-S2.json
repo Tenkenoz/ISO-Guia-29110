@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "security_concerns": [],
+  "logic_errors": [],
+  "suggestions": [
+    "docs/api/openapi.yaml (GET /organizations): the implementation returns 403 for non-admin includeInactive=true and 400 for invalid q/page/size, but only 200/401 are documented. Add the 403/400 responses for contract completeness.",
+    "docs/api/openapi.yaml (GET /organizations/{organizationId} and PUT/DELETE): non-admin access to an inactive organization returns 404 by design; ensure the description explicitly documents this hide-inactive behavior rather than implying a plain missing-resource 404.",
+    "backend/src/main/java/ec/edu/espe/isoguia/organizations/OrganizationRepository.java: findByIdAndActiveTrue is unused; remove it or use it consistently to avoid future accidental bypass of the explicit active/role checks.",
+    "backend/src/main/java/ec/edu/espe/isoguia/organizations/OrganizationService.java (normalizarBusqueda/buscar): user-supplied % and _ are treated as SQL LIKE wildcards; escape them if q is intended to be a literal substring filter (low risk, authenticated read-only endpoint).",
+    "frontend/src/organizations/OrganizationsPage.tsx (enviar): on a 409 conflict the form retains the stale editando.version, so retrying repeats the conflict; refetch the organization to refresh version before retry.",
+    "Auth rotation (RefreshTokenService.rotar): keep the current fail-closed behavior. @Transactional(noRollbackFor = InvalidRefreshTokenException.class) intentionally commits revocation when an account is deactivated mid-rotation; refreshDeUsuarioInactivoEs401 requires permanent revocation, and no replacement token should be issued. Optionally add an audit-log assertion for this path, but do not change the secure behavior."
+  ],
+  "summary": "Reviewed the organizations backend (controller, service, entity, repository, DTOs, exception handler, V3 migration, security matchers) and the frontend API/page wiring, plus the relevant auth findings. Authorization matches the stated policy: reads require authentication, writes allow ADMINISTRADOR/EVALUADOR, DELETE allows only ADMINISTRADOR, and inactive organizations are visible only to administrators. The critical evaluator-PUT-on-inactive regression is fixed: OrganizationService.actualizar now receives the principal, checks inactive before any mutation, and returns 404 without changing the row; the regression test covers the 404 and persisted-name assertion. Version handling uses long/Long numeric comparison (no reference bug), optional-version updates rely on JPA optimistic locking, and conflicts surface as problem+json 409. ApiExceptionHandler no longer reflects rejectedValue, and the refresh noRollbackFor behavior is intentional fail-closed revocation for deactivated accounts, not a rotation failure. No blocking authz, persistence, or contract defects found; the listed items are optional documentation/UX/cleanup improvements."
+}

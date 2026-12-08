@@ -153,6 +153,7 @@ test('login usa el contrato real y conserva la navegación por rol', async () =>
   const navegacion = within(screen.getByRole('navigation', {	name: 'Navegación principal' }))
   expect(navegacion.getAllByRole('link').map((enlace) => enlace.textContent)).toEqual([
     'Inicio',
+    'Organizaciones',
     'Biblioteca',
     'Listas de verificación',
     'Tablero y reportes',
@@ -321,9 +322,9 @@ test('ruta desconocida autenticada muestra 404 y permite volver', async () => {
 })
 
 const perfiles: { correo: string; rol: Rol; enlaces: string[] }[] = [
-  { correo: 'admin@iso.test', rol: 'ADMINISTRADOR', enlaces: ['Inicio', 'Biblioteca', 'Tablero y reportes', 'Administración'] },
-  { correo: 'evaluador@iso.test', rol: 'EVALUADOR', enlaces: ['Inicio', 'Biblioteca', 'Listas de verificación', 'Tablero y reportes'] },
-  { correo: 'consultor@iso.test', rol: 'CONSULTOR', enlaces: ['Inicio', 'Biblioteca', 'Tablero y reportes'] },
+  { correo: 'admin@iso.test', rol: 'ADMINISTRADOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Tablero y reportes', 'Administración'] },
+  { correo: 'evaluador@iso.test', rol: 'EVALUADOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Listas de verificación', 'Tablero y reportes'] },
+  { correo: 'consultor@iso.test', rol: 'CONSULTOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Tablero y reportes'] },
 ]
 
 test.each(perfiles)('$rol conserva exactamente los enlaces permitidos y no otros', async ({ correo, rol, enlaces }) => {
@@ -337,6 +338,7 @@ test.each(perfiles)('$rol conserva exactamente los enlaces permitidos y no otros
 })
 
 const rutas = [
+  { ruta: '/organizaciones', titulo: 'Organizaciones', permitidos: ['ADMINISTRADOR', 'EVALUADOR', 'CONSULTOR'] },
   { ruta: '/biblioteca', titulo: 'Biblioteca', permitidos: ['ADMINISTRADOR', 'EVALUADOR', 'CONSULTOR'] },
   { ruta: '/evaluaciones', titulo: 'Listas de verificación', permitidos: ['EVALUADOR'] },
   { ruta: '/tablero', titulo: 'Tablero y reportes', permitidos: ['ADMINISTRADOR', 'EVALUADOR', 'CONSULTOR'] },
