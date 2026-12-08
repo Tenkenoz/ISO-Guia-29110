@@ -1,3 +1,6 @@
-// URL base del backend (Spring Boot). Se configura en frontend/.env
-export const API_URL: string =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+// URL base exacta del contrato OpenAPI. Incluye el prefijo /api/v1.
+const configurada = import.meta.env.VITE_API_BASE_URL?.trim()
+
+export const API_BASE_URL: string = (
+  configurada && configurada.length > 0 ? configurada : '/api/v1'
+).replace(/\/+$/, '')

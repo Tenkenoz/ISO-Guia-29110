@@ -45,7 +45,7 @@ class MigracionInicialTest {
 
         List<String> esperadas = List.of("familia", "norma", "relacion_norma", "apartado",
                 "item_verificacion", "usuario", "organizacion", "evaluacion", "respuesta",
-                "evidencia");
+                "evidencia", "token_refresco");
 
         assertTrue(tablas.containsAll(esperadas), "Faltan tablas del modelo: " + esperadas);
         assertTrue(tablas.contains("flyway_schema_history"));
@@ -57,6 +57,25 @@ class MigracionInicialTest {
                 "select count(*) from flyway_schema_history where success = true", Integer.class);
 
         assertTrue(aplicadas != null && aplicadas >= 1, "Flyway no registró la migración aplicada");
+    }
+
+    @Test
+    void aplicaLaMigracionDeAutenticacionConRefreshTokens() {
+        List<String> columnasToken = jdbcTemplate.queryForList(
+                "select column_name from information_schema.columns where table_name = 'token_refresco'",
+                String.class);
+        assertTrue(columnasToken.containsAll(List.of("id", "usuario_id", "token_hash", "creado_en",
+                        "expira_en", "revocado_en", "reemplazado_por")),
+                "Faltan columnas en token_refresco: " + columnasToken);
+
+        List<String> columnasUsuario = jdbcTemplate.queryForList(
+                "select column_name from information_schema.columns where table_name = 'usuario'",
+                String.class);
+        assertTrue(columnasUsuario.contains("ultimo_acceso"), "Falta usuario.ultimo_acceso");
+
+        Integer versionDos = jdbcTemplate.queryForObject(
+                "select count(*) from flyway_schema_history where version = '2' and success = true", Integer.class);
+        assertEquals(1, versionDos, "La migración V2 no quedó registrada como exitosa");
     }
 
     @Test

@@ -35,7 +35,7 @@ export function Layout() {
           <span>
             {usuario.nombre} ({usuario.rol})
           </span>
-          <button type="button" onClick={logout}>
+          <button type="button" onClick={() => void logout()}>
             Cerrar sesión
           </button>
         </div>

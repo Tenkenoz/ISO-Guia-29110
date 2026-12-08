@@ -39,23 +39,33 @@ cuando existan evidencias reproducibles.
 
 ## Inicio local del Sprint 2
 
-Requisitos: Java 21, Node.js 22+, Docker Compose y una copia local de
-`deploy/.env.example` como `deploy/.env` con contraseñas locales no versionadas.
+Requisitos: JDK 21 (incluido `javac`), Node.js compatible con `frontend/package.json`,
+Docker y Docker Compose. No se necesita ejecutar Docker con `sudo` si la cuenta ya
+pertenece al grupo autorizado.
 
 ```bash
-# Frontend
-cd frontend && npm install && npm run dev
-
-# Backend
-cd backend && ./mvnw spring-boot:run
-
-# Servicios completos (desde deploy/)
-cp .env.example .env
-# editar .env con valores locales
-sudo docker compose up --build
+# Desde la raíz del repositorio
+cp deploy/.env.example deploy/.env
+# Editar SOLO deploy/.env: contraseñas de PostgreSQL y AUTH_JWT_SECRET.
+# Para generar el secreto JWT local: openssl rand -hex 32
+# No subir los valores generados a Git.
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build
 ```
 
+`AUTH_JWT_SECRET` es obligatorio; no existe un secreto de producción por defecto.
+Para probar cuentas sintéticas se puede activar explícitamente `AUTH_DEMO_ENABLED`
+y proporcionar `AUTH_DEMO_PASSWORD` según la guía del backend. En producción deben
+estar desactivadas. `AUTH_REFRESH_COOKIE_SECURE=false` se limita al desarrollo por
+HTTP; en despliegue HTTPS usar `true`.
+
+El frontend usa `/api/v1` a través de Nginx; las rutas SPA admiten recarga directa.
 El healthcheck del backend se publica en `http://localhost:8080/actuator/health`.
+Para desarrollo nativo, consultar [backend/README.md](backend/README.md) y
+[frontend/README.md](frontend/README.md), incluyendo variables y proxy local.
+
+Consultar [dependencias del Sprint 2](docs/coordination/SPRINT-2-DEPENDENCIAS.md)
+antes de asignar tareas. Una implementación en una rama pendiente de revisión no
+significa que sus dependientes estén desbloqueadas en `develop`.
 
 ## Evidencias de Sprint 1
 

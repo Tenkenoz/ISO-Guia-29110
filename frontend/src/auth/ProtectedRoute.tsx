@@ -7,8 +7,11 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ roles }: ProtectedRouteProps) {
-  const { sesion } = useAuth()
+  const { sesion, cargando } = useAuth()
 
+  if (cargando) {
+    return <p role="status">Cargando sesión…</p>
+  }
   if (!sesion) {
     return <Navigate to="/login" replace />
   }
