@@ -2,15 +2,28 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
-import { demoHabilitado } from '../auth/authService'
 
 export function LoginPage() {
-  const { sesion, login } = useAuth()
+  const { sesion, login, cargando, avisoSesion } = useAuth()
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [error, setError] = useState('')
-  const [cargando, setCargando] = useState(false)
-  const demo = demoHabilitado()
+  const [enviando, setEnviando] = useState(false)
+
+  if (cargando) {
+    return (
+      <main
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          padding: '1rem',
+        }}
+      >
+        <p role="status">Cargando sesión…</p>
+      </main>
+    )
+  }
 
   if (sesion) {
     return <Navigate to="/" replace />
@@ -19,13 +32,13 @@ export function LoginPage() {
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     setError('')
-    setCargando(true)
+    setEnviando(true)
     try {
       await login(correo, contrasena)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión')
     } finally {
-      setCargando(false)
+      setEnviando(false)
     }
   }
 
@@ -55,11 +68,15 @@ export function LoginPage() {
           ISO-Guía 29110
         </h1>
         <p style={{ margin: 0, textAlign: 'center' }}>Iniciar sesión</p>
-        <p role="status">
-          {demo
-            ? 'Modo demo: sin autenticación real ni conexión al backend.'
-            : 'Inicio de sesión demo desactivado. La autenticación real aún no está integrada.'}
+        <p style={{ margin: 0, textAlign: 'center' }}>
+          Accede con tu cuenta institucional.
         </p>
+
+        {avisoSesion && (
+          <p role="status" style={{ margin: 0, color: '#7a5b00' }}>
+            {avisoSesion}
+          </p>
+        )}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
           Correo
@@ -89,8 +106,8 @@ export function LoginPage() {
           </p>
         )}
 
-        <button type="submit" disabled={cargando || !demo}>
-          {cargando ? 'Ingresando...' : 'Ingresar'}
+        <button type="submit" disabled={enviando}>
+          {enviando ? 'Ingresando...' : 'Ingresar'}
         </button>
       </form>
     </main>
