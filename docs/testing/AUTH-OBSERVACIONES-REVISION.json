@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "security_concerns": [],
+  "logic_errors": [],
+  "suggestions": [],
+  "summary": "Reviewed all three diffs; no security or logic errors were found, and the invalid-refresh, test-isolation, and documentation changes are consistent with the stated scope.",
+  "model": "opencode/seaglass-alpha-free",
+  "reviewed_patch_sha256": "ee5a8de0c4158db8c9218d70e450ebf9a3a3db648490e37064bfe492541794ad",
+  "human_approval": false
+}
