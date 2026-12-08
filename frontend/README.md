@@ -65,10 +65,13 @@ El access token se mantiene **solo en memoria**; nunca se guarda en
 luego se consulta `/auth/me`; mientras termina ese arranque la UI muestra
 «Cargando sesión…» y no redirige con estado incompleto. El cliente usa
 `credentials: 'include'`, comparte un único refresh entre peticiones 401
-simultáneas, reintenta una sola vez y no renueva en `/auth/login`,
-`/auth/refresh` ni `/auth/logout`. El logout limpia la UI aunque el servidor o la
-red fallen. Los permisos visuales conservan ARQ-01 §4.2; la autorización real
-siempre la valida el servidor.
+simultáneas, reintenta una sola vez y no renueva en `/auth/login` ni
+`/auth/refresh`. El logout usa un flujo dedicado que, si el token expiró o la
+primera petición responde 401, puede renovar una sola vez para enviar un Bearer
+válido y revocar la cookie; no hay renovación recursiva ni reintentos
+adicionales. El logout limpia la UI aunque el servidor o la red fallen. Los
+permisos visuales conservan ARQ-01 §4.2; la autorización real siempre la valida
+el servidor.
 
 ## Verificación reproducible
 

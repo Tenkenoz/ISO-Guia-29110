@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -23,6 +24,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+
+    private final RefreshCookieService cookies;
+
+    public ApiExceptionHandler(RefreshCookieService cookies) {
+        this.cookies = cookies;
+    }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<ProblemDetail> validacion(MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -52,10 +59,21 @@ public class ApiExceptionHandler {
                 "Los datos enviados no son válidos.", request.getRequestURI()));
     }
 
-    @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
-    ResponseEntity<ProblemDetail> noAutenticado(RuntimeException ex, HttpServletRequest request) {
+    @ExceptionHandler(InvalidCredentialsException.class)
+    ResponseEntity<ProblemDetail> noAutenticado(InvalidCredentialsException ex, HttpServletRequest request) {
         return respuesta(ProblemSupport.of(HttpStatus.UNAUTHORIZED, "unauthorized", "No autorizado",
                 "Autenticación requerida o credenciales inválidas.", request.getRequestURI()));
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    ResponseEntity<ProblemDetail> refreshInvalido(InvalidRefreshTokenException ex, HttpServletRequest request) {
+        // Sólo un refresh inválido (revocado, expirado o ausente) invalida la
+        // cookie; un login fallido no debe tocar una sesión de refresh válida.
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .header(HttpHeaders.SET_COOKIE, cookies.limpiar().toString())
+                .body(ProblemSupport.of(HttpStatus.UNAUTHORIZED, "unauthorized", "No autorizado",
+                        "Autenticación requerida o credenciales inválidas.", request.getRequestURI()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)

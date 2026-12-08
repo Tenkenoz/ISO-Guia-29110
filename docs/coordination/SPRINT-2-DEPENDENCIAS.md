@@ -27,7 +27,7 @@ El estado vivo y los enlaces nativos `blocked_by` se mantienen en las issues y e
 
 - La API necesaria para #12 queda explícita en esa issue; no suponer que la entregó #11. Las fichas completas de #15 siguen en Sprint 3 y deben reutilizar los servicios existentes.
 - La carga mínima de apartados/ítems para #13 pertenece a su propia entrega. El contenido completo de #20 sigue en Sprint 3; no se exige adelantar ese sprint para probar #13.
-- Erick puede preparar cambios dependientes en una rama de integración aislada para este encargo. Eso no modifica el estado del equipo: #10/#12/#13 siguen bloqueadas hasta integrar sus dependencias en `develop`.
+- Erick puede preparar cambios dependientes en una rama de integración aislada para este encargo. La preparación no resuelve por sí sola las dependencias: el bloqueo de cada tarea se retira únicamente tras integrar sus dependencias necesarias en `develop`.
 - Las revisiones internas con agentes y las pruebas locales no sustituyen la revisión de otro integrante del equipo ni autorizan autoaprobar o fusionar PR.
 - La disponibilidad de #13 debe comprobarse nuevamente tras los merges; entregar #46 y #10 por sí solo no completa #12.
 

@@ -75,9 +75,6 @@ public class SecurityConfig {
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/organizations/*")
                         .hasRole("ADMINISTRADOR")
-                        // Namespace reservado a pruebas de autorización; no existe
-                        // ningún controlador de producción bajo esta ruta.
-                        .requestMatchers("/api/v1/test/**").authenticated()
                         .anyRequest().denyAll())
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
