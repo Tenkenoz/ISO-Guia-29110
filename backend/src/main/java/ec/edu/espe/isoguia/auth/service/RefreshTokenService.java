@@ -67,9 +67,12 @@ public class RefreshTokenService {
             throw new InvalidRefreshTokenException();
         }
 
+        // revocarSiActivo limpia el contexto JPA: el usuario leído quedó como
+        // snapshot. Nunca hacer merge de sus campos de rol/activo obsoletos.
+        if (usuarios.actualizarUltimoAccesoSiActivo(usuario.getId(), ahora) != 1) {
+            throw new InvalidRefreshTokenException();
+        }
         tokens.save(new TokenRefresco(usuario.getId(), nuevoHash, ahora, ahora.plus(ttl)));
-        usuario.setUltimoAcceso(ahora);
-        usuarios.save(usuario);
 
         return new Rotacion(jwtService.createAccessToken(usuario), jwtService.expiresInSeconds(), nuevoRaw);
     }

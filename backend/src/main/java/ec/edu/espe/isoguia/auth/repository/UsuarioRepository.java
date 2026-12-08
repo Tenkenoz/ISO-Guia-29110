@@ -11,6 +11,10 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     @Query("select u from Usuario u where lower(u.correo) = lower(:correo)")
     Optional<Usuario> buscarPorCorreoNormalizado(@Param("correo") String correo);
 
+    @org.springframework.data.jpa.repository.Modifying(flushAutomatically = true)
+    @Query("update Usuario u set u.ultimoAcceso = :ahora where u.id = :id and u.activo = true")
+    int actualizarUltimoAccesoSiActivo(@Param("id") Long id, @Param("ahora") java.time.Instant ahora);
+
     @Query("select count(u) > 0 from Usuario u where lower(u.correo) = lower(:correo)")
     boolean existePorCorreoNormalizado(@Param("correo") String correo);
 }

@@ -48,8 +48,11 @@ public class AuthService {
         }
 
         Instant ahora = clock.instant();
-        usuario.setUltimoAcceso(ahora);
-        usuarios.save(usuario);
+        // Actualizar solo la marca de acceso; guardar un snapshot completo podría
+        // sobrescribir una baja o cambio de rol concurrente.
+        if (usuarios.actualizarUltimoAccesoSiActivo(usuario.getId(), ahora) != 1) {
+            throw new InvalidCredentialsException();
+        }
 
         String refreshToken = refreshTokens.crear(usuario.getId(), ahora);
         String accessToken = jwtService.createAccessToken(usuario);

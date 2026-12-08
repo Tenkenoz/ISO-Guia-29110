@@ -3,7 +3,7 @@
 Fecha: 2026-12-08. Rama de implementación; esto no certifica merge en develop.
 
 - Backend Spring Boot ejecutado como jar con JDK21, PostgreSQL16 real y migraciones Flyway.
-- Suite backend central: 29 pruebas, 0 fallos, 0 errores, 0 omitidas. Incluye PostgreSQL Testcontainers.
+- Suite backend central: 30 pruebas, 0 fallos, 0 errores, 0 omitidas. Incluye PostgreSQL Testcontainers.
 - Frontend: 52 pruebas aprobadas; lint y build aprobados.
 - HTTP real: anónimo401, JSON/login inválido400, credenciales incorrectas401, login200, /me200, refresh200 rotativo, replay del anterior401, logout204, refresh revocado401.
 - Navegador Chrome real (Playwright) sobre build de producción servido por Nginx: login contra API, cookie HttpOnly/SameSite=Strict, ausencia de tokens en storage, recarga con refresh/me, acceso directo SPA a /biblioteca, logout remoto, recarga sin restaurar sesión cerrada, mensaje de credenciales incorrectas y ninguna excepción JavaScript.
