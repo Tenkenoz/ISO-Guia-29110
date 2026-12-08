@@ -1,0 +1,73 @@
+package ec.edu.espe.isoguia.auth.web;
+
+import ec.edu.espe.isoguia.auth.service.InvalidCredentialsException;
+import ec.edu.espe.isoguia.auth.service.InvalidRefreshTokenException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<ProblemDetail> validacion(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        List<Map<String, Object>> errores = new ArrayList<>();
+        for (FieldError error : ex.getBindingResult().getFieldErrors()) {
+            Map<String, Object> detalle = new LinkedHashMap<>();
+            detalle.put("field", error.getField());
+            detalle.put("message", error.getDefaultMessage());
+            if (error.getRejectedValue() != null) {
+                detalle.put("rejectedValue", String.valueOf(error.getRejectedValue()));
+            }
+            errores.add(detalle);
+        }
+        return respuesta(ProblemSupport.withErrors(HttpStatus.BAD_REQUEST, "validation", "Solicitud inválida",
+                "Los datos enviados no son válidos.", request.getRequestURI(), errores));
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ProblemDetail> solicitudInvalida(Exception ex, HttpServletRequest request) {
+        return respuesta(ProblemSupport.of(HttpStatus.BAD_REQUEST, "malformed", "Solicitud inválida",
+                "El cuerpo o los parámetros de la solicitud no son válidos.", request.getRequestURI()));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    ResponseEntity<ProblemDetail> restriccion(ConstraintViolationException ex, HttpServletRequest request) {
+        return respuesta(ProblemSupport.of(HttpStatus.BAD_REQUEST, "validation", "Solicitud inválida",
+                "Los datos enviados no son válidos.", request.getRequestURI()));
+    }
+
+    @ExceptionHandler({InvalidCredentialsException.class, InvalidRefreshTokenException.class})
+    ResponseEntity<ProblemDetail> noAutenticado(RuntimeException ex, HttpServletRequest request) {
+        return respuesta(ProblemSupport.of(HttpStatus.UNAUTHORIZED, "unauthorized", "No autorizado",
+                "Autenticación requerida o credenciales inválidas.", request.getRequestURI()));
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<ProblemDetail> sinPermiso(AccessDeniedException ex, HttpServletRequest request) {
+        return respuesta(ProblemSupport.of(HttpStatus.FORBIDDEN, "forbidden", "Acceso denegado",
+                "No tiene permisos para realizar esta operación.", request.getRequestURI()));
+    }
+
+    private ResponseEntity<ProblemDetail> respuesta(ProblemDetail problem) {
+        return ResponseEntity.status(problem.getStatus())
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem);
+    }
+}
