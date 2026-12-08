@@ -20,16 +20,28 @@ import ec.edu.espe.isoguia.auth.model.Rol;
 import ec.edu.espe.isoguia.auth.model.Usuario;
 import ec.edu.espe.isoguia.auth.repository.TokenRefrescoRepository;
 import ec.edu.espe.isoguia.auth.repository.UsuarioRepository;
+import ec.edu.espe.isoguia.auth.security.JwtAuthenticationFilter;
+import ec.edu.espe.isoguia.auth.web.SecurityErrorWriter;
 import jakarta.servlet.http.Cookie;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
@@ -43,6 +55,7 @@ import org.springframework.test.web.servlet.MvcResult;
         "app.cors-allowed-origins=http://localhost:5173,https://app.example.test"
 })
 @AutoConfigureMockMvc
+@Import(AuthFlowIntegrationTest.TestSecurityConfig.class)
 class AuthFlowIntegrationTest {
 
     private static final String PASSWORD = "ClaveSegura123";
@@ -159,16 +172,59 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
-    void refreshConCookieExpiradaEs401() throws Exception {
+    void refreshConCookieExpiradaEs401YLimpiaLaCookie() throws Exception {
         MvcResult login = login("evaluador@demo.local", PASSWORD).andExpect(status().isOk()).andReturn();
         jdbcTemplate.update("update token_refresco set creado_en = ?, expira_en = ?",
                 java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(7200)),
                 java.sql.Timestamp.from(java.time.Instant.now().minusSeconds(3600)));
 
-        mockMvc.perform(post("/api/v1/auth/refresh")
+        MvcResult refresh = mockMvc.perform(post("/api/v1/auth/refresh")
                         .cookie(new Cookie("refresh_token", rawRefreshToken(login))))
                 .andExpect(status().isUnauthorized())
-                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON));
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andReturn();
+
+        assertCookieRefreshLimpiada(refresh);
+    }
+
+    @Test
+    void refreshRevocadoEs401YLimpiaLaCookie() throws Exception {
+        MvcResult login = login("evaluador@demo.local", PASSWORD).andExpect(status().isOk()).andReturn();
+        String anterior = rawRefreshToken(login);
+
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .cookie(new Cookie("refresh_token", anterior)))
+                .andExpect(status().isOk());
+
+        MvcResult replay = mockMvc.perform(post("/api/v1/auth/refresh")
+                        .cookie(new Cookie("refresh_token", anterior)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andReturn();
+
+        assertCookieRefreshLimpiada(replay);
+    }
+
+    @Test
+    void loginConCredencialesInvalidasNoLimpiaLaCookie() throws Exception {
+        MvcResult sesion = login("evaluador@demo.local", PASSWORD)
+                .andExpect(status().isOk()).andReturn();
+        String refreshValido = rawRefreshToken(sesion);
+        MvcResult fallo = mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(JSON)
+                        .cookie(new Cookie("refresh_token", refreshValido))
+                        .content(credentials("evaluador@demo.local", "ClaveIncorrecta")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
+                .andReturn();
+
+        List<String> setCookies = fallo.getResponse().getHeaders("Set-Cookie");
+        assertTrue(setCookies.isEmpty(), "Un login fallido no debe tocar la cookie de refresh: " + setCookies);
+        mockMvc.perform(post("/api/v1/auth/refresh")
+                        .cookie(new Cookie("refresh_token", refreshValido)))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -312,10 +368,14 @@ class AuthFlowIntegrationTest {
     }
 
     @Test
-    void refreshSinCookieEs401() throws Exception {
-        mockMvc.perform(post("/api/v1/auth/refresh"))
+    void refreshSinCookieEs401YLimpiaLaCookie() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/v1/auth/refresh"))
                 .andExpect(status().isUnauthorized())
-                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON));
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andReturn();
+
+        assertCookieRefreshLimpiada(result);
     }
 
     private org.springframework.test.web.servlet.ResultActions login(String email, String password) throws Exception {
@@ -355,6 +415,49 @@ class AuthFlowIntegrationTest {
 
     private void crearUsuario(String nombre, String correo, Rol rol, boolean activo) {
         usuarios.save(new Usuario(nombre, correo, passwordEncoder.encode(PASSWORD), rol, activo));
+    }
+
+    private void assertCookieRefreshLimpiada(MvcResult result) {
+        List<String> setCookies = result.getResponse().getHeaders("Set-Cookie");
+        assertEquals(1, setCookies.size(), "Debe emitirse exactamente una cookie de limpieza: " + setCookies);
+        String cookie = setCookies.get(0);
+        assertTrue(cookie.contains("refresh_token="), cookie);
+        assertTrue(cookie.contains("Max-Age=0"), cookie);
+        assertTrue(cookie.contains("Path=/api/v1/auth"), cookie);
+        assertTrue(cookie.contains("HttpOnly"), cookie);
+        assertTrue(cookie.contains("SameSite=Strict"), cookie);
+    }
+
+    /**
+     * Cadena de seguridad exclusiva del classpath de pruebas para el namespace
+     * reservado {@code /api/v1/test/**}. La configuración de producción ya no
+     * expone este namespace; sin importar esta configuración las rutas de prueba
+     * quedan denegadas por {@code anyRequest().denyAll()}.
+     */
+    @TestConfiguration
+    static class TestSecurityConfig {
+
+        @Bean
+        @Order(1)
+        SecurityFilterChain testNamespaceFilterChain(HttpSecurity http,
+                                                     JwtAuthenticationFilter jwtAuthenticationFilter,
+                                                     SecurityErrorWriter errorWriter) throws Exception {
+            return http
+                    .securityMatcher("/api/v1/test/**")
+                    .csrf(AbstractHttpConfigurer::disable)
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .exceptionHandling(handlers -> handlers
+                            .authenticationEntryPoint((request, response, ex) ->
+                                    errorWriter.unauthorized(response, request.getRequestURI()))
+                            .accessDeniedHandler((request, response, ex) ->
+                                    errorWriter.forbidden(response, request.getRequestURI())))
+                    .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
+                    .httpBasic(AbstractHttpConfigurer::disable)
+                    .formLogin(AbstractHttpConfigurer::disable)
+                    .logout(AbstractHttpConfigurer::disable)
+                    .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                    .build();
+        }
     }
 
 }

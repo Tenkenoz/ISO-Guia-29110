@@ -65,9 +65,6 @@ public class SecurityConfig {
                                 "/api/v1/standards/*",
                                 "/api/v1/standards/*/checklist").permitAll()
                         .requestMatchers("/api/v1/auth/logout", "/api/v1/auth/me").authenticated()
-                        // Namespace reservado a pruebas de autorización; no existe
-                        // ningún controlador de producción bajo esta ruta.
-                        .requestMatchers("/api/v1/test/**").authenticated()
                         .anyRequest().denyAll())
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
