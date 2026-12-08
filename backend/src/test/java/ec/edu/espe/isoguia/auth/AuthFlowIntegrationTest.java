@@ -324,6 +324,18 @@ class AuthFlowIntegrationTest {
                 .content(credentials(email, password)));
     }
 
+    @Test
+    void erroresDeValidacionNoReflejanLaContrasenaNiElValorRechazado() throws Exception {
+        String marcador = "secreto-sintetico-no-reflejar";
+        mockMvc.perform(post("/api/v1/auth/login").contentType(JSON)
+                        .content(credentials("evaluador@demo.local", marcador + "x".repeat(129))))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(PROBLEM_JSON))
+                .andExpect(jsonPath("$.errors[0].field").value("password"))
+                .andExpect(jsonPath("$.errors[0].rejectedValue").doesNotExist())
+                .andExpect(content().string(not(containsString(marcador))));
+    }
+
     private String credentials(String email, String password) {
         return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
     }

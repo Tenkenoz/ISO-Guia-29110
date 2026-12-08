@@ -31,9 +31,8 @@ public class ApiExceptionHandler {
             Map<String, Object> detalle = new LinkedHashMap<>();
             detalle.put("field", error.getField());
             detalle.put("message", error.getDefaultMessage());
-            if (error.getRejectedValue() != null) {
-                detalle.put("rejectedValue", String.valueOf(error.getRejectedValue()));
-            }
+            // El valor rechazado puede contener contraseñas u otros datos privados.
+            // El contrato lo permite como campo opcional: no reflejarlo nunca.
             errores.add(detalle);
         }
         return respuesta(ProblemSupport.withErrors(HttpStatus.BAD_REQUEST, "validation", "Solicitud inválida",
