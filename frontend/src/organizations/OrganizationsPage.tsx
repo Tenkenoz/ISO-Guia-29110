@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { SearchIcon } from '../components/FieldIcons'
 import {
   createOrganization,
   deactivateOrganization,
@@ -177,162 +178,308 @@ export function OrganizationsPage() {
   const totalPages = pagina?.totalPages ?? 0
 
   return (
-    <section>
-      <h1>Organizaciones</h1>
-      <p>
-        Registre y consulte las organizaciones o proyectos que se evaluarán. Los
-        consultores acceden en modo lectura; la baja lógica conserva el historial.
-      </p>
-
-      <form role="search" aria-label="Filtrar organizaciones" onSubmit={buscar} noValidate>
-        <label htmlFor="organization-search">Buscar</label>
-        <input
-          id="organization-search"
-          name="q"
-          type="search"
-          value={q}
-          maxLength={120}
-          onChange={(evento) => setQ(evento.target.value)}
-        />
-        <button type="submit">Buscar</button>
-      </form>
-
-      {esAdministrador && (
-        <label htmlFor="organization-include-inactive">
-          <input
-            id="organization-include-inactive"
-            name="includeInactive"
-            type="checkbox"
-            checked={includeInactive}
-            onChange={(evento) => {
-              setIncludeInactive(evento.target.checked)
-              setPage(0)
-            }}
-          />{' '}
-          Incluir inactivas
-        </label>
-      )}
-
-      {aviso && <p role="status">{aviso}</p>}
-      {errorGuardado && <p role="alert">{errorGuardado}</p>}
-
-      {cargando && <p role="status">Cargando organizaciones…</p>}
-      {errorLista && <p role="alert">{errorLista}</p>}
-
-      {!cargando && !errorLista && contenido.length === 0 && (
-        <p>No hay organizaciones registradas.</p>
-      )}
-
-      {!cargando && !errorLista && contenido.length > 0 && (
-        <table>
-          <caption>Organizaciones registradas</caption>
-          <thead>
-            <tr>
-              <th scope="col">Nombre</th>
-              <th scope="col">Tamaño del equipo</th>
-              <th scope="col">Perfil objetivo</th>
-              <th scope="col">Estado</th>
-              {puedeEscribir && <th scope="col">Acciones</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {contenido.map((organization) => (
-              <tr key={organization.id}>
-                <td>{organization.name}</td>
-                <td>{organization.teamSize}</td>
-                <td>{organization.targetProfile}</td>
-                <td>{organization.active ? 'Activa' : 'Inactiva'}</td>
-                {puedeEscribir && (
-                  <td>
-                    <button type="button" onClick={() => editar(organization)}>
-                      Editar
-                    </button>
-                    {esAdministrador && organization.active && (
-                      <button type="button" onClick={() => void desactivar(organization)}>
-                        Desactivar
-                      </button>
-                    )}
-                  </td>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-
-      <nav aria-label="Paginación de organizaciones">
-        <button type="button" onClick={() => setPage((valor) => Math.max(0, valor - 1))} disabled={page <= 0}>
-          Anterior
-        </button>
-        <span>
-          Página {page + 1} de {Math.max(totalPages, 1)}
-        </span>
-        <button
-          type="button"
-          onClick={() => setPage((valor) => valor + 1)}
-          disabled={totalPages === 0 || page >= totalPages - 1}
-        >
-          Siguiente
-        </button>
-      </nav>
-
-      {puedeEscribir && (
-        <form aria-label={editando ? 'Editar organización' : 'Crear organización'} onSubmit={enviar} noValidate>
-          <h2>{editando ? 'Editar organización' : 'Nueva organización'}</h2>
-
-          <label htmlFor="organization-name">Nombre</label>
-          <input
-            id="organization-name"
-            name="name"
-            type="text"
-            value={formulario.name}
-            maxLength={400}
-            onChange={(evento) => setFormulario({ ...formulario, name: evento.target.value })}
-          />
-          {errores.name && <p role="alert">{errores.name}</p>}
-
-          <label htmlFor="organization-team-size">Tamaño del equipo</label>
-          <input
-            id="organization-team-size"
-            name="teamSize"
-            type="number"
-            inputMode="numeric"
-            step="1"
-            min="1"
-            max="10000"
-            value={formulario.teamSize}
-            onChange={(evento) => setFormulario({ ...formulario, teamSize: evento.target.value })}
-          />
-          {errores.teamSize && <p role="alert">{errores.teamSize}</p>}
-
-          <label htmlFor="organization-target-profile">Perfil objetivo</label>
-          <select
-            id="organization-target-profile"
-            name="targetProfile"
-            value={formulario.targetProfile}
-            onChange={(evento) => setFormulario({
-              ...formulario,
-              targetProfile: evento.target.value as TargetProfile,
-            })}
-          >
-            {TARGET_PROFILES.map((perfil) => (
-              <option key={perfil} value={perfil}>{perfil}</option>
-            ))}
-          </select>
-          {errores.targetProfile && <p role="alert">{errores.targetProfile}</p>}
-
-          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.75rem' }}>
-            <button type="submit" disabled={guardando}>
-              {guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Crear organización'}
-            </button>
-            {editando && (
-              <button type="button" onClick={limpiarFormulario}>
-                Cancelar
-              </button>
-            )}
+    <div className="page">
+      <section className="page-head">
+        <div className="page-head-inner">
+          <p className="eyebrow">Gestión organizacional</p>
+          <h1 className="display-lg">Organizaciones</h1>
+          <p className="lead">
+            Registre y consulte las organizaciones o proyectos que se evaluarán. Los
+            consultores acceden en modo lectura; la baja lógica conserva el historial.
+          </p>
+          <div className="tag-row">
+            <span className="badge-chip">M7 · Administración</span>
+            <span className="badge-chip">{puedeEscribir ? 'Edición habilitada' : 'Solo lectura'}</span>
+            {esAdministrador && <span className="badge-chip">Acceso administrador</span>}
           </div>
-        </form>
-      )}
-    </section>
+        </div>
+      </section>
+
+      <section className="content-band">
+        <div className="org-toolbar">
+          <form role="search" aria-label="Filtrar organizaciones" onSubmit={buscar} noValidate>
+            <div className="field org-search-field">
+              <label className="field-label" htmlFor="organization-search">
+                Buscar
+              </label>
+              <span className="field-control">
+                <SearchIcon className="field-icon" />
+                <input
+                  id="organization-search"
+                  name="q"
+                  type="search"
+                  value={q}
+                  maxLength={120}
+                  placeholder="Nombre de la organización"
+                  onChange={(evento) => setQ(evento.target.value)}
+                />
+              </span>
+            </div>
+            <button type="submit" className="button button-primary button-sm">
+              Buscar
+            </button>
+            {esAdministrador && (
+              <label className="check-field" htmlFor="organization-include-inactive">
+                <input
+                  id="organization-include-inactive"
+                  name="includeInactive"
+                  type="checkbox"
+                  checked={includeInactive}
+                  onChange={(evento) => {
+                    setIncludeInactive(evento.target.checked)
+                    setPage(0)
+                  }}
+                />
+                <span>Incluir inactivas</span>
+              </label>
+            )}
+          </form>
+        </div>
+
+        {aviso && (
+          <p role="status" className="org-notice org-notice-success">
+            {aviso}
+          </p>
+        )}
+        {errorGuardado && (
+          <p role="alert" className="org-notice org-notice-error">
+            {errorGuardado}
+          </p>
+        )}
+
+        <div className={`org-layout${puedeEscribir ? '' : ' org-layout--readonly'}`}>
+          <section className="org-list" aria-labelledby="org-list-title">
+            <div className="org-list-head">
+              <div>
+                <p className="eyebrow">Directorio</p>
+                <h2 id="org-list-title" className="display-sm">
+                  Organizaciones registradas
+                </h2>
+              </div>
+              <span className="badge-chip">{pagina?.totalElements ?? 0} registros</span>
+            </div>
+
+            {cargando && (
+              <p role="status" className="org-loading">
+                <span className="loading-dot" aria-hidden="true" />
+                Cargando organizaciones…
+              </p>
+            )}
+            {errorLista && (
+              <p role="alert" className="org-notice org-notice-error">
+                {errorLista}
+              </p>
+            )}
+
+            {!cargando && !errorLista && contenido.length === 0 && (
+              <div className="empty-state org-empty">
+                <p className="eyebrow">Sin registros</p>
+                <h3 className="display-sm">No hay organizaciones registradas.</h3>
+                <p>
+                  Cuando se cree la primera organización aparecerá aquí con su tamaño de
+                  equipo, perfil objetivo y estado.
+                </p>
+              </div>
+            )}
+
+            {!cargando && !errorLista && contenido.length > 0 && (
+              <div className="table-scroll">
+                <table className="data-table">
+                  <caption>Organizaciones registradas</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Nombre</th>
+                      <th scope="col">Tamaño del equipo</th>
+                      <th scope="col">Perfil objetivo</th>
+                      <th scope="col">Estado</th>
+                      {puedeEscribir && <th scope="col">Acciones</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {contenido.map((organization) => (
+                      <tr key={organization.id}>
+                        <td className="cell-name">{organization.name}</td>
+                        <td>{organization.teamSize}</td>
+                        <td>
+                          <span className="badge-chip">{organization.targetProfile}</span>
+                        </td>
+                        <td>
+                          <span
+                            className={`status-pill ${
+                              organization.active ? 'is-active' : 'is-inactive'
+                            }`}
+                          >
+                            {organization.active ? 'Activa' : 'Inactiva'}
+                          </span>
+                        </td>
+                        {puedeEscribir && (
+                          <td>
+                            <div className="row-actions">
+                              <button
+                                type="button"
+                                className="button button-outline-dark button-sm"
+                                onClick={() => editar(organization)}
+                              >
+                                Editar
+                              </button>
+                              {esAdministrador && organization.active && (
+                                <button
+                                  type="button"
+                                  className="button button-outline-red button-sm"
+                                  onClick={() => void desactivar(organization)}
+                                >
+                                  Desactivar
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <nav aria-label="Paginación de organizaciones" className="pagination">
+              <button
+                type="button"
+                className="button button-outline-dark button-sm"
+                onClick={() => setPage((valor) => Math.max(0, valor - 1))}
+                disabled={page <= 0}
+              >
+                Anterior
+              </button>
+              <span className="pagination-info">
+                Página {page + 1} de {Math.max(totalPages, 1)}
+              </span>
+              <button
+                type="button"
+                className="button button-outline-dark button-sm"
+                onClick={() => setPage((valor) => valor + 1)}
+                disabled={totalPages === 0 || page >= totalPages - 1}
+              >
+                Siguiente
+              </button>
+            </nav>
+          </section>
+
+          {puedeEscribir && (
+            <form
+              className="org-form-card"
+              aria-label={editando ? 'Editar organización' : 'Crear organización'}
+              onSubmit={enviar}
+              noValidate
+            >
+              <div className="org-form-head">
+                <p className="eyebrow">{editando ? 'Edición' : 'Registro'}</p>
+                <h2 className="display-sm">
+                  {editando ? 'Editar organización' : 'Nueva organización'}
+                </h2>
+                <p>
+                  {editando
+                    ? 'Actualiza los datos y guarda los cambios verificados por el servidor.'
+                    : 'Registra una organización o proyecto para iniciar su evaluación.'}
+                </p>
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="organization-name">
+                  Nombre
+                </label>
+                <input
+                  id="organization-name"
+                  name="name"
+                  type="text"
+                  value={formulario.name}
+                  maxLength={400}
+                  placeholder="Nombre de la organización"
+                  onChange={(evento) =>
+                    setFormulario({ ...formulario, name: evento.target.value })
+                  }
+                />
+                {errores.name && (
+                  <p role="alert" className="field-error">
+                    {errores.name}
+                  </p>
+                )}
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="organization-team-size">
+                  Tamaño del equipo
+                </label>
+                <input
+                  id="organization-team-size"
+                  name="teamSize"
+                  type="number"
+                  inputMode="numeric"
+                  step="1"
+                  min="1"
+                  max="10000"
+                  value={formulario.teamSize}
+                  placeholder="Número de integrantes"
+                  onChange={(evento) =>
+                    setFormulario({ ...formulario, teamSize: evento.target.value })
+                  }
+                />
+                {errores.teamSize && (
+                  <p role="alert" className="field-error">
+                    {errores.teamSize}
+                  </p>
+                )}
+              </div>
+
+              <div className="field">
+                <label className="field-label" htmlFor="organization-target-profile">
+                  Perfil objetivo
+                </label>
+                <select
+                  id="organization-target-profile"
+                  name="targetProfile"
+                  value={formulario.targetProfile}
+                  onChange={(evento) =>
+                    setFormulario({
+                      ...formulario,
+                      targetProfile: evento.target.value as TargetProfile,
+                    })
+                  }
+                >
+                  {TARGET_PROFILES.map((perfil) => (
+                    <option key={perfil} value={perfil}>
+                      {perfil}
+                    </option>
+                  ))}
+                </select>
+                {errores.targetProfile && (
+                  <p role="alert" className="field-error">
+                    {errores.targetProfile}
+                  </p>
+                )}
+              </div>
+
+              <div className="org-form-actions">
+                <button
+                  type="submit"
+                  className="button button-primary"
+                  disabled={guardando}
+                >
+                  {guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Crear organización'}
+                </button>
+                {editando && (
+                  <button
+                    type="button"
+                    className="button button-outline-dark"
+                    onClick={limpiarFormulario}
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </form>
+          )}
+        </div>
+      </section>
+    </div>
   )
 }
