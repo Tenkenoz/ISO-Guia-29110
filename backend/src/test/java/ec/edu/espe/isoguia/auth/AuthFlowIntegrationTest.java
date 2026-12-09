@@ -298,7 +298,7 @@ class AuthFlowIntegrationTest {
     @Test
     void rutasDesconocidasSeNieganYLasPublicasSePermiten() throws Exception {
         mockMvc.perform(get("/actuator/health")).andExpect(status().isOk());
-        mockMvc.perform(get("/api/v1/families")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/v1/families")).andExpect(status().isOk());
         mockMvc.perform(get("/api/v1/ruta-inexistente")).andExpect(status().isUnauthorized());
     }
 

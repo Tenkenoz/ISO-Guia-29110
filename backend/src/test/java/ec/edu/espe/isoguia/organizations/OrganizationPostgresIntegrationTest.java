@@ -94,6 +94,18 @@ class OrganizationPostgresIntegrationTest {
     }
 
     @Test
+    void catalogoPublicoUsaMigracionesYDatosRealesPostgres() throws Exception {
+        mockMvc.perform(get("/api/v1/families"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("ISO-IEC-29110"));
+        mockMvc.perform(get("/api/v1/standards").param("q", "29110-5-1-2"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].sourceStatus").value("PENDIENTE"));
+        mockMvc.perform(get("/api/v1/catalog/map"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.families[0].standards.length()").value(14))
+                .andExpect(jsonPath("$.relations.length()").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
+
+    @Test
     void aplicaV3ConNombre200VersionYAuditoriaSobreFlywayExistente() {
         Integer versionTres = jdbcTemplate.queryForObject(
                 "select count(*) from flyway_schema_history where version = '3' and success = true",

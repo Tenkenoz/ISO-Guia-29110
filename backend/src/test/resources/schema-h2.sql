@@ -42,3 +42,8 @@ CREATE TABLE IF NOT EXISTS organizacion (
     CONSTRAINT ck_organizacion_personas CHECK (num_personas > 0),
     CONSTRAINT ck_organizacion_perfil CHECK (perfil_objetivo IN ('ENTRADA', 'BASICO', 'INTERMEDIO', 'AVANZADO'))
 );
+
+-- Catálogo mínimo H2: mismas columnas usadas por las consultas públicas.
+CREATE TABLE IF NOT EXISTS familia (id BIGINT PRIMARY KEY, nombre VARCHAR(120), descripcion TEXT);
+CREATE TABLE IF NOT EXISTS norma (id BIGINT PRIMARY KEY, familia_id BIGINT, codigo VARCHAR(20), titulo VARCHAR(200), edicion VARCHAR(40), tipo VARCHAR(30), tipo_acceso VARCHAR(20), proposito TEXT, introduccion TEXT, enlace_oficial VARCHAR(500), activo BOOLEAN);
+CREATE TABLE IF NOT EXISTS relacion_norma (norma_origen_id BIGINT, norma_destino_id BIGINT, tipo VARCHAR(40));
