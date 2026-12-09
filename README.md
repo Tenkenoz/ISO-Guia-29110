@@ -49,8 +49,13 @@ cp deploy/.env.example deploy/.env
 # Editar SOLO deploy/.env: contraseñas de PostgreSQL y AUTH_JWT_SECRET.
 # Para generar el secreto JWT local: openssl rand -hex 32
 # No subir los valores generados a Git.
-docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build
+docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml up -d --build --wait
 ```
+
+El procedimiento completo y verificado (requisitos, variables, base de datos, usuarios
+iniciales, despliegue en servidor, respaldo, actualización y solución de errores) está
+en el manual técnico MT-01 ([PDF](docs/manual-tecnico/MT-01-manual-tecnico.pdf) ·
+[Markdown](docs/manual-tecnico/MT-01-manual-tecnico.md)).
 
 `AUTH_JWT_SECRET` es obligatorio; no existe un secreto de producción por defecto.
 Para probar cuentas sintéticas se puede activar explícitamente `AUTH_DEMO_ENABLED`
