@@ -122,18 +122,19 @@ class MigracionInicialTest {
 
     @Test
     void rechazaApartadosConCodigoDuplicadoEnLaMismaNorma() {
-        jdbcTemplate.update("insert into familia (nombre, descripcion) values (?, ?)",
-                "Familia de prueba", "Familia creada solo para la prueba");
+        jdbcTemplate.update("insert into familia (codigo, nombre, descripcion) values (?, ?, ?)",
+                "FAMILIA-PRUEBA", "Familia de prueba", "Familia creada solo para la prueba");
         Long familiaId = jdbcTemplate.queryForObject(
                 "select id from familia where nombre = ?", Long.class, "Familia de prueba");
 
         jdbcTemplate.update("""
                 insert into norma (familia_id, codigo, titulo, edicion, tipo, audiencia, proposito,
-                                   introduccion, enlace_oficial, tipo_acceso)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                   introduccion, enlace_oficial, tipo_acceso, fuente_cita)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 familiaId, "TEST-5-1-2", "Guía de prueba", "2011", "PERFIL", "VSE",
-                "Propósito de prueba", "Introducción de prueba", "https://www.iso.org", "VERIFICAR");
+                "Propósito de prueba", "Introducción de prueba", "https://www.iso.org", "VERIFICAR",
+                "Cita de prueba");
 
         Long normaId = jdbcTemplate.queryForObject(
                 "select id from norma where codigo = ?", Long.class, "TEST-5-1-2");

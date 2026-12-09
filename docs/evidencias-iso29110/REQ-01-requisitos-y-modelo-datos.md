@@ -213,6 +213,7 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 | Campo | Tipo | Nulo | Restricción |
 |---|---|---|---|
 | `id` | BIGINT | No | Clave primaria |
+| `codigo` | VARCHAR(30) | No | Único. Ej.: ISO-IEC-29110 (agregado en V4, #15) |
 | `nombre` | VARCHAR(120) | No | Único. Ej.: ISO/IEC 29110 |
 | `descripcion` | TEXT | No | — |
 | `creado_en`, `actualizado_en` | TIMESTAMPTZ | No | Valor por defecto `now()` |
@@ -232,6 +233,10 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 | `introduccion` | TEXT | No | Paráfrasis propia con fuentes |
 | `enlace_oficial` | TEXT | No | URL `https` a la ficha o documento oficial |
 | `tipo_acceso` | ENUM | No | `GRATUITO`, `PAGO`, `INSTITUCIONAL`, `VERIFICAR` |
+| `contenido_resumen` | TEXT | Sí | Contenido principal, paráfrasis propia (V4, #15) |
+| `fuente_cita` | TEXT | No | Cita APA 7 de la fuente oficial (V4, #15) |
+| `estado_fuente` | ENUM | No | `VERIFICADO`, `PENDIENTE`, `NO_DISPONIBLE` (V4, #15) |
+| `fuente_verificada_en` | TIMESTAMPTZ | Sí | Obligatoria si el estado no es `PENDIENTE` (V4, #15) |
 | `activo` | BOOLEAN | No | Por defecto `true` |
 | `creado_en`, `actualizado_en` | TIMESTAMPTZ | No | — |
 
@@ -241,7 +246,8 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 |---|---|---|---|
 | `norma_origen_id` | BIGINT | No | FK → `norma(id)`, `ON DELETE CASCADE` |
 | `norma_destino_id` | BIGINT | No | FK → `norma(id)`, `ON DELETE CASCADE` |
-| `tipo` | VARCHAR(40) | No | Ej.: complementa, reemplaza, depende de |
+| `tipo` | VARCHAR(40) | No | `COMPLEMENTA`, `SE_BASA_EN`, `GUIA_DE`, `AMPLIA`, `EVALUA`, `CERTIFICA` (catálogo cerrado en V4, #15) |
+| `descripcion` | TEXT | Sí | Explicación de la relación para la ficha (V4, #15) |
 
 Clave primaria compuesta (`norma_origen_id`, `norma_destino_id`); `CHECK (norma_origen_id <> norma_destino_id)`.
 
