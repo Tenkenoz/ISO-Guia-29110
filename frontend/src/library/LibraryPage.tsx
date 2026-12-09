@@ -1,253 +1,93 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import isoLogo from '../assets/iso-logo.svg'
 import { SearchIcon } from '../components/FieldIcons'
 import { Speechmark } from '../components/Speechmark'
-import {
-  GRUPOS_BIBLIOTECA,
-  PARTES_BIBLIOTECA,
-  buscarPartes,
-  etiquetaAcceso,
-} from './catalogo'
+import { publicGet, type CatalogMap, type Family, type StandardPage } from './libraryApi'
 
-function contarPartes(cantidad: number): string {
-  return `${cantidad} ${cantidad === 1 ? 'parte' : 'partes'}`
-}
+const typeLabels: Record<string, string> = { VISION_GENERAL: 'Visión general', PERFIL: 'Perfiles', EVALUACION_CERTIFICACION: 'Evaluación y certificación', GUIA: 'Guías' }
+
+type Load<T> = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: T }
 
 export function LibraryPage() {
-  const [consulta, setConsulta] = useState('')
-  const termino = consulta.trim()
-  const resultados = useMemo(() => buscarPartes(consulta), [consulta])
-  const hayBusqueda = termino.length > 0
+  const [query, setQuery] = useState('')
+  const [familyId, setFamilyId] = useState('')
+  const [page, setPage] = useState(0)
+  const [retry, setRetry] = useState(0)
+  const [families, setFamilies] = useState<Load<Family[]>>({ state: 'loading' })
+  const [map, setMap] = useState<Load<CatalogMap>>({ state: 'loading' })
+  const [mapFilter, setMapFilter] = useState<Load<{ key: string; ids: number[] }>>({ state: 'loading' })
+  const [lastPage, setLastPage] = useState<StandardPage | null>(null)
+  const [results, setResults] = useState<Load<StandardPage>>({ state: 'loading' })
 
-  const gruposConResultados = GRUPOS_BIBLIOTECA.map((grupo) => ({
-    grupo,
-    partes: resultados.filter((parte) => parte.grupo === grupo.id),
-  })).filter(({ partes }) => partes.length > 0)
+  useEffect(() => {
+    const controller = new AbortController()
+    let current = true
+    setFamilies({ state: 'loading' }); setMap({ state: 'loading' })
+    publicGet<Family[]>('/families', controller.signal).then(data => { if (current) setFamilies({ state: 'ready', data }) }).catch(() => { if (current) setFamilies({ state: 'error' }) })
+    publicGet<CatalogMap>('/catalog/map', controller.signal).then(data => { if (current) setMap({ state: 'ready', data }) }).catch(() => { if (current) setMap({ state: 'error' }) })
+    return () => { current = false; controller.abort() }
+  }, [retry])
+  useEffect(() => {
+    const controller = new AbortController()
+    let current = true
+    setResults({ state: 'loading' })
+    const params = new URLSearchParams({ page: String(page), size: '12' })
+    if (query.trim()) params.set('q', query.trim())
+    if (familyId) params.set('familyId', familyId)
+    publicGet<StandardPage>(`/standards?${params}`, controller.signal).then(data => { if (current) { setLastPage(data); setResults({ state: 'ready', data }) } }).catch(() => { if (current) setResults({ state: 'error' }) })
+    return () => { current = false; controller.abort() }
+  }, [query, familyId, page, retry])
 
-  return (
-    <div className="page">
-      <section className="page-head library-head">
-        <div className="page-head-inner library-head-inner">
-          <div className="library-head-copy">
-            <p className="eyebrow">M1 · Biblioteca y guía</p>
-            <h1 className="display-lg">Biblioteca</h1>
-            <p className="lead">
-              Explora la familia ISO/IEC 29110 como un libro navegable. Consulta el índice
-              general, recorre sus grupos y encuentra cada parte por código, título o
-              palabra clave.
-            </p>
-            <div className="tag-row">
-              <span className="badge-chip">{contarPartes(PARTES_BIBLIOTECA.length)}</span>
-              <span className="badge-chip">{GRUPOS_BIBLIOTECA.length} grupos</span>
-              <span className="badge-chip">Buscador por palabra clave</span>
-              <span className="badge-chip">Mapa de la familia</span>
-            </div>
-          </div>
-          <div className="library-head-logo">
-            <img src={isoLogo} alt="Logo ISO" />
-          </div>
-        </div>
-      </section>
+  const filterKey = JSON.stringify([query.trim(), familyId])
+  useEffect(() => {
+    const controller = new AbortController()
+    let current = true
+    if (!query.trim() && !familyId) return () => { current = false; controller.abort() }
+    setMapFilter({ state: 'loading' })
+    const load = async () => {
+      const ids: number[] = []
+      let pageNumber = 0
+      let totalPages: number
+      do {
+        const params = new URLSearchParams({ page: String(pageNumber), size: '100' })
+        if (query.trim()) params.set('q', query.trim())
+        if (familyId) params.set('familyId', familyId)
+        const result = await publicGet<StandardPage>(`/standards?${params}`, controller.signal)
+        ids.push(...result.content.map(standard => standard.id))
+        totalPages = result.totalPages
+        pageNumber++
+      } while (pageNumber < totalPages)
+      if (current) setMapFilter({ state: 'ready', data: { key: filterKey, ids } })
+    }
+    load().catch(() => { if (current) setMapFilter({ state: 'error' }) })
+    return () => { current = false; controller.abort() }
+  }, [query, familyId, filterKey, retry])
 
-      <section className="content-band library-toolbar-band" aria-label="Buscador de la biblioteca">
-        <div className="library-toolbar">
-          <form
-            className="library-search"
-            role="search"
-            aria-label="Buscador de partes"
-            onSubmit={(evento) => evento.preventDefault()}
-          >
-            <div className="field">
-              <label className="field-label" htmlFor="library-search">
-                Buscar en la biblioteca
-              </label>
-              <span className="field-control">
-                <SearchIcon className="field-icon" />
-                <input
-                  id="library-search"
-                  name="q"
-                  type="search"
-                  value={consulta}
-                  maxLength={120}
-                  autoComplete="off"
-                  aria-controls="mapa-familia catalogo"
-                  placeholder="Código, título o palabra clave"
-                  onChange={(evento) => setConsulta(evento.target.value)}
-                />
-              </span>
-            </div>
-            {hayBusqueda && (
-              <button
-                type="button"
-                className="button button-outline-dark button-sm"
-                onClick={() => setConsulta('')}
-              >
-                Limpiar
-              </button>
-            )}
-          </form>
+  const filtered = Boolean(query.trim() || familyId)
+  const filtering = filtered && (mapFilter.state === 'loading' || (mapFilter.state === 'ready' && mapFilter.data.key !== filterKey))
+  const ids = new Set(mapFilter.state === 'ready' && mapFilter.data.key === filterKey ? mapFilter.data.ids : [])
+  const visibleMap = map.state === 'ready' && !filtering && (!filtered || mapFilter.state === 'ready')
+    ? { families: map.data.families.map(group => ({ ...group, standards: group.standards.filter(s => !filtered || ids.has(s.id)) })).filter(group => group.standards.length > 0), relations: map.data.relations }
+    : null
 
-          <div className="library-toolbar-meta">
-            {resultados.length > 0 && (
-              <a className="library-map-link" href="#mapa-familia">
-                Ver mapa de la familia
-              </a>
-            )}
-            <p className="library-count" role="status" aria-live="polite">
-              {hayBusqueda
-                ? `${contarPartes(resultados.length)} para “${termino}”`
-                : `${contarPartes(PARTES_BIBLIOTECA.length)} disponibles en ${GRUPOS_BIBLIOTECA.length} grupos`}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {resultados.length > 0 && (
-        <section
-          id="mapa-familia"
-          className="content-band library-map-band"
-          aria-labelledby="mapa-familia-title"
-        >
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">
-                {hayBusqueda ? 'Mapa filtrado' : 'Mapa de la familia'}
-              </p>
-              <h2 id="mapa-familia-title" className="display-lg">
-                {hayBusqueda ? 'Coincidencias en la familia' : 'Una familia, cuatro grupos'}
-              </h2>
-            </div>
-            <p className="section-note">
-              {hayBusqueda
-                ? `El mapa muestra ${contarPartes(resultados.length)} que coinciden con “${termino}”.`
-                : 'Cada nodo representa una parte publicada. Selecciona cualquiera para abrir su ficha y revisar sus datos principales.'}
-            </p>
-          </div>
-
-          <div className="family-map">
-            <div className="family-map-hub">
-              <span className="family-map-kicker">ISO/IEC</span>
-              <strong>29110</strong>
-              <span className="family-map-hub-note">
-                {hayBusqueda
-                  ? `${contarPartes(resultados.length)} en el mapa`
-                  : `Familia completa · ${contarPartes(PARTES_BIBLIOTECA.length)}`}
-              </span>
-              <Speechmark size="md" />
-            </div>
-
-            <div className="family-map-groups">
-              {gruposConResultados.map(({ grupo, partes }) => (
-                <div className="family-map-group" key={grupo.id}>
-                  <div className="family-map-group-head">
-                    <span className="family-map-number">{grupo.numero}</span>
-                    <h3>{grupo.nombre}</h3>
-                  </div>
-                  <p>{grupo.descripcion}</p>
-                  <div className="family-map-nodes">
-                    {partes.map((parte) => (
-                      <Link
-                        key={parte.codigo}
-                        to={`/biblioteca/${parte.codigo}`}
-                        className="family-map-node"
-                        aria-label={`Abrir ${parte.codigo}: ${parte.titulo}`}
-                      >
-                        {parte.codigo}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section
-        id="catalogo"
-        className="content-band library-catalog"
-        aria-labelledby="catalogo-title"
-      >
-        <div className="section-head">
-          <div>
-            <p className="eyebrow">
-              {hayBusqueda ? 'Resultados de búsqueda' : 'Índice general'}
-            </p>
-            <h2 id="catalogo-title" className="display-lg">
-              Capítulos y partes
-            </h2>
-          </div>
-          <p className="section-note">
-            {hayBusqueda
-              ? `Mostrando ${contarPartes(resultados.length)} para “${termino}”.`
-              : 'Navega por grupo o utiliza el buscador. Las fichas enlazan al documento oficial cuando está disponible.'}
-          </p>
-        </div>
-
-        {hayBusqueda && resultados.length === 0 && (
-          <div className="empty-state library-empty">
-            <Speechmark size="md" />
-            <div className="empty-state-copy">
-              <p className="eyebrow">Sin resultados</p>
-              <h3 className="display-sm">
-                No encontramos partes para “{termino}”
-              </h3>
-              <p>
-                Prueba con un código como 29110-5-1-2 o con términos más generales como
-                perfil, evaluación, software o servicios.
-              </p>
-              <button
-                type="button"
-                className="button button-outline-dark button-sm"
-                onClick={() => setConsulta('')}
-              >
-                Limpiar búsqueda
-              </button>
-            </div>
-          </div>
-        )}
-
-        {gruposConResultados.map(({ grupo, partes }) => (
-          <article className="library-group" key={grupo.id}>
-            <div className="library-group-head">
-              <div className="library-group-title">
-                <span className="library-group-number" aria-hidden="true">
-                  {grupo.numero}
-                </span>
-                <div>
-                  <p className="eyebrow">{contarPartes(partes.length)}</p>
-                  <h3 className="display-sm">{grupo.nombre}</h3>
-                  <p>{grupo.descripcion}</p>
-                </div>
-              </div>
-              <span className="badge-chip">{grupo.nombre}</span>
-            </div>
-
-            <div className="library-grid">
-              {partes.map((parte) => (
-                <Link
-                  key={parte.codigo}
-                  to={`/biblioteca/${parte.codigo}`}
-                  className="library-card"
-                >
-                  <div className="library-card-top">
-                    <span className="library-code">{parte.codigo}</span>
-                    <span className={`access-pill access-${parte.acceso.toLowerCase()}`}>
-                      {etiquetaAcceso(parte.acceso)}
-                    </span>
-                  </div>
-                  <h4>{parte.titulo}</h4>
-                  <p>{parte.resumen}</p>
-                  <span className="library-card-link">
-                    Abrir ficha <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </article>
-        ))}
-      </section>
-    </div>
-  )
+  const all = visibleMap ? visibleMap.families.flatMap(group => group.standards) : []
+  const visibleIds = new Set(all.map(s => s.id))
+  const relations = visibleMap?.relations.filter(r => visibleIds.has(r.fromStandardId) && visibleIds.has(r.toStandardId)) ?? []
+  return <div className="page">
+    <section className="page-head library-head"><div className="page-head-inner library-head-inner"><div className="library-head-copy"><p className="eyebrow">M1 · Biblioteca y guía</p><h1 className="display-lg">Biblioteca</h1><p className="lead">Explora las familias de normas, sus partes y relaciones.</p><div className="tag-row"><span className="badge-chip">Buscador por palabra clave</span><span className="badge-chip">Mapa de la familia</span></div></div><div className="library-head-logo"><img src={isoLogo} alt="Logo ISO" /></div></div></section>
+    <section className="content-band library-toolbar-band" aria-label="Buscador de la biblioteca"><div className="library-toolbar"><div className="library-search" role="search"><div className="field"><label className="field-label" htmlFor="library-search">Buscar en la biblioteca</label><span className="field-control"><SearchIcon className="field-icon" /><input id="library-search" type="search" maxLength={120} placeholder="Código, título o palabra clave" value={query} onChange={e => { setQuery(e.target.value); setPage(0) }} /></span></div>{query && <button className="button button-outline-dark button-sm" onClick={() => { setQuery(''); setPage(0) }}>Limpiar</button>}</div>
+    {families.state === 'ready' && <div className="field"><label htmlFor="family-filter" className="field-label">Familia</label><select id="family-filter" value={familyId} onChange={e => { setFamilyId(e.target.value); setPage(0) }}><option value="">Todas las familias</option>{families.data.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></div>}
+    {families.state === 'error' && <p role="alert">No se pudieron cargar las familias.</p>}</div></section>
+    <section id="mapa-familia" className="content-band library-map-band" aria-labelledby="map-title"><div className="section-head"><div><p className="eyebrow">Mapa de la familia</p><h2 id="map-title" className="display-lg">Mapa del catálogo</h2></div></div>
+    {map.state === 'loading' && <p role="status">Cargando mapa...</p>}{map.state === 'error' && <p role="alert">No se pudo cargar el mapa.</p>}
+    <div aria-live="polite" aria-atomic="true">{filtering && <p>Actualizando mapa...</p>}{visibleMap && <p>{visibleMap.families.length === 0 ? (filtered ? 'No hay resultados en el mapa.' : 'No hay familias disponibles.') : `${all.length} documentos en el mapa.`}</p>}</div>{filtered && mapFilter.state === 'error' && <p role="alert">No se pudo filtrar el mapa.</p>}
+    {visibleMap && (visibleMap.families.length === 0 ? null : <div className="family-map"><div className="family-map-hub"><strong>Catálogo</strong><Speechmark size="md" /></div><div className="family-map-groups">{visibleMap.families.map(group => <div className="family-map-group" key={group.family.id}><div className="family-map-group-head"><h3>{group.family.name}</h3></div>{group.family.description && <p>{group.family.description}</p>}<div className="family-map-nodes">{group.standards.map(s => <Link className="family-map-node" key={s.id} to={`/biblioteca/${s.id}`} aria-label={`Abrir ${s.code}: ${s.title}`}>{s.code}</Link>)}</div></div>)}</div></div>)}
+    {relations.length > 0 && <div><h3>Relaciones</h3><ul>{relations.map((r, i) => { const from = all.find(s => s.id === r.fromStandardId); const to = all.find(s => s.id === r.toStandardId); return <li key={`${r.fromStandardId}-${r.toStandardId}-${r.relationType}-${i}`}>{from ? <Link to={`/biblioteca/${from.id}`}>{from.code}</Link> : `ID ${r.fromStandardId}`} · {r.relationType} · {to ? <Link to={`/biblioteca/${to.id}`}>{to.code}</Link> : `ID ${r.toStandardId}`}</li> })}</ul></div>}</section>
+    <section id="catalogo" className="content-band library-catalog" aria-labelledby="catalog-title"><div className="section-head"><div><p className="eyebrow">Índice general</p><h2 className="display-lg" id="catalog-title">Catálogo</h2></div></div>
+    <div aria-live="polite" aria-atomic="true">{results.state === 'loading' && <p>Cargando normas...</p>}{results.state === 'ready' && <p className="library-count">{results.data.totalElements} normas · Página {results.data.totalPages ? results.data.page + 1 : 0} de {results.data.totalPages}</p>}</div>{results.state === 'error' && <p role="alert">No se pudieron cargar las normas.</p>}
+    {results.state === 'ready' && <>{results.data.content.length === 0 ? <div className="empty-state library-empty"><Speechmark size="md" /><p>Sin resultados.</p></div> : Object.entries(results.data.content.reduce<Record<string, typeof results.data.content>>((groups, s) => { (groups[s.documentType] ??= []).push(s); return groups }, {})).map(([type, standards], index) => <section className="library-group" key={type}><div className="library-group-head"><div className="library-group-title"><span className="library-group-number">{String(index + 1).padStart(2, '0')}</span><div><h3>{typeLabels[type] ?? type}</h3></div></div><span className="badge-chip">{standards?.length} documentos</span></div><div className="library-grid">{standards?.map(s => <Link key={s.id} className="library-card" to={`/biblioteca/${s.id}`}><div className="library-card-top"><span className="library-code">{s.code}</span><span className="access-pill">{s.accessType}</span></div><h4>{s.title}</h4><p>{s.family.name} · {s.edition}</p><span className="library-card-link">Abrir ficha →</span></Link>)}</div></section>)}</>}
+    {lastPage && <nav aria-label="Paginación"><button className="button button-outline-dark button-sm" aria-disabled={results.state !== 'ready' || page === 0} onClick={() => { if (results.state === 'ready' && page > 0) setPage(p => p - 1) }}>Anterior</button> <button className="button button-outline-dark button-sm" aria-disabled={results.state !== 'ready' || page + 1 >= lastPage.totalPages} onClick={() => { if (results.state === 'ready' && page + 1 < lastPage.totalPages) setPage(p => p + 1) }}>Siguiente</button></nav>}
+    {(results.state === 'error' || map.state === 'error' || families.state === 'error' || (filtered && mapFilter.state === 'error')) && <button className="button button-outline-dark button-sm" onClick={() => setRetry(n => n + 1)}>Reintentar</button>}</section>
+  </div>
 }
