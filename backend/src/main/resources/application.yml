@@ -29,3 +29,20 @@ management:
 app:
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   evidence-storage-path: ${EVIDENCE_STORAGE_PATH:./runtime/evidence}
+  security:
+    jwt:
+      # Sin valor por defecto en producción: el arranque falla si AUTH_JWT_SECRET
+      # no está definido o tiene menos de 32 bytes.
+      secret: ${AUTH_JWT_SECRET:}
+      issuer: ${AUTH_JWT_ISSUER:iso-guia}
+      access-token-ttl: ${AUTH_ACCESS_TOKEN_TTL:PT30M}
+  auth:
+    refresh-token-ttl: ${AUTH_REFRESH_TOKEN_TTL:P30D}
+    refresh-cookie:
+      # Secure debe permanecer true en producción. Para desarrollo local por HTTP
+      # se documenta explícitamente AUTH_REFRESH_COOKIE_SECURE=false.
+      secure: ${AUTH_REFRESH_COOKIE_SECURE:true}
+    demo:
+      # Usuarios de demostración sólo con bandera explícita y contraseña provista.
+      enabled: ${AUTH_DEMO_ENABLED:false}
+      password: ${AUTH_DEMO_PASSWORD:}

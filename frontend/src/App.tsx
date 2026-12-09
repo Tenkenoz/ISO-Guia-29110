@@ -6,6 +6,7 @@ import { Layout } from './layout/Layout'
 import { InicioPage } from './pages/InicioPage'
 import { LoginPage } from './pages/LoginPage'
 import { ModuloPage } from './pages/ModuloPage'
+import { OrganizationsPage } from './organizations/OrganizationsPage'
 import { NoAutorizadoPage } from './pages/NoAutorizadoPage'
 import { NoEncontradaPage } from './pages/NoEncontradaPage'
 
@@ -19,6 +20,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<InicioPage />} />
+              <Route path="/organizaciones" element={<OrganizationsPage />} />
               <Route path="/no-autorizado" element={<NoAutorizadoPage />} />
 
               {MODULOS.map((modulo) => (

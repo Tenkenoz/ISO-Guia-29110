@@ -49,7 +49,11 @@ export function Layout() {
                 <span className="user-role">{usuario.rol}</span>
               </span>
             </div>
-            <button type="button" className="button button-outline-light button-sm" onClick={logout}>
+            <button
+              type="button"
+              className="button button-outline-light button-sm"
+              onClick={() => void logout()}
+            >
               Cerrar sesión
             </button>
           </div>
@@ -62,6 +66,9 @@ export function Layout() {
           <nav aria-label="Navegación principal" className="side-nav">
             <NavLink to="/" end className={claseEnlace}>
               Inicio
+            </NavLink>
+            <NavLink to="/organizaciones" className={claseEnlace}>
+              Organizaciones
             </NavLink>
             {enlaces.map((modulo) => (
               <NavLink key={modulo.ruta} to={modulo.ruta} className={claseEnlace}>

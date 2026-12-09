@@ -35,59 +35,43 @@ See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rule
 
 | Variable | Descripción | Valor de ejemplo |
 |---|---|---|
-| `VITE_API_URL` | URL base del backend Spring Boot | `http://localhost:8080` |
+| `VITE_API_BASE_URL` | URL base exacta del API, incluyendo `/api/v1` | `/api/v1` u `http://localhost:8080/api/v1` |
 
 Copia `.env.example` como `.env` y ajusta los valores. El archivo `.env` no se
 versiona. Las variables `VITE_*` son públicas en el navegador: no deben contener
 secretos.
 
-## Usuarios de prueba (solo desarrollo, login simulado)
+Valor por defecto: `/api/v1`. En `npm run dev`, Vite reenvía `/api` a
+`http://localhost:8080`, de modo que el navegador usa el mismo origen y la cookie
+HttpOnly de refresh funciona sin depender de CORS. Si frontend y backend están en
+orígenes distintos, configura una URL absoluta que termine exactamente en
+`/api/v1`. El despliegue Nginx se resuelve de forma central.
 
-Contraseña de los tres: `demo1234`
+## Autenticación real
 
-| Correo | Rol |
-|---|---|
-| `admin@iso-guia.test` | Administrador |
-| `evaluador@iso-guia.test` | Evaluador |
-| `consultor@iso-guia.test` | Consultor |
+La ruta por defecto siempre usa el backend real, también en desarrollo. No hay
+usuarios demo ni tokens simulados en el flujo principal. Contrato tomado de
+[`docs/api/openapi.yaml`](../docs/api/openapi.yaml):
 
-Estos usuarios no existen en el backend. No hay peticiones HTTP de autenticación,
-JWT, renovación ni revocación real. `sessionStorage` es modificable por el usuario:
-la validación de su estructura solo evita errores de interfaz, no autentica.
-Los permisos visuales conservan ARQ-01 §4.2; la autorización real deberá hacerse
-en servidor. El contrato de planificación está en
-[`docs/api`](../docs/api/README.md): el login previsto es
-`POST /api/v1/auth/login`, con `email` y `password`, y aún no está integrado.
+| Acción | Petición | Respuesta usada |
+|---|---|---|
+| Login | `POST /api/v1/auth/login` con `{ email, password }` | `LoginResponse`: `accessToken`, `tokenType`, `expiresIn`, `user.{fullName,email,role}` |
+| Recarga | `POST /api/v1/auth/refresh` con cookie `refresh_token` | `TokenResponse`: `accessToken`, `tokenType`, `expiresIn` |
+| Usuario | `GET /api/v1/auth/me` con `Authorization: Bearer` | `UserDetail`: `fullName`, `email`, `role` |
+| Logout | `POST /api/v1/auth/logout` con `Authorization: Bearer` | `204` |
 
-### Habilitar o deshabilitar la demo
-
-| Entorno | Sin `VITE_ENABLE_DEMO_AUTH` | `true` | `false` u otro valor |
-|---|---|---|---|
-| `npm run dev` | Habilitada | Habilitada | Deshabilitada |
-| `npm run build` / `npm run preview` | Deshabilitada | Habilitada explícitamente | Deshabilitada |
-
-`VITE_ENABLE_DEMO_AUTH` es configuración **de compilación**, pública y no secreta.
-Solo el literal `true` habilita explícitamente la demo. El `.env.example` mantiene
-la variable comentada para conservar el valor por defecto del entorno.
-
-```sh
-# Demostración local de desarrollo (por defecto)
-npm run dev
-# Deshabilitar demo también en desarrollo
-VITE_ENABLE_DEMO_AUTH=false npm run dev
-# Build normal: demo cerrada por defecto
-npm run build
-# Solo para una demostración intencional, NO autenticación de producción
-VITE_ENABLE_DEMO_AUTH=true npm run build
-npm run preview
-```
-
-Reinicia Vite después de cambiar `.env`; para un build existente debes recompilar.
-Establecer variables al ejecutar `preview` o en el contenedor Nginx no cambia los
-valores ya compilados. El Dockerfile actual no expone argumentos para esta opción;
-su compilación normal mantiene la demo cerrada. Cuando está desactivada, no se
-aceptan credenciales demo ni se restaura una sesión demo previa. La UI informa
-que la autenticación real está pendiente y deshabilita el envío.
+El access token se mantiene **solo en memoria**; nunca se guarda en
+`sessionStorage` ni `localStorage`. Al recargar se renueva con la cookie HttpOnly y
+luego se consulta `/auth/me`; mientras termina ese arranque la UI muestra
+«Cargando sesión…» y no redirige con estado incompleto. El cliente usa
+`credentials: 'include'`, comparte un único refresh entre peticiones 401
+simultáneas, reintenta una sola vez y no renueva en `/auth/login` ni
+`/auth/refresh`. El logout usa un flujo dedicado que, si el token expiró o la
+primera petición responde 401, puede renovar una sola vez para enviar un Bearer
+válido y revocar la cookie; no hay renovación recursiva ni reintentos
+adicionales. El logout limpia la UI aunque el servidor o la red fallen. Los
+permisos visuales conservan ARQ-01 §4.2; la autorización real siempre la valida
+el servidor.
 
 ## Verificación reproducible
 
@@ -101,9 +85,11 @@ npm run lint
 npm run build
 ```
 
-`npm test` ejecuta Vitest, jsdom y Testing Library, sin servidor backend: login de
-los tres roles, credenciales incorrectas, logout/persistencia, permisos directos
-ARQ-01, anónimos, vistas 403/404, sesiones inválidas y configuración demo.
-Estas son pruebas de integración de UI y de servicio simulado, no E2E de navegador
-ni pruebas de autorización del servidor. Evidencia de revisión:
-[`docs/testing/REVISION-PR-44.md`](../docs/testing/REVISION-PR-44.md).
+`npm test` ejecuta Vitest, jsdom y Testing Library con `fetch` simulado, sin
+servidor backend: contrato exacto de login/refresh/me/logout, adaptación
+`fullName/email/role` a la sesión interna, reintento 401 una sola vez, refresh
+concurrente compartido, expiración, fallo de refresh, arranque con cookie y
+`/auth/me`, estado de carga, logout con fallo, storage inválido no confiado y
+permisos ARQ-01. No son E2E de navegador ni pruebas de autorización del servidor.
+Registro de esta entrega:
+[`docs/testing/AUTH-FRONTEND.md`](../docs/testing/AUTH-FRONTEND.md).

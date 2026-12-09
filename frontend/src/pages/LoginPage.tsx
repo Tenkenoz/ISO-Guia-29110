@@ -4,17 +4,26 @@ import { Navigate } from 'react-router-dom'
 import { Speechmark } from '../components/Speechmark'
 import { EyeIcon, EyeOffIcon, LockIcon, MailIcon } from '../components/FieldIcons'
 import { useAuth } from '../auth/useAuth'
-import { demoHabilitado } from '../auth/authService'
 import isoLogo from '../assets/iso-logo.svg'
 
 export function LoginPage() {
-  const { sesion, login } = useAuth()
+  const { sesion, login, cargando, avisoSesion } = useAuth()
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [mostrarContrasena, setMostrarContrasena] = useState(false)
   const [error, setError] = useState('')
-  const [cargando, setCargando] = useState(false)
-  const demo = demoHabilitado()
+  const [enviando, setEnviando] = useState(false)
+
+  if (cargando) {
+    return (
+      <main className="login-loading-page">
+        <div className="login-loading-card" role="status">
+          <Speechmark size="md" />
+          <p>Cargando sesión…</p>
+        </div>
+      </main>
+    )
+  }
 
   if (sesion) {
     return <Navigate to="/" replace />
@@ -23,13 +32,13 @@ export function LoginPage() {
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     setError('')
-    setCargando(true)
+    setEnviando(true)
     try {
       await login(correo, contrasena)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo iniciar sesión')
     } finally {
-      setCargando(false)
+      setEnviando(false)
     }
   }
 
@@ -81,11 +90,13 @@ export function LoginPage() {
               <p className="login-subtitle">Iniciar sesión</p>
             </div>
 
-            <p role="status" className="demo-note">
-              {demo
-                ? 'Modo demo: sin autenticación real ni conexión al backend.'
-                : 'Inicio de sesión demo desactivado. La autenticación real aún no está integrada.'}
-            </p>
+            <p className="login-intro">Accede con tu cuenta institucional.</p>
+
+            {avisoSesion && (
+              <p role="status" className="session-notice">
+                {avisoSesion}
+              </p>
+            )}
 
             <label className="field">
               <span className="field-label">Correo</span>
@@ -139,9 +150,9 @@ export function LoginPage() {
             <button
               type="submit"
               className="button button-primary button-block"
-              disabled={cargando || !demo}
+              disabled={enviando}
             >
-              {cargando ? 'Ingresando...' : 'Ingresar'}
+              {enviando ? 'Ingresando...' : 'Ingresar'}
             </button>
 
             <p className="login-footnote">

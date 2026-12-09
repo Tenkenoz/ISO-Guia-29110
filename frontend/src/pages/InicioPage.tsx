@@ -21,10 +21,15 @@ export function InicioPage() {
           <div className="hero-copy">
             <p className="eyebrow eyebrow-light">ISO/IEC 29110</p>
             <h1 className="display-hero">Inicio</h1>
-            <p className="lead lead-on-dark">
-              Bienvenido, {usuario.nombre}. Tu rol es {usuario.rol}. Consulta la norma,
-              evalúa el cumplimiento y revisa los resultados desde un único lugar.
-            </p>
+            <div className="hero-lead">
+              <p className="lead lead-on-dark">
+                Bienvenido, {usuario.nombre}. Tu rol es {usuario.rol}.
+              </p>
+              <p className="lead lead-on-dark">
+                Consulta la norma, evalúa el cumplimiento y revisa los resultados desde un
+                único lugar.
+              </p>
+            </div>
             <div className="hero-actions">
               <a className="button button-primary" href="#modulos">
                 Explorar módulos
