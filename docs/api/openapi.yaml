@@ -1731,6 +1731,10 @@ components:
           type: string
         relationType:
           type: string
+          description: >-
+            Tipo leído desde la norma consultada. Relaciones salientes: COMPLEMENTA, SE_BASA_EN,
+            GUIA_DE, AMPLIA, EVALUA o CERTIFICA. Relaciones entrantes: su forma inversa
+            COMPLEMENTADA_POR, BASE_DE, GUIADA_POR, AMPLIADA_POR, EVALUADA_POR o CERTIFICADA_POR.
           example: COMPLEMENTA
         description:
           type: string
