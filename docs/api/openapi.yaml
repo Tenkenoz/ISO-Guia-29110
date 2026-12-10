@@ -3,25 +3,19 @@ info:
   title: ISO-Guía 29110 API
   version: 1.0.0
   description: |
-    API REST de la aplicación ISO-Guía 29110: biblioteca digital de la familia
-    ISO/IEC 29110, evaluaciones organizacionales, checklist C/P/NC/NA, evidencias,
-    métricas, brechas, reportes y administración por roles.
+    API REST implementada de ISO-Guía 29110: catálogo, organizaciones y
+    evaluaciones con checklist C/P/NC/NA.
 
-    Esta especificación es un contrato de planificación (Fase 1 de Spec Kit). No
-    contiene contenido normativo de ISO/IEC; el catálogo se alimenta con paráfrasis
-    propias y fuentes citadas, conforme a la Guía §4.7 y §11.
+    Esta copia describe rutas implementadas en la aplicación. No contiene texto
+    normativo de ISO/IEC; los ítems de demostración se aíslan en el perfil local `demo`.
 
     Convenciones:
     - Autenticación: JWT `Bearer` para rutas protegidas.
     - Errores: `application/problem+json` (RFC 7807).
     - Paginación: `page` base 0, `size` entre 1 y 100.
     - Fechas: ISO 8601; fechas de negocio `date`, marcas de tiempo `date-time`.
-    - Métricas: el porcentaje es el valor exacto sin redondear; la interfaz lo muestra con un
-      decimal y el estado se asigna sobre el valor exacto (REQ-01 RN-03). Si todos los ítems
-      respondidos son `NA`, no se asigna porcentaje (`percentage = null`), el estado es
-      `SIN_ITEMS_APLICABLES` y la evaluación se excluye de los promedios del tablero.
-    - Ciclo de vida: una evaluación `FINALIZADA` solo se modifica tras una reapertura autorizada
-      y auditada (`POST /assessments/{assessmentId}/reopen`).
+    - Evaluación: esta entrega persiste respuestas y observaciones, sin calcular resultados
+      ni ofrecer finalización, evidencias, acciones de mejora o informes.
   contact:
     name: Grupo 1 — Aseguramiento de la Calidad del Software
     url: https://github.com/Tenkenoz/ISO-Guia-29110
@@ -48,19 +42,13 @@ tags:
   - name: Autenticación
     description: Inicio, renovación y cierre de sesión.
   - name: Catálogo
-    description: Familias, normas, fichas, mapa y checklists públicos.
+    description: Familias, normas, mapa y checklists públicos.
   - name: Organizaciones
     description: Organizaciones o proyectos evaluados.
   - name: Evaluaciones
-    description: Creación, consulta, finalización e historial de evaluaciones.
+    description: Creación y consulta de evaluaciones.
   - name: Respuestas y evidencias
-    description: Respuestas C/P/NC/NA, acciones de mejora y evidencias.
-  - name: Métricas y tablero
-    description: Cumplimiento, estados, brechas y tablero por organización.
-  - name: Reportes
-    description: Exportación PDF/XLSX de una evaluación.
-  - name: Administración
-    description: Mantenimiento de usuarios, familias, normas, apartados e ítems.
+    description: Respuestas C/P/NC/NA y observaciones.
 security:
   - bearerAuth: []
 paths:
@@ -220,24 +208,6 @@ paths:
                 $ref: '#/components/schemas/StandardPage'
         '400':
           $ref: '#/components/responses/BadRequest'
-  /standards/{standardId}:
-    get:
-      tags: [Catálogo]
-      summary: Obtener la ficha de una norma
-      description: Público. Incluye procedencia, URL oficial, condición de acceso, contenido resumido y relaciones.
-      operationId: getStandard
-      security: []
-      parameters:
-        - $ref: '#/components/parameters/StandardId'
-      responses:
-        '200':
-          description: Ficha de la norma.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StandardDetail'
-        '404':
-          $ref: '#/components/responses/NotFound'
   /standards/{standardId}/checklist:
     get:
       tags: [Catálogo]
@@ -377,56 +347,19 @@ paths:
   /assessments:
     get:
       tags: [Evaluaciones]
-      summary: Listar evaluaciones e historial
-      description: Filtra por organización, norma, estado, evaluador y rango de fechas.
+      summary: Listar evaluaciones del usuario autenticado
+      description: El administrador consulta todas; el evaluador consulta las que creó.
       operationId: listAssessments
-      parameters:
-        - name: organizationId
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int64
-        - name: standardId
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int64
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/AssessmentStatus'
-        - name: evaluatorId
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int64
-        - name: from
-          in: query
-          required: false
-          schema:
-            type: string
-            format: date
-        - name: to
-          in: query
-          required: false
-          schema:
-            type: string
-            format: date
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Size'
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
       responses:
         '200':
-          description: Página de evaluaciones.
+          description: Lista de evaluaciones ordenada por fecha descendente.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AssessmentPage'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue13AssessmentRecord'
         '401':
           $ref: '#/components/responses/Unauthorized'
     post:
@@ -447,7 +380,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AssessmentDetail'
+                $ref: '#/components/schemas/Issue13AssessmentRecord'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -467,11 +400,11 @@ paths:
         - $ref: '#/components/parameters/AssessmentId'
       responses:
         '200':
-          description: Evaluación con conteos y resultado.
+          description: Evaluación persistida con sus respuestas guardadas.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AssessmentDetail'
+                $ref: '#/components/schemas/Issue13Assessment'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -497,67 +430,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
-  /assessments/{assessmentId}/finalize:
-    post:
-      tags: [Evaluaciones]
-      summary: Finalizar una evaluación
-      description: |
-        Exige que todos los ítems tengan respuesta. La evaluación finalizada queda en solo lectura
-        hasta que un administrador o el evaluador propietario la reabra.
-      operationId: finalizeAssessment
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-      responses:
-        '200':
-          description: Evaluación finalizada con resultado definitivo.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AssessmentDetail'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /assessments/{assessmentId}/reopen:
-    post:
-      tags: [Evaluaciones]
-      summary: Reabrir una evaluación finalizada
-      description: |
-        Reabre una evaluación `FINALIZADA` para corregir respuestas. Solo el administrador o el
-        evaluador propietario pueden hacerlo. Se conserva la instantánea del checklist y se
-        registra el motivo y la fecha de reapertura para auditoría.
-      operationId: reopenAssessment
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/AssessmentReopenRequest'
-      responses:
-        '200':
-          description: Evaluación reabierta en estado `EN_PROGRESO`.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AssessmentDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
   /assessments/{assessmentId}/responses:
     get:
       tags: [Respuestas y evidencias]
@@ -567,11 +439,13 @@ paths:
         - $ref: '#/components/parameters/AssessmentId'
       responses:
         '200':
-          description: Respuestas con sus evidencias y acciones.
+          description: Respuestas persistidas de la evaluación.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResponseList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue13AnswerRecord'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -583,8 +457,8 @@ paths:
       tags: [Respuestas y evidencias]
       summary: Registrar o actualizar una respuesta
       description: |
-        Registra una sola respuesta por ítem con valor C, P, NC o NA. Recalcula los conteos
-        y el porcentaje provisional. Una evaluación finalizada rechaza la escritura con 409.
+        Registra una respuesta por ítem con valor C, P, NC o NA. El usuario autenticado
+        se guarda como responsable y el servidor asigna la fecha. No calcula porcentajes.
       operationId: upsertResponse
       x-required-roles: [ADMINISTRADOR, EVALUADOR]
       parameters:
@@ -595,768 +469,19 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ResponseUpsertRequest'
+              $ref: '#/components/schemas/Issue13AnswerUpsertRequest'
             example:
               value: P
               observation: Existe un plan, pero falta la aprobación del cliente.
-              responsiblePerson: Ana Pérez
-              evaluatedOn: '2026-12-02'
       responses:
         '200':
           description: Respuesta registrada.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Response'
+                $ref: '#/components/schemas/Issue13Assessment'
         '400':
           $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /assessments/{assessmentId}/responses/{itemId}/improvement-action:
-    put:
-      tags: [Respuestas y evidencias]
-      summary: Registrar la acción de mejora de una brecha
-      description: Solo aplica a respuestas P o NC. La acción es parte del tratamiento de brechas.
-      operationId: upsertImprovementAction
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-        - $ref: '#/components/parameters/ItemId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ImprovementActionRequest'
-      responses:
-        '200':
-          description: Respuesta con la acción registrada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Response'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /assessments/{assessmentId}/responses/{itemId}/evidences:
-    post:
-      tags: [Respuestas y evidencias]
-      summary: Adjuntar una evidencia por enlace
-      description: Registra una URL y una descripción para sustentar la respuesta.
-      operationId: createEvidenceLink
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-        - $ref: '#/components/parameters/ItemId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/EvidenceLinkRequest'
-      responses:
-        '201':
-          description: Evidencia registrada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Evidence'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /assessments/{assessmentId}/responses/{itemId}/evidences/file:
-    post:
-      tags: [Respuestas y evidencias]
-      summary: Adjuntar una evidencia por archivo
-      description: Acepta PDF, PNG o JPEG de hasta 10 MB. El archivo se almacena fuera del directorio público.
-      operationId: uploadEvidenceFile
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-        - $ref: '#/components/parameters/ItemId'
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              $ref: '#/components/schemas/EvidenceUploadRequest'
-      responses:
-        '201':
-          description: Archivo registrado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Evidence'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '413':
-          $ref: '#/components/responses/PayloadTooLarge'
-        '415':
-          $ref: '#/components/responses/UnsupportedMediaType'
-  /evidences/{evidenceId}:
-    delete:
-      tags: [Respuestas y evidencias]
-      summary: Eliminar una evidencia
-      description: Solo se permite mientras la evaluación está en borrador o en progreso.
-      operationId: deleteEvidence
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/EvidenceId'
-      responses:
-        '204':
-          $ref: '#/components/responses/NoContent'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /evidences/{evidenceId}/download:
-    get:
-      tags: [Respuestas y evidencias]
-      summary: Descargar una evidencia archivada
-      description: Devuelve el archivo con autorización; no expone rutas internas.
-      operationId: downloadEvidence
-      parameters:
-        - $ref: '#/components/parameters/EvidenceId'
-      responses:
-        '200':
-          description: Archivo de evidencia.
-          headers:
-            Content-Disposition:
-              description: Nombre original saneado.
-              schema:
-                type: string
-          content:
-            application/octet-stream:
-              schema:
-                type: string
-                format: binary
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /assessments/{assessmentId}/metrics:
-    get:
-      tags: [Métricas y tablero]
-      summary: Calcular el cumplimiento de una evaluación
-      description: |
-        Devuelve porcentaje, estado, conteos, métricas por apartado y brechas. Si todos los
-        ítems respondidos son `NA`, `percentage` es nulo y `state` es
-        `SIN_ITEMS_APLICABLES`; ese resultado no se incluye en los promedios del tablero.
-      operationId: getAssessmentMetrics
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-      responses:
-        '200':
-          description: Métricas de la evaluación.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MetricsResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /assessments/{assessmentId}/gaps:
-    get:
-      tags: [Métricas y tablero]
-      summary: Listar brechas de una evaluación
-      description: Devuelve los ítems P y NC con su acción de mejora.
-      operationId: listGaps
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-      responses:
-        '200':
-          description: Brechas de la evaluación.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GapList'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /dashboard:
-    get:
-      tags: [Métricas y tablero]
-      summary: Obtener el tablero por organización
-      description: Resume la última evaluación por norma y la tendencia histórica de la organización.
-      operationId: getDashboard
-      parameters:
-        - name: organizationId
-          in: query
-          required: true
-          schema:
-            type: integer
-            format: int64
-        - name: standardId
-          in: query
-          required: false
-          schema:
-            type: integer
-            format: int64
-      responses:
-        '200':
-          description: Tablero de la organización.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/DashboardResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /assessments/{assessmentId}/report:
-    get:
-      tags: [Reportes]
-      summary: Exportar el reporte de una evaluación
-      description: |
-        Genera un PDF o XLSX con contexto, métricas, brechas, acciones y resumen de evidencias.
-        No modifica la evaluación. Si el estado es `SIN_ITEMS_APLICABLES`, el reporte muestra
-        «Sin ítems aplicables» y no presenta un porcentaje.
-      operationId: exportAssessmentReport
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-        - name: format
-          in: query
-          required: true
-          schema:
-            type: string
-            enum: [pdf, xlsx]
-      responses:
-        '200':
-          description: Reporte generado.
-          headers:
-            Content-Disposition:
-              description: Nombre del archivo generado.
-              schema:
-                type: string
-          content:
-            application/pdf:
-              schema:
-                type: string
-                format: binary
-            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
-              schema:
-                type: string
-                format: binary
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /admin/users:
-    get:
-      tags: [Administración]
-      summary: Listar usuarios
-      operationId: adminListUsers
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/Query'
-        - name: role
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/UserRole'
-        - name: active
-          in: query
-          required: false
-          schema:
-            type: boolean
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Size'
-      responses:
-        '200':
-          description: Página de usuarios.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserPage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-    post:
-      tags: [Administración]
-      summary: Crear un usuario
-      operationId: adminCreateUser
-      x-required-roles: [ADMINISTRADOR]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserCreateRequest'
-      responses:
-        '201':
-          description: Usuario creado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/users/{userId}:
-    get:
-      tags: [Administración]
-      summary: Obtener un usuario
-      operationId: adminGetUser
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/UserId'
-      responses:
-        '200':
-          description: Usuario.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserDetail'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      tags: [Administración]
-      summary: Actualizar un usuario
-      operationId: adminUpdateUser
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/UserId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserUpdateRequest'
-      responses:
-        '200':
-          description: Usuario actualizado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/users/{userId}/status:
-    patch:
-      tags: [Administración]
-      summary: Activar o desactivar un usuario
-      operationId: adminSetUserStatus
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/UserId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UserStatusRequest'
-      responses:
-        '200':
-          description: Estado actualizado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/UserDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /admin/families:
-    post:
-      tags: [Administración]
-      summary: Crear una familia
-      operationId: adminCreateFamily
-      x-required-roles: [ADMINISTRADOR]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FamilyUpsertRequest'
-      responses:
-        '201':
-          description: Familia creada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Family'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/families/{familyId}:
-    put:
-      tags: [Administración]
-      summary: Actualizar una familia
-      operationId: adminUpdateFamily
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/FamilyId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/FamilyUpsertRequest'
-      responses:
-        '200':
-          description: Familia actualizada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Family'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /admin/standards:
-    get:
-      tags: [Administración]
-      summary: Listar normas para administración
-      operationId: adminListStandards
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/Query'
-        - name: includeInactive
-          in: query
-          required: false
-          schema:
-            type: boolean
-            default: true
-        - $ref: '#/components/parameters/Page'
-        - $ref: '#/components/parameters/Size'
-      responses:
-        '200':
-          description: Página de normas, incluidas las inactivas.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StandardPage'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-    post:
-      tags: [Administración]
-      summary: Crear una norma
-      operationId: adminCreateStandard
-      x-required-roles: [ADMINISTRADOR]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/StandardUpsertRequest'
-      responses:
-        '201':
-          description: Norma creada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StandardDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/standards/{standardId}:
-    get:
-      tags: [Administración]
-      summary: Obtener una norma para administración
-      operationId: adminGetStandard
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/StandardId'
-      responses:
-        '200':
-          description: Norma, incluida la inactiva.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StandardDetail'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    put:
-      tags: [Administración]
-      summary: Actualizar una norma
-      operationId: adminUpdateStandard
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/StandardId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/StandardUpsertRequest'
-      responses:
-        '200':
-          description: Norma actualizada.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StandardDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-    delete:
-      tags: [Administración]
-      summary: Desactivar una norma
-      description: Baja lógica; no elimina evaluaciones históricas.
-      operationId: adminDeleteStandard
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/StandardId'
-      responses:
-        '204':
-          $ref: '#/components/responses/NoContent'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/standards/{standardId}/sections:
-    post:
-      tags: [Administración]
-      summary: Crear un apartado
-      operationId: adminCreateSection
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/StandardId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SectionUpsertRequest'
-      responses:
-        '201':
-          description: Apartado creado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Section'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/sections/{sectionId}:
-    put:
-      tags: [Administración]
-      summary: Actualizar un apartado
-      operationId: adminUpdateSection
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/SectionId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/SectionUpsertRequest'
-      responses:
-        '200':
-          description: Apartado actualizado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Section'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-    delete:
-      tags: [Administración]
-      summary: Desactivar un apartado
-      operationId: adminDeleteSection
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/SectionId'
-      responses:
-        '204':
-          $ref: '#/components/responses/NoContent'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/sections/{sectionId}/items:
-    post:
-      tags: [Administración]
-      summary: Crear un ítem de checklist
-      operationId: adminCreateItem
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/SectionId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ItemUpsertRequest'
-      responses:
-        '201':
-          description: Ítem creado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ChecklistItem'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /admin/items/{itemId}:
-    put:
-      tags: [Administración]
-      summary: Actualizar un ítem de checklist
-      operationId: adminUpdateItem
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/ItemId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ItemUpsertRequest'
-      responses:
-        '200':
-          description: Ítem actualizado.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ChecklistItem'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-    delete:
-      tags: [Administración]
-      summary: Desactivar un ítem de checklist
-      operationId: adminDeleteItem
-      x-required-roles: [ADMINISTRADOR]
-      parameters:
-        - $ref: '#/components/parameters/ItemId'
-      responses:
-        '204':
-          $ref: '#/components/responses/NoContent'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1822,7 +947,7 @@ components:
           type: integer
     ChecklistItem:
       type: object
-      required: [id, code, statement, sortOrder]
+      required: [id, code, statement, order]
       properties:
         id:
           type: integer
@@ -1832,21 +957,28 @@ components:
           example: GP.1.1
         statement:
           type: string
-        expectedEvidence:
+        expectedProduct:
           type: string
           nullable: true
         responsibleRole:
           type: string
           nullable: true
           example: GP, LT, CL
-        sortOrder:
+        order:
           type: integer
     ChecklistSection:
       type: object
-      required: [section, items]
+      required: [id, code, name, order, items]
       properties:
-        section:
-          $ref: '#/components/schemas/Section'
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+        order:
+          type: integer
         items:
           type: array
           items:
@@ -1979,6 +1111,49 @@ components:
         standardId:
           type: integer
           format: int64
+    Issue13AssessmentRecord:
+      type: object
+      required: [id, organizationId, organizationName, standardId, standardCode, standardTitle, evaluatorId, evaluatorName, startedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        organizationId: { type: integer, format: int64 }
+        organizationName: { type: string }
+        standardId: { type: integer, format: int64 }
+        standardCode: { type: string }
+        standardTitle: { type: string }
+        evaluatorId: { type: integer, format: int64 }
+        evaluatorName: { type: string }
+        startedAt: { type: string, format: date-time }
+    Issue13AnswerUpsertRequest:
+      type: object
+      required: [value]
+      properties:
+        value:
+          $ref: '#/components/schemas/ResponseValue'
+        observation:
+          type: string
+          maxLength: 10000
+    Issue13AnswerRecord:
+      type: object
+      required: [itemId, value, answeredAt]
+      properties:
+        itemId: { type: integer, format: int64 }
+        value:
+          $ref: '#/components/schemas/ResponseValue'
+        observation: { type: string, nullable: true }
+        responsibleId: { type: integer, format: int64, nullable: true }
+        responsibleName: { type: string, nullable: true }
+        answeredAt: { type: string, format: date-time }
+    Issue13Assessment:
+      type: object
+      required: [assessment, answers]
+      properties:
+        assessment:
+          $ref: '#/components/schemas/Issue13AssessmentRecord'
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue13AnswerRecord'
     AssessmentReopenRequest:
       type: object
       properties:
