@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -32,6 +33,8 @@ public class CatalogController {
     public record Relation(long fromStandardId, long toStandardId, String relationType) {}
     public record CatalogMap(List<MapFamily> families, List<Relation> relations) {}
     public record Page(List<Standard> content, int page, int size, long totalElements, long totalPages) {}
+    public record ChecklistItem(long id, String code, String statement, String expectedProduct, String responsibleRole, int order) {}
+    public record ChecklistSection(long id, String code, String name, int order, List<ChecklistItem> items) {}
     private static final String FAMILY_CODE = "CASE WHEN f.nombre = 'ISO/IEC 29110' THEN 'ISO-IEC-29110' ELSE 'FAMILIA-' || f.id END";
     private static final String BASE = " FROM norma n JOIN familia f ON f.id=n.familia_id WHERE n.activo=TRUE";
     private static final String SELECT = "SELECT n.id,n.codigo,n.titulo,n.edicion,n.tipo,n.tipo_acceso,'PENDIENTE' AS estado_fuente,n.enlace_oficial,CAST(NULL AS TIMESTAMP WITH TIME ZONE) AS fuente_verificada_en,n.activo,f.id AS fid," + FAMILY_CODE + " AS fcode,f.nombre AS fname";
@@ -88,6 +91,20 @@ public class CatalogController {
                 .filter(s -> s.family().id() == f.id()).map(s -> new MapStandard(s.id(),s.code(),s.title(),s.edition(),s.documentType(),s.accessType(),s.sourceStatus())).toList())).toList();
         List<Relation> relations = db.query("SELECT r.norma_origen_id,r.norma_destino_id,r.tipo FROM relacion_norma r JOIN norma a ON a.id=r.norma_origen_id JOIN familia fa ON fa.id=a.familia_id JOIN norma b ON b.id=r.norma_destino_id JOIN familia fb ON fb.id=b.familia_id WHERE a.activo=TRUE AND b.activo=TRUE ORDER BY r.norma_origen_id,r.norma_destino_id", (r,n) -> new Relation(r.getLong(1),r.getLong(2),r.getString(3)));
         return new CatalogMap(groups, relations);
+    }
+    @GetMapping("/standards/{standardId}/checklist")
+    public List<ChecklistSection> checklist(@PathVariable long standardId) {
+        if (db.queryForObject("SELECT COUNT(*) FROM norma WHERE id=? AND activo=TRUE", Integer.class, standardId) == 0)
+            throw new org.springframework.web.server.ResponseStatusException(HttpStatus.NOT_FOUND, "Norma no encontrada");
+        List<ChecklistSection> sections = db.query("SELECT id,codigo,nombre,orden FROM apartado WHERE norma_id=? AND activo=TRUE ORDER BY orden,id",
+                (r,n) -> new ChecklistSection(r.getLong("id"),r.getString("codigo"),r.getString("nombre"),r.getInt("orden"),new ArrayList<>()), standardId);
+        for (int i=0;i<sections.size();i++) {
+            ChecklistSection section=sections.get(i);
+            List<ChecklistItem> items=db.query("SELECT id,codigo,enunciado,producto_esperado,rol_responsable,orden FROM item_verificacion WHERE apartado_id=? AND activo=TRUE ORDER BY orden,id",
+                    (r,n)->new ChecklistItem(r.getLong("id"),r.getString("codigo"),r.getString("enunciado"),r.getString("producto_esperado"),r.getString("rol_responsable"),r.getInt("orden")), section.id());
+            sections.set(i,new ChecklistSection(section.id(),section.code(),section.name(),section.order(),items));
+        }
+        return sections;
     }
     @ExceptionHandler(IllegalArgumentException.class)
     ProblemDetail badRequest(IllegalArgumentException e) { return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage()); }
