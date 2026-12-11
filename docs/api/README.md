@@ -1,24 +1,34 @@
 # API: contrato de planificación y estado real
 
-## Fuente
+## Contratos separados: planificación e implementación
 
-`openapi.yaml` es una copia del contrato de Spec Kit en
-`../specs/001-iso-guia-29110/contracts/openapi.yaml` respecto a la raíz del repositorio local.
-La fuente de planificación está fuera del repositorio de aplicación. Al cambiar el contrato,
-actualizar ambos archivos mediante revisión; esta copia hace accesible la referencia al equipo.
+- `openapi.yaml` conserva el contrato de planificación compartido de `develop`,
+  incluidas las rutas previstas para fichas, evidencias, métricas, tablero, reportes
+  y administración. Su presencia NO afirma que esas rutas estén implementadas.
+  La referencia de Spec Kit está fuera del repositorio, en
+  `../specs/001-iso-guia-29110/contracts/openapi.yaml` respecto a su raíz local.
+  Los cambios de planificación deben sincronizarse mediante revisión.
+- `openapi-implemented.yaml` describe las rutas y estructuras de respuesta
+  efectivamente entregadas hasta Issue #13. Usar este archivo para integrar o
+  probar la API actual. No sustituye ni recorta el alcance del contrato planificado.
+
+La separación conserva la referencia de todo el equipo y evita adelantar Sprint 3
+solo para alinear la documentación. No se ha alterado el Spec Kit externo.
 
 ## Estado de esta rama
 
 La rama `feature/sebastian-evaluation-checklist` parte de `develop` sincronizada e
 implementa el flujo inicial de checklist/evaluación. Autenticación, organizaciones
-y lectura del catálogo ya estaban integradas en `develop`. El contrato de esta copia
-se actualiza para reflejar las rutas entregadas en Issue #13; las rutas de evidencia,
-acciones de mejora, cierre, métricas e informes siguen siendo planificación.
+y lectura del catálogo ya estaban integradas en `develop`. El contrato
+`openapi-implemented.yaml` refleja las rutas entregadas en Issue #13; las rutas de
+evidencia, acciones de mejora, cierre, métricas e informes siguen siendo
+planificación en `openapi.yaml`.
 
 `GET /standards/{standardId}/checklist` devuelve apartados ordenados y sus ítems.
-`GET/POST /assessments`, `GET /assessments/{assessmentId}` y
-`GET/PUT /assessments/{assessmentId}/responses` permiten crear, consultar y guardar
-respuestas C/P/NC/NA. Evaluador y responsable provienen del usuario autenticado; el
+`GET/POST /assessments` y `GET /assessments/{assessmentId}` crean y consultan
+evaluaciones; `GET /assessments/{assessmentId}/responses` consulta respuestas y
+`PUT /assessments/{assessmentId}/responses/{itemId}` guarda C/P/NC/NA.
+Evaluador y responsable provienen del usuario autenticado; el
 servidor asigna las fechas. El evaluador consulta solo sus evaluaciones y el
 administrador puede consultar todas.
 

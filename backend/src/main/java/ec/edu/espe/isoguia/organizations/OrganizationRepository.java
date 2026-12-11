@@ -12,7 +12,8 @@ public interface OrganizationRepository extends JpaRepository<Organization, Long
     @Query("""
             select o from Organization o
             where (:includeInactive = true or o.active = true)
-              and (:q is null or lower(o.name) like lower(concat('%', :q, '%')))
+              and (cast(:q as string) is null
+                   or lower(o.name) like lower(concat('%', cast(:q as string), '%')))
             """)
     Page<Organization> buscar(@Param("q") String q,
                               @Param("includeInactive") boolean includeInactive,

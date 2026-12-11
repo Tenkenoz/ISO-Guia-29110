@@ -20,7 +20,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+// Base H2 propia: evita colisiones de fixtures con la base compartida "isoguia"
+// (por ejemplo, organización inactiva id=12 dejada por otra clase de test).
+@SpringBootTest(properties =
+        "spring.datasource.url=jdbc:h2:mem:assessment-isolation;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE")
 @AutoConfigureMockMvc
 @Transactional
 class AssessmentControllerIntegrationTest {
