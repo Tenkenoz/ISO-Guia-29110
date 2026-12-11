@@ -365,7 +365,7 @@ paths:
     post:
       tags: [Evaluaciones]
       summary: Crear una evaluación
-      description: Congela la estructura del checklist de la norma en el momento de crear la evaluación.
+      description: Crea una evaluación vinculada a una organización, norma y evaluador. El checklist se consulta desde el catálogo activo de la norma; esta versión no crea una instantánea independiente.
       operationId: createAssessment
       x-required-roles: [ADMINISTRADOR, EVALUADOR]
       requestBody:
@@ -411,25 +411,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-    delete:
-      tags: [Evaluaciones]
-      summary: Eliminar una evaluación en borrador
-      description: Solo el autor o un administrador pueden eliminar una evaluación que no tenga respuestas.
-      operationId: deleteAssessment
-      x-required-roles: [ADMINISTRADOR, EVALUADOR]
-      parameters:
-        - $ref: '#/components/parameters/AssessmentId'
-      responses:
-        '204':
-          $ref: '#/components/responses/NoContent'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
   /assessments/{assessmentId}/responses:
     get:
       tags: [Respuestas y evidencias]
@@ -558,9 +539,7 @@ components:
       name: itemId
       in: path
       required: true
-      description: |
-        Identificador del ítem del catálogo (`item_verificacion.id`). El servicio lo resuelve a
-        la instantánea `items_evaluacion` de la evaluación.
+      description: Identificador del ítem activo del catálogo (`item_verificacion.id`) asociado a la norma de la evaluación.
       schema:
         type: integer
         format: int64

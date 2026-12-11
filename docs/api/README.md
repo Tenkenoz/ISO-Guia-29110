@@ -7,7 +7,7 @@
 La fuente de planificación está fuera del repositorio de aplicación. Al cambiar el contrato,
 actualizar ambos archivos mediante revisión; esta copia hace accesible la referencia al equipo.
 
-## Estado tras integrar #13
+## Estado de esta rama
 
 La rama `feature/sebastian-evaluation-checklist` parte de `develop` sincronizada e
 implementa el flujo inicial de checklist/evaluación. Autenticación, organizaciones
@@ -62,7 +62,8 @@ No usar un token simulado para validar endpoints reales.
 
 ## Alcance fuera de Issue #13
 
-La implementación no calcula porcentaje/estado, no finaliza ni reabre evaluaciones,
+La implementación no congela una instantánea del checklist al crear la evaluación,
+no calcula porcentaje/estado, no finaliza ni reabre evaluaciones,
 no gestiona evidencias o acciones de mejora y no incluye métricas/reportes. La
 estructura disponible es norma → apartado → ítem; procesos/actividades separados no
 están modelados en la base de datos integrada. El catálogo normativo completo se
