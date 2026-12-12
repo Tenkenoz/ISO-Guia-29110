@@ -1,0 +1,1068 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------- Idioma
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\IfFileExists{spanish.ldf}{%
+  \usepackage[spanish,es-tabla,es-nodecimaldot]{babel}%
+}{%
+  \AtBeginDocument{%
+    \renewcommand{\contentsname}{Índice general}%
+    \renewcommand{\tablename}{Tabla}%
+    \renewcommand{\figurename}{Figura}%
+    \renewcommand{\listtablename}{Índice de tablas}%
+    \renewcommand{\listfigurename}{Índice de figuras}%
+    \renewcommand{\refname}{Referencias}%
+    \renewcommand{\appendixname}{Anexo}%
+  }%
+}
+
+% --------------------------------------------------------------- Márgenes
+\usepackage{geometry}
+\geometry{left=2.54cm,right=2.54cm,top=2.54cm,bottom=2.54cm}
+
+% --------------------------------------------------------------- Espaciado
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0.3cm}
+
+% --------------------------------------------------------------- Gráficos
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{ragged2e}
+
+% --------------------------------------------------------------- Colores
+\usepackage{xcolor}
+\definecolor{grisGuia}{gray}{0.45}
+\definecolor{fondoCodigo}{gray}{0.96}
+\definecolor{bordeCodigo}{gray}{0.82}
+\definecolor{fondoNota}{gray}{0.97}
+\definecolor{bordeNota}{gray}{0.55}
+
+% ---------------------------------------------------------------- Enlaces
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+
+% -------------------------------------------------------------- Metadatos
+% Complete estos valores; el resto del documento se arma solo.
+\newcommand{\tituloDocumento}{MT-01: Manual técnico}
+\newcommand{\versionDocumento}{ISO-Guía 29110 (Grupo 1)}
+\newcommand{\portadaActividad}{MT-01: MANUAL TÉCNICO}
+\newcommand{\portadaSubtitulo}{Instalación, despliegue y mantenimiento del sistema ISO-Guía 29110}
+\newcommand{\tituloInforme}{Manual técnico de instalación, despliegue y mantenimiento — ISO-Guía 29110}
+\newcommand{\autor}{Carlos Caiza}
+\newcommand{\carrera}{Ingeniería de Software}
+\newcommand{\asignatura}{Aseguramiento de la Calidad del Software}
+\newcommand{\docente}{Ing. Diego Gamboa, Mgtr.}
+\newcommand{\fechaEntrega}{9 de diciembre de 2026}
+
+% ------------------------------------------------------ Encabezado y pie
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{\tituloDocumento}}
+\fancyhead[R]{\small\textit{\versionDocumento}}
+\fancyfoot[C]{\small Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ----------------------------------------- Ajustes de estos informes
+% Diagrama de arquitectura
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+% Logotipo y enlaces largos
+\graphicspath{{./}{../}}
+\usepackage{xurl}
+% Columnas de tabla alineadas a la izquierda
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{4pt}
+\setlength{\emergencystretch}{3em}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+
+% Bloques de código y notas técnicas
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{fondoCodigo},
+  frame=single,
+  rulecolor=\color{bordeCodigo},
+  framesep=5pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=0.4em,
+  belowskip=0.6em,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+    {—}{{---}}1 {–}{{--}}1 {…}{{\ldots}}1 {→}{{->}}1 {≈}{{$\approx$}}1
+}
+
+\newtcolorbox{notaTecnica}[1][]{
+  colback=fondoNota,
+  colframe=bordeNota,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=0.6em,
+  after skip=0.8em,
+  #1
+}
+
+\newcommand{\code}[1]{{\footnotesize\ttfamily #1}}
+\newcommand{\refapa}[1]{{\RaggedRight\noindent\hangindent=1.27cm\hangafter=1 #1\par}}
+
+\begin{document}
+
+% --- PORTADA ---
+\thispagestyle{empty}
+\begin{center}
+    \includegraphics[width=4cm]{Logo_ESPE.png} \\
+    \vspace{1cm}
+    {\Large \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE}}\\
+    {\large \textbf{MATRIZ SANGOLQUÍ}}\\
+    \vspace{0.5cm}
+    {\large \textbf{DEPARTAMENTO DE CIENCIAS DE LA COMPUTACIÓN}}\\
+    \vspace{0.3cm}
+    {\large \textbf{CARRERA DE SOFTWARE}}\\
+    \vspace{1cm}
+    {\LARGE \textbf{\portadaActividad\mbox{}}}\\
+    \vspace{0.4cm}
+    {\large \portadaSubtitulo\mbox{}}\\
+    \vspace{1.2cm}
+\end{center}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.45}
+    \begin{tabular}{|L{5cm}|L{10cm}|}
+        \hline
+        \textbf{Título:} & \tituloInforme \\ \hline
+        \textbf{Autor:} & \autor \\ \hline
+        \textbf{Carrera:} & \carrera \\ \hline
+        \textbf{Asignatura:} & \asignatura \\ \hline
+        \textbf{Docente:} & \docente \\ \hline
+        \textbf{Fecha de entrega:} & \fechaEntrega \\ \hline
+    \end{tabular}
+\end{table}
+
+\newpage
+
+% --- FICHA DE CONTROL E ÍNDICE ---
+\section*{Control del documento}
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{L{3.8cm} L{11.4cm}}
+\toprule
+\textbf{Campo} & \textbf{Detalle} \\
+\midrule
+Código & MT-01 \\
+Producto & Manual técnico: instalación, despliegue y mantenimiento \\
+Proyecto & ISO-Guía 29110 (Grupo 1) \\
+Autor & Carlos Caiza \\
+Revisor & Sebastián Lasso \\
+Sprint & 3 — Integración funcional y entrega \\
+Rama & \code{docs/\allowbreak carlos-manual-tecnico} \\
+Issue & \href{https://github.com/Tenkenoz/ISO-Guia-29110/issues/27}{\#27 — docs(manual): completar instalación despliegue y mantenimiento} \\
+Versión verificada & \code{develop} en \code{231f4e0} (autenticación \#46/\#49 y organizaciones \#10) \\
+Fecha & 9 de diciembre de 2026 \\
+Estado & Borrador para revisión; falta la instalación en un equipo distinto (§\ref{sec:verificacion}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{notaTecnica}
+\noindent\textbf{Alcance de esta versión.} El manual describe y verifica lo integrado en \code{develop} a la fecha: plataforma, autenticación, organizaciones, esquema y catálogo inicial. Biblioteca (\#12), evaluación (\#13), evidencias (\#16), métricas, reportes y administración se incorporarán a este documento cuando se integren (§\ref{sec:pendientes}). Ningún paso de este manual da por disponible una funcionalidad que aún no está en \code{develop}.
+\end{notaTecnica}
+
+\newpage
+{\singlespacing
+\setcounter{tocdepth}{2}
+\tableofcontents
+}
+
+\newpage
+
+% --- CONTENIDO ---
+
+\section{Objetivo y alcance}
+\label{sec:objetivo}
+
+Permitir que una persona distinta del equipo de desarrollo instale, configure, opere, respalde y actualice ISO-Guía 29110 sin pasos implícitos (RNF-06, CA-12).
+
+El documento incluye requisitos, variables de configuración, instalación con Docker Compose (vía recomendada), ejecución nativa para desarrollo, base de datos y semillas, usuarios iniciales, despliegue en servidor con HTTPS, respaldo y restauración, actualización, tareas periódicas de mantenimiento y solución de errores.
+
+No incluye el uso funcional de la aplicación (manual de usuario, \#28) ni el diseño interno del código (ARQ-01, DIS-01).
+
+\section{Arquitectura de despliegue}
+\label{sec:arquitectura}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.2cm,
+  box/.style={
+    rectangle, draw=black!75, rounded corners=2pt,
+    fill=fondoCodigo, align=center, font=\footnotesize,
+    minimum height=1.15cm, inner sep=6pt
+  },
+  store/.style={
+    rectangle, draw=black!75, dashed, rounded corners=2pt,
+    fill=white, align=center, font=\footnotesize,
+    minimum height=1.15cm, inner sep=6pt
+  },
+  arr/.style={-{Stealth[length=2.4mm]}, thick, draw=black!80},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=2pt}
+]
+  \node[box, minimum width=2.8cm] (nav) {\textbf{Navegador}\\(usuario)};
+  \node[box, right=1.5cm of nav, minimum width=6.4cm] (fe)
+    {\textbf{frontend} (Nginx 1.27 + build React)\\puerto \code{FRONTEND\_\allowbreak PORT} $\rightarrow$ 80};
+  \node[box, below=1.25cm of fe, minimum width=6.4cm] (be)
+    {\textbf{backend} (Spring Boot 4.2, JRE 21, uid 10001)\\puerto \code{BACKEND\_\allowbreak PORT} $\rightarrow$ 8080};
+  \node[store, below left=1.25cm and -2.6cm of be, minimum width=4.6cm] (db)
+    {\textbf{db} (PostgreSQL 16)\\volumen \code{db\_\allowbreak data}\\5432 solo red interna};
+  \node[store, below right=1.25cm and -2.6cm of be, minimum width=4.8cm] (ev)
+    {\textbf{volumen \code{evidence\_\allowbreak data}}\\\code{/\allowbreak var/\allowbreak lib/\allowbreak isoguia/\allowbreak evidence}\\propietario \code{isoguia} (10001)};
+
+  \draw[arr] (nav) -- node[above, lbl]{HTTP(S)} (fe);
+  \draw[arr] (fe) -- node[right, lbl]{\code{/\allowbreak api/\allowbreak *} proxy mismo origen} (be);
+  \draw[arr] (be.south -| db.north) -- node[left, lbl]{JDBC} (db.north);
+  \draw[arr] (be.south -| ev.north) -- node[right, lbl]{archivos} (ev.north);
+\end{tikzpicture}
+\caption{Arquitectura de contenedores y volúmenes de despliegue de ISO-Guía 29110.}
+\label{fig:arquitectura}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Servicios definidos en \code{deploy/\allowbreak docker-compose.yml}.}
+\begin{tabular}{L{1.8cm} L{4.2cm} L{2.4cm} L{2.4cm} L{3.6cm}}
+\toprule
+\textbf{Servicio} & \textbf{Imagen / construcción} & \textbf{Persistencia} & \textbf{Salud} & \textbf{Notas} \\
+\midrule
+\code{db} & \code{postgres:16-alpine} & volumen \code{db\_\allowbreak data} & \code{pg\_\allowbreak isready} & El puerto 5432 \textbf{no} se publica en el host. \\
+\code{backend} & \code{backend/\allowbreak Dockerfile}: compila con JDK 21 y ejecuta con JRE 21 como usuario sin privilegios & volumen \code{evidence\_\allowbreak data} & \code{GET /\allowbreak actuator/\allowbreak health} = \code{UP} & Aplica las migraciones Flyway al arrancar. \\
+\code{frontend} & \code{frontend/\allowbreak Dockerfile}: compila con Node 22 y sirve con Nginx 1.27 & --- & --- & Usa \code{deploy/\allowbreak nginx.conf}: proxy \code{/\allowbreak api/\allowbreak } y recarga de rutas SPA. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El orden de arranque garantizado por Compose es: \code{db} saludable $\rightarrow$ \code{backend} saludable $\rightarrow$ \code{frontend}. Los tres servicios usan \code{restart: unless-stopped}.
+
+El navegador solo habla con el frontend: Nginx reenvía \code{/\allowbreak api/\allowbreak v1} al backend en el mismo origen, por lo cual la cookie HttpOnly de refresco funciona sin depender de CORS.
+
+\section{Requisitos}
+\label{sec:requisitos}
+
+\subsection{Instalación con Docker (recomendada)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Requisitos para la instalación con Docker Compose.}
+\begin{tabular}{L{4.0cm} L{6.4cm} L{4.2cm}}
+\toprule
+\textbf{Componente} & \textbf{Requisito} & \textbf{Verificado en §\ref{sec:verificacion}} \\
+\midrule
+Git & 2.x & Sí \\
+Docker Engine (Linux) o Docker Desktop (Windows/macOS) & Compose v2: comando \code{docker compose}, no \code{docker-compose} & Docker 29.10.1, Compose 5.8.1 \\
+Generador de secretos & \code{openssl} (Linux/macOS; en Windows lo incluye Git Bash) & Sí \\
+Navegador & Chrome, Firefox o Edge actuales & Sí \\
+Internet en la primera construcción & Docker Hub, Maven Central y registro npm & Sí \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No se necesita JDK, Node ni PostgreSQL en el equipo: se compilan dentro de las imágenes. En Windows usar Docker Desktop con WSL 2. Si la cuenta Linux no pertenece al grupo \code{docker}, agregarla (\code{sudo usermod -aG docker \$USER} y volver a iniciar sesión) en lugar de ejecutar Compose con \code{sudo}.
+
+\textbf{Recursos medidos} (§\ref{sec:verificacion}): imágenes de 572 MB (backend), 75 MB (frontend) y 421 MB (PostgreSQL); en reposo el backend usa $\approx$ 360 MiB de RAM, la base $\approx$ 46 MiB y Nginx $\approx$ 11 MiB. Recomendación mínima: 2 núcleos, 4 GB de RAM libres y 5 GB de disco libres, incluida la caché de construcción.
+
+\subsection{Ejecución nativa (solo desarrollo)}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Requisitos para la ejecución nativa en desarrollo.}
+\begin{tabular}{L{3.5cm} L{11.4cm}}
+\toprule
+\textbf{Componente} & \textbf{Requisito} \\
+\midrule
+JDK & 21 o superior con \code{javac} (CI usa Temurin 21; el \code{pom.xml} compila para Java 21). \\
+Node.js & 22.22.2 o superior dentro de la rama 22 (CI), 24.15+ o 26+. \\
+PostgreSQL & 16, local o en contenedor. \\
+Docker & Necesario para las pruebas con Testcontainers del backend. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Puertos}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Puertos utilizados por el sistema.}
+\begin{tabular}{L{2.8cm} L{2.2cm} L{3.2cm} L{6.4cm}}
+\toprule
+\textbf{Puerto del host} & \textbf{Servicio} & \textbf{Variable} & \textbf{Uso} \\
+\midrule
+5173 & frontend & \code{FRONTEND\_\allowbreak PORT} & Acceso de los usuarios. \\
+8080 & backend & \code{BACKEND\_\allowbreak PORT} & Diagnóstico y \code{actuator/\allowbreak health}; en servidor, solo \code{127.0.0.1} (§\ref{sec:servidor}). \\
+--- & db & --- & No publicado; acceso con \code{psql} dentro del contenedor (§\ref{sec:bd-acceso}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Obtención del código y convenciones}
+\label{sec:codigo}
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+git clone https://github.com/Tenkenoz/ISO-Guia-29110.git
+cd ISO-Guia-29110
+git switch main      # versión entregable; develop solo para integración del equipo
+\end{lstlisting}
+
+Todos los comandos de este manual se ejecutan \textbf{desde la raíz del repositorio}. Para no repetir los parámetros de Compose, definir esta función en la terminal:
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+# bash / zsh (Linux, macOS, Git Bash)
+isoguia() { docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml "$@"; }
+\end{lstlisting}
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+# PowerShell
+function isoguia { docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml @args }
+\end{lstlisting}
+
+El parámetro \code{-p isoguia} fija el nombre del proyecto de Compose. Sin él, Compose usa el nombre de la carpeta del archivo (\code{deploy}), un nombre genérico que puede coincidir con otros proyectos del equipo. Los volúmenes quedan como \code{isoguia\_\allowbreak db\_\allowbreak data} e \code{isoguia\_\allowbreak evidence\_\allowbreak data}. Si se instaló antes con el comando sin \code{-p}, los datos están en \code{deploy\_\allowbreak db\_\allowbreak data}; para conservarlos, migrarlos con respaldo y restauración (§\ref{sec:respaldo}).
+
+\section{Variables de configuración}
+\label{sec:variables}
+
+Las variables se definen en \code{deploy/\allowbreak .env}, copia local de \code{deploy/\allowbreak .env.example}. El archivo \code{.env} está en \code{.gitignore} y la CI rechaza su presencia en el repositorio.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.22}
+\begin{longtable}{L{3.3cm} L{1.7cm} L{1.6cm} L{2.6cm} L{5.1cm}}
+\caption{Variables de entorno del sistema.} \label{tab:variables} \\
+\toprule
+\textbf{Variable} & \textbf{Servicio} & \textbf{Oblig.} & \textbf{Por defecto} & \textbf{Regla} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\scriptsize\textit{Continuación de la Tabla \ref{tab:variables}}} \\
+\toprule
+\textbf{Variable} & \textbf{Servicio} & \textbf{Oblig.} & \textbf{Por defecto} & \textbf{Regla} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{POSTGRES\_\allowbreak DB} & db & No & \code{isoguia} & Nombre de la base. Solo se aplica al crear el volumen por primera vez. \\
+\code{POSTGRES\_\allowbreak USER} & db & No & \code{isoguia} & Usuario propietario. Solo se aplica al crear el volumen. \\
+\code{POSTGRES\_\allowbreak PASSWORD} & db & \textbf{Sí} & --- & Contraseña del usuario. Solo se aplica al crear el volumen; para cambiarla después ver §\ref{sec:mantenimiento-periodico}. \\
+\code{DB\_\allowbreak URL} & backend & No & \code{jdbc:\allowbreak postgresql:/\allowbreak /\allowbreak db:5432/\allowbreak isoguia} & \code{db} es el nombre del servicio en la red de Compose; la base debe coincidir con \code{POSTGRES\_\allowbreak DB}. \\
+\code{DB\_\allowbreak USERNAME} & backend & No & \code{isoguia} & Igual a \code{POSTGRES\_\allowbreak USER}. \\
+\code{DB\_\allowbreak PASSWORD} & backend & \textbf{Sí} & --- & Igual a \code{POSTGRES\_\allowbreak PASSWORD}. \\
+\code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS} & backend & No & \code{http:/\allowbreak /\allowbreak localhost:5173} & Orígenes exactos separados por coma: esquema, host y puerto, sin ruta, barra final ni comodín. Toda petición con \code{Origin} fuera de la lista recibe 403. \code{localhost} y \code{127.0.0.1} son orígenes distintos. \\
+\code{EVIDENCE\_\allowbreak STORAGE\_\allowbreak PATH} & backend & No & \code{/\allowbreak var/\allowbreak lib/\allowbreak isoguia/\allowbreak evidence} & Ruta dentro del contenedor, montada en \code{evidence\_\allowbreak data}. No cambiarla sin cambiar el montaje. \\
+\code{AUTH\_\allowbreak JWT\_\allowbreak SECRET} & backend & \textbf{Sí} & --- & Mínimo 32 bytes. Generar con \code{openssl rand -hex 32}. Cambiarlo invalida los access tokens vigentes (§\ref{sec:mantenimiento-periodico}). \\
+\code{AUTH\_\allowbreak JWT\_\allowbreak ISSUER} & backend & No & \code{iso-guia} & Emisor de los JWT. \\
+\code{AUTH\_\allowbreak ACCESS\_\allowbreak TOKEN\_\allowbreak TTL} & backend & No & \code{PT30M} & Duración ISO-8601 del access token. \\
+\code{AUTH\_\allowbreak REFRESH\_\allowbreak TOKEN\_\allowbreak TTL} & backend & No & \code{P30D} & Duración ISO-8601 del refresh token. \\
+\code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE} & backend & No & \code{true} en Compose; \code{false} en plantilla & \code{false} solo para HTTP local. En HTTPS, \code{true}. \\
+\code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED} & backend & No & \code{false} & Crea las cuentas de demostración (§\ref{sec:usuarios-demo}). Desactivar en producción. \\
+\code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} & backend & Si demo activa & --- & Mínimo 12 caracteres. \\
+\code{BACKEND\_\allowbreak PORT} & Compose & No & \code{8080} & Puerto del host. Acepta \code{IP:puerto}, por ejemplo \code{127.0.0.1:8080}. \\
+\code{FRONTEND\_\allowbreak PORT} & Compose & No & \code{5173} & Igual que el anterior. Si cambia, actualizar \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS}. \\
+\code{SERVER\_\allowbreak PORT} & backend nativo & No & \code{8080} & Solo ejecución nativa (§\ref{sec:nativa}). \\
+\code{VITE\_\allowbreak API\_\allowbreak BASE\_\allowbreak URL} & frontend (build) & No & \code{/\allowbreak api/\allowbreak v1} & Se incorpora al build y es pública. En Compose se usa el valor por defecto. \\
+\end{longtable}
+}
+
+Reglas para los valores:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item Generar contraseñas y secretos con \code{openssl rand -hex 24} / \code{openssl rand -hex 32}. Los valores hexadecimales evitan problemas con \code{\$}, comillas, espacios o \code{\#}, que Compose interpreta dentro de \code{.env}.
+  \item No reutilizar los valores de otro integrante ni copiarlos en issues, PR o capturas.
+  \item \code{deploy/\allowbreak .env} contiene secretos: guardarlo con permisos restringidos (\code{chmod 600 deploy/\allowbreak .env} en Linux) y respaldarlo fuera del repositorio.
+\end{itemize}
+
+\section{Instalación con Docker Compose}
+\label{sec:instalacion-docker}
+
+\begin{enumerate}[leftmargin=1.1cm,itemsep=4pt]
+  \item \textbf{Crear la configuración local.}
+\needspace{4\baselineskip}
+\begin{lstlisting}
+cp deploy/.env.example deploy/.env          # PowerShell: Copy-Item deploy/.env.example deploy/.env
+openssl rand -hex 24                        # contraseña de la base
+openssl rand -hex 32                        # secreto JWT
+\end{lstlisting}
+
+  \item \textbf{Editar \code{deploy/\allowbreak .env}.} Pegar la contraseña en \code{POSTGRES\_\allowbreak PASSWORD} \textbf{y} en \code{DB\_\allowbreak PASSWORD} (el mismo valor), y el secreto en \code{AUTH\_\allowbreak JWT\_\allowbreak SECRET}. Para una instalación local por HTTP, conservar \code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE=false}. Para disponer de cuentas de prueba, poner \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=true} y una contraseña de 12 caracteres o más en \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} (§\ref{sec:usuarios-demo}).
+
+  \item \textbf{Validar la configuración.} Sin salida significa correcto; si falta una variable obligatoria, Compose indica cuál.
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia config --quiet
+\end{lstlisting}
+
+  \item \textbf{Construir e iniciar.} \code{--wait} espera hasta que los servicios estén saludables. La primera construcción tardó $\approx$ 3 minutos (§\ref{sec:verificacion}); las siguientes usan la caché.
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia up -d --build --wait
+\end{lstlisting}
+
+  \item \textbf{Comprobar el estado.} \code{db} y \code{backend} deben mostrar \code{(healthy)} y \code{frontend}, \code{Up}.
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia ps
+\end{lstlisting}
+
+  \item \textbf{Abrir} \url{http://localhost:5173} y continuar con la verificación (§\ref{sec:post-instalacion}).
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Comandos de operación diaria.}
+\begin{tabular}{L{3.4cm} L{5.0cm} L{6.2cm}}
+\toprule
+\textbf{Acción} & \textbf{Comando} & \textbf{Efecto sobre los datos} \\
+\midrule
+Ver registros & \code{isoguia logs -f backend} & Ninguno \\
+Detener & \code{isoguia stop} & Se conservan \\
+Iniciar de nuevo & \code{isoguia up -d --wait} & Se conservan \\
+Eliminar contenedores & \code{isoguia down} & Se conservan los volúmenes \\
+\textbf{Eliminar todo} & \code{isoguia down -v} & \textbf{Borra la base y las evidencias.} Solo en desarrollo o tras respaldar. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verificación posterior a la instalación}
+\label{sec:post-instalacion}
+
+Todas estas comprobaciones se ejecutaron en la verificación del autor (§\ref{sec:verificacion}).
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{L{1.1cm} L{2.8cm} L{5.2cm} L{5.3cm}}
+\caption{Lista de comprobaciones posteriores a la instalación.} \label{tab:verificacion-post} \\
+\toprule
+\textbf{\#} & \textbf{Comprobación} & \textbf{Cómo} & \textbf{Resultado esperado} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\scriptsize\textit{Continuación de la Tabla \ref{tab:verificacion-post}}} \\
+\toprule
+\textbf{\#} & \textbf{Comprobación} & \textbf{Cómo} & \textbf{Resultado esperado} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+V-01 & Contenedores & \code{isoguia ps} & \code{db} y \code{backend} \code{(healthy)}, \code{frontend} \code{Up} \\
+V-02 & Salud del backend & \code{curl http:/\allowbreak /\allowbreak localhost:8080/\allowbreak actuator/\allowbreak health} & {\footnotesize\texttt{\{"groups":\allowbreak["liveness",\allowbreak"readiness"],\allowbreak"status":"UP"\}}} \\
+V-03 & Frontend & Abrir \url{http://localhost:5173} & Pantalla de inicio de sesión \\
+V-04 & Recarga de ruta SPA & Abrir \url{http://localhost:5173/organizaciones} y recargar & La aplicación carga; Nginx no devuelve 404 \\
+V-05 & Migraciones & Consulta 1 & Versiones 1, 2 y 3 y dos repetibles, todas con \code{success = t} \\
+V-06 & Catálogo inicial & Consulta 2 & \code{familia} = 1, \code{norma} = 14 \\
+V-07 & Inicio de sesión & Ingresar con una cuenta (§\ref{sec:usuarios}) & Se muestra el panel; recargar la página conserva la sesión \\
+V-08 & Persistencia & Crear una organización, \code{isoguia down}, \code{isoguia up -d --wait} & La organización sigue registrada \\
+\end{longtable}
+}
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+# Consulta 1
+isoguia exec db psql -U isoguia -d isoguia -c \
+  "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
+# Consulta 2
+isoguia exec db psql -U isoguia -d isoguia -c \
+  "SELECT (SELECT count(*) FROM familia) AS familias, (SELECT count(*) FROM norma) AS normas;"
+\end{lstlisting}
+
+Si se cambió \code{POSTGRES\_\allowbreak USER} o \code{POSTGRES\_\allowbreak DB}, reemplazar \code{isoguia} en \code{-U} y \code{-d}.
+
+\section{Base de datos, migraciones y semillas}
+\label{sec:bd}
+
+\subsection{Migraciones}
+
+Flyway aplica las migraciones de \code{backend/\allowbreak src/\allowbreak main/\allowbreak resources/\allowbreak db/\allowbreak migration} cada vez que arranca el backend. Hibernate usa \code{ddl-auto=validate}: si una entidad no coincide con el esquema, el backend no inicia.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Migraciones Flyway integradas en \code{231f4e0}.}
+\begin{tabular}{L{5.5cm} L{2.1cm} L{5.7cm} L{1.2cm}}
+\toprule
+\textbf{Archivo} & \textbf{Tipo} & \textbf{Contenido} & \textbf{Issue} \\
+\midrule
+\code{V1\_\allowbreak \_\allowbreak esquema\_\allowbreak inicial.sql} & Versionada & Esquema del modelo REQ-01 / DIS-01 & \#8 \\
+\code{V2\_\allowbreak \_\allowbreak autenticacion\_\allowbreak refresh.sql} & Versionada & Refresh tokens y último acceso & \#46 \\
+\code{V3\_\allowbreak \_\allowbreak organizaciones.sql} & Versionada & Ampliación de organización y bloqueo optimista & \#10 \\
+\code{R\_\allowbreak \_\allowbreak 01\_\allowbreak familia\_\allowbreak iso29110.sql} & Repetible & Familia ISO/IEC 29110 & \#11 \\
+\code{R\_\allowbreak \_\allowbreak 02\_\allowbreak catalogo\_\allowbreak iso29110.sql} & Repetible & Catálogo de 14 normas, fuentes y tipo de acceso & \#11 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reglas de mantenimiento:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item Una migración \code{V} integrada \textbf{nunca se edita}: Flyway detecta el cambio de checksum y el backend no arranca. Todo cambio de esquema se publica como \code{V<n+1>\_\allowbreak \_\allowbreak descripcion.sql}.
+  \item Las migraciones \code{R\_\allowbreak \_\allowbreak } se reaplican cuando cambia su contenido. Usan \code{INSERT ... ON CONFLICT ... DO UPDATE}, por lo que reaplicarlas no duplica filas.
+  \item No ejecutar DDL manual en ningún entorno: el esquema solo cambia mediante migraciones.
+\end{itemize}
+
+\subsection{Semillas}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Estado de las semillas en la versión verificada.}
+\begin{tabular}{L{5.2cm} L{9.6cm}}
+\toprule
+\textbf{Semilla} & \textbf{Estado en \code{231f4e0}} \\
+\midrule
+Familia y catálogo de normas & Cargados automáticamente (1 familia, 14 normas). \\
+Apartados e ítems de verificación & Aún sin datos (0 y 0). Carga mínima en \#13 y completa en \#20. \\
+Usuarios & Ninguno por migración; ver §\ref{sec:usuarios}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Acceso a la base}
+\label{sec:bd-acceso}
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia exec db psql -U isoguia -d isoguia     # consola interactiva; salir con \q
+\end{lstlisting}
+
+Para reiniciar \textbf{solo en desarrollo} con una base vacía: \code{isoguia down -v} e \code{isoguia up -d --wait}. Las migraciones y semillas se vuelven a aplicar solas.
+
+\section{Usuarios iniciales}
+\label{sec:usuarios}
+
+\subsection{Cuentas de demostración (desarrollo y demostración)}
+\label{sec:usuarios-demo}
+
+Con \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=true} y \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} de 12 caracteres o más, el backend crea al arrancar, si no existen:
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Cuentas de demostración creadas al activar \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED}.}
+\begin{tabular}{L{6.0cm} L{5.0cm}}
+\toprule
+\textbf{Correo} & \textbf{Rol} \\
+\midrule
+\code{admin@demo.local} & \code{ADMINISTRADOR} \\
+\code{evaluador@demo.local} & \code{EVALUADOR} \\
+\code{consultor@demo.local} & \code{CONSULTOR} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Las tres usan la contraseña de \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD}. El inicializador \textbf{no modifica cuentas existentes}: cambiar \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} después del primer arranque no cambia su contraseña. Para regenerarlas en desarrollo, reiniciar la base (§\ref{sec:bd-acceso}). En producción, \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=false}.
+
+\subsection{Primer administrador sin modo demostración (servidor)}
+\label{sec:primer-admin}
+
+Hasta que se integre la administración de usuarios (\#23) no existe una pantalla para crear cuentas. En un servidor sin cuentas de demostración, el primer administrador se crea con SQL. \code{pgcrypto} genera un hash bcrypt compatible con el \code{BCryptPasswordEncoder} del backend. La contraseña se lee sin eco y se pasa al contenedor como variable de entorno, no como argumento de la línea de comandos.
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+read -rs -p "Contraseña del administrador (12+ caracteres): " ADMIN_PASSWORD; echo; export ADMIN_PASSWORD
+isoguia exec -T -e ADMIN_PASSWORD db sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v clave="$ADMIN_PASSWORD"' <<'SQL'
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+INSERT INTO usuario (nombre, correo, contrasena_hash, rol, activo)
+VALUES ('Administrador', lower('admin@su-dominio.example'), crypt(:'clave', gen_salt('bf', 12)), 'ADMINISTRADOR', TRUE);
+DROP EXTENSION pgcrypto;
+SQL
+unset ADMIN_PASSWORD
+\end{lstlisting}
+
+Reemplazar el nombre y el correo antes de ejecutarlo. La salida esperada es \code{CREATE EXTENSION}, \code{INSERT 0 1} y \code{DROP EXTENSION}; después se puede iniciar sesión con ese correo. La extensión se elimina porque la aplicación no la usa. Para desactivar una cuenta mientras no exista \#23:
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia exec db psql -U isoguia -d isoguia -c \
+  "UPDATE usuario SET activo = FALSE WHERE lower(correo) = lower('cuenta@su-dominio.example');"
+\end{lstlisting}
+
+Una cuenta inactiva recibe 401 al iniciar sesión o renovar su sesión.
+
+\section{Ejecución nativa para desarrollo y pruebas}
+\label{sec:nativa}
+
+\begin{enumerate}[leftmargin=1.1cm,itemsep=4pt]
+  \item \textbf{PostgreSQL 16.} Una instalación local o un contenedor aislado. Si el puerto 5432 ya está ocupado, usar otro (por ejemplo \code{55432}) y ajustar \code{DB\_\allowbreak URL}.
+\needspace{4\baselineskip}
+\begin{lstlisting}
+docker run -d --name isoguia-pg -e POSTGRES_DB=isoguia -e POSTGRES_USER=isoguia \
+  -e POSTGRES_PASSWORD=<contraseña-local> -p 127.0.0.1:5432:5432 postgres:16-alpine
+\end{lstlisting}
+
+  \item \textbf{Backend} (Spring Boot no lee archivos \code{.env}; exportar las variables en la terminal):
+\needspace{4\baselineskip}
+\begin{lstlisting}
+cd backend
+export DB_URL=jdbc:postgresql://localhost:5432/isoguia DB_USERNAME=isoguia DB_PASSWORD=<contraseña-local>
+export AUTH_JWT_SECRET=$(openssl rand -hex 32) AUTH_REFRESH_COOKIE_SECURE=false
+export CORS_ALLOWED_ORIGINS=http://localhost:5173
+export AUTH_DEMO_ENABLED=true AUTH_DEMO_PASSWORD=<12+ caracteres>   # opcional
+./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+\end{lstlisting}
+
+  \item \textbf{Frontend}, en otra terminal:
+\needspace{4\baselineskip}
+\begin{lstlisting}
+cd frontend
+npm ci
+npm run dev                     # http://localhost:5173
+\end{lstlisting}
+  Vite reenvía \code{/\allowbreak api} a \code{http:/\allowbreak /\allowbreak localhost:8080}. Si el backend usa otro \code{SERVER\_\allowbreak PORT}, el proxy no lo sigue: definir \code{VITE\_\allowbreak API\_\allowbreak BASE\_\allowbreak URL} con la URL absoluta terminada en \code{/\allowbreak api/\allowbreak v1} y agregar el origen del frontend a \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS}.
+
+  \item \textbf{Pruebas}, las mismas que ejecuta la CI (\code{.github/\allowbreak workflows/\allowbreak ci.yml}):
+\needspace{4\baselineskip}
+\begin{lstlisting}
+(cd backend && ./mvnw test)                                   # requiere Docker para Testcontainers
+(cd frontend && npm run lint && npm test && npm run build)
+\end{lstlisting}
+\end{enumerate}
+
+\section{Despliegue en servidor}
+\label{sec:servidor}
+
+Configuración de referencia para un servidor Linux con Docker Engine, el plugin de Compose, un dominio y HTTPS. Se instala igual que en §\ref{sec:instalacion-docker}, con estos cambios en \code{deploy/\allowbreak .env}:
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Ajustes de \code{deploy/\allowbreak .env} para despliegue en servidor con HTTPS.}
+\begin{tabular}{L{4.2cm} L{3.4cm} L{7.0cm}}
+\toprule
+\textbf{Variable} & \textbf{Local} & \textbf{Servidor} \\
+\midrule
+\code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE} & \code{false} & \code{true} \\
+\code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS} & \code{http:/\allowbreak /\allowbreak localhost:5173} & \code{https:/\allowbreak /\allowbreak isoguia.su-dominio.example} (el origen exacto que verá el navegador) \\
+\code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED} & \code{true} (opcional) & \code{false}; crear el administrador según §\ref{sec:primer-admin} \\
+\code{FRONTEND\_\allowbreak PORT} & \code{5173} & \code{127.0.0.1:5173}: solo el proxy TLS puede alcanzarlo \\
+\code{BACKEND\_\allowbreak PORT} & \code{8080} & \code{127.0.0.1:8080}: el backend no queda expuesto a la red \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El enlace a \code{127.0.0.1} se verificó (§\ref{sec:verificacion}). Delante del frontend se coloca un proxy con TLS. Ejemplo con Caddy, que obtiene y renueva el certificado automáticamente:
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia.su-dominio.example {
+    reverse_proxy 127.0.0.1:5173
+}
+\end{lstlisting}
+
+Lista de control del servidor:
+\begin{itemize}[leftmargin=1.2cm,itemsep=2pt]
+  \item Cortafuegos: abrir solo los puertos 22, 80 y 443.
+  \item \code{sudo systemctl enable docker}: con \code{restart: unless-stopped}, los contenedores vuelven a iniciar tras un reinicio del servidor.
+  \item Respaldo diario programado (§\ref{sec:respaldo-programado}) y copia fuera del servidor.
+  \item Para una demostración académica en un servidor, activar la demo solo con una contraseña fuerte, compartida fuera del repositorio, y desactivarla al terminar.
+\end{itemize}
+
+\begin{notaTecnica}
+\noindent El ejemplo de Caddy es una configuración de referencia: no se ejecutó en la verificación de §\ref{sec:verificacion} porque requiere un dominio público.
+\end{notaTecnica}
+
+\section{Respaldo y restauración}
+\label{sec:respaldo}
+
+\subsection{Qué respaldar}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Elementos incluidos en el respaldo del sistema.}
+\begin{tabular}{L{4.2cm} L{5.8cm} L{4.6cm}}
+\toprule
+\textbf{Elemento} & \textbf{Contiene} & \textbf{Método} \\
+\midrule
+Base de datos (\code{isoguia\_\allowbreak db\_\allowbreak data}) & Usuarios, organizaciones, evaluaciones, respuestas, catálogo & \code{pg\_\allowbreak dump} en formato personalizado \\
+Evidencias (\code{isoguia\_\allowbreak evidence\_\allowbreak data}) & Archivos adjuntos (desde \#16) & Archivo \code{tar.gz} del volumen \\
+\code{deploy/\allowbreak .env} & Secretos y configuración & Copia cifrada fuera del repositorio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La carpeta \code{respaldos/\allowbreak } de la raíz está en \code{.gitignore}. Los respaldos contienen datos de organizaciones y cuentas: guardarlos fuera del equipo, con acceso restringido.
+
+\subsection{Crear un respaldo}
+\label{sec:respaldo-crear}
+
+Los comandos de §\ref{sec:respaldo} están escritos para bash (Linux, macOS, WSL o Git Bash). En Git Bash para Windows, ejecutar antes \code{export MSYS\_\allowbreak NO\_\allowbreak PATHCONV=1} para que no convierta las rutas internas de los contenedores (\code{/\allowbreak datos}, \code{/\allowbreak tmp/\allowbreak ...}) en rutas de Windows.
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+mkdir -p respaldos
+FECHA=$(date +%Y%m%d-%H%M)
+isoguia exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/isoguia.dump'
+isoguia cp db:/tmp/isoguia.dump "respaldos/isoguia-$FECHA.dump"
+isoguia exec -T db rm /tmp/isoguia.dump
+docker run --rm --user "$(id -u):$(id -g)" -v isoguia_evidence_data:/datos:ro \
+  -v "${PWD}/respaldos:/respaldo" alpine tar czf "/respaldo/evidencias-$FECHA.tgz" -C /datos .
+\end{lstlisting}
+
+El volcado se genera dentro del contenedor y se copia con \code{compose cp}; no se redirige la salida de \code{pg\_\allowbreak dump} con \code{>} porque Windows PowerShell 5.1 altera la salida binaria. \code{--user} hace que el \code{.tgz} pertenezca a la cuenta que ejecuta el respaldo y no a \code{root}.
+
+\subsection{Programar respaldos (servidor)}
+\label{sec:respaldo-programado}
+
+Guardar como \code{/\allowbreak opt/\allowbreak isoguia/\allowbreak respaldar.sh} (ajustar la ruta del repositorio), dar permiso de ejecución con \code{chmod 700} y programarlo con \code{crontab -e}. Conserva 14 días.
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+#!/usr/bin/env bash
+set -euo pipefail
+cd /opt/isoguia/ISO-Guia-29110                 # raíz del repositorio en el servidor
+dc() { docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml "$@"; }
+FECHA=$(date +%Y%m%d-%H%M)
+mkdir -p respaldos
+dc exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/isoguia.dump'
+dc cp db:/tmp/isoguia.dump "respaldos/isoguia-$FECHA.dump"
+dc exec -T db rm /tmp/isoguia.dump
+docker run --rm --user "$(id -u):$(id -g)" -v isoguia_evidence_data:/datos:ro \
+  -v "$PWD/respaldos:/respaldo" alpine tar czf "/respaldo/evidencias-$FECHA.tgz" -C /datos .
+find respaldos \( -name 'isoguia-*.dump' -o -name 'evidencias-*.tgz' \) -mtime +14 -delete
+\end{lstlisting}
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+0 2 * * * /opt/isoguia/respaldar.sh >> "$HOME/isoguia-respaldo.log" 2>&1
+\end{lstlisting}
+
+Comprobar la restauración al menos una vez por sprint en un proyecto aparte (\code{-p isoguia-prueba}, con su propio \code{.env}), nunca sobre el entorno productivo.
+
+\subsection{Restaurar}
+\label{sec:respaldo-restaurar}
+
+Se usa tras perder el volumen, para migrar a otro equipo o para volver a un estado anterior. \code{pg\_\allowbreak restore --clean} reemplaza el contenido actual de la base.
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia down                                  # si se restaura sobre una instalación existente
+isoguia up --no-start                         # crea contenedores y volúmenes sin iniciarlos
+isoguia up -d --wait db                       # solo la base: el backend se inicia al final
+isoguia cp respaldos/isoguia-AAAAMMDD-HHMM.dump db:/tmp/restaurar.dump
+isoguia exec -T db sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner /tmp/restaurar.dump && rm /tmp/restaurar.dump'
+docker run --rm -v isoguia_evidence_data:/datos -v "${PWD}/respaldos:/respaldo:ro" alpine \
+  sh -c 'tar xzf /respaldo/evidencias-AAAAMMDD-HHMM.tgz -C /datos && chown -R 10001 /datos'
+isoguia up -d --wait
+\end{lstlisting}
+
+Los volúmenes se crean con \code{up --no-start} y no con \code{docker volume create}: un volumen creado a mano no lleva las etiquetas de Compose, que lo advierte en cada arranque y no lo elimina con \code{down -v}. Sobre un volumen de evidencias existente, \code{tar} agrega y sobrescribe archivos, pero no borra los que no están en el respaldo. \code{chown -R 10001} devuelve los archivos al usuario del backend. Después ejecutar §\ref{sec:post-instalacion}. Flyway debe registrar \code{Schema "public" is up to date. No migration necessary.} si el respaldo es de la misma versión, o aplicar solo las migraciones nuevas si es anterior.
+
+\section{Actualización y mantenimiento}
+\label{sec:mantenimiento}
+
+\subsection{Actualizar a una nueva versión}
+
+\begin{enumerate}[leftmargin=1.1cm,itemsep=4pt]
+  \item Respaldar (§\ref{sec:respaldo-crear}).
+  \item Obtener la versión:
+\needspace{4\baselineskip}
+\begin{lstlisting}
+git fetch origin && git switch main && git pull --ff-only
+\end{lstlisting}
+  \item Comparar variables nuevas de la plantilla con la configuración local. Sin salida, no faltan variables:
+\needspace{4\baselineskip}
+\begin{lstlisting}
+diff <(grep -oE '^[A-Z_]+=' deploy/.env.example | sort) <(grep -oE '^[A-Z_]+=' deploy/.env | sort)
+\end{lstlisting}
+  \item Reconstruir e iniciar. Flyway aplica las migraciones nuevas al arrancar:
+\needspace{4\baselineskip}
+\begin{lstlisting}
+isoguia up -d --build --wait
+isoguia logs backend | grep -E "Successfully applied|up to date"
+\end{lstlisting}
+  \item Ejecutar §\ref{sec:post-instalacion}.
+\end{enumerate}
+
+\textbf{Reversión.} Volver al commit anterior no deshace las migraciones ya aplicadas. Para revertir: \code{git switch --detach <commit-anterior>}, restaurar el respaldo del paso 1 (§\ref{sec:respaldo-restaurar}) y reconstruir.
+
+\subsection{Tareas periódicas}
+\label{sec:mantenimiento-periodico}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{longtable}{L{3.5cm} L{2.8cm} L{8.3cm}}
+\caption{Tareas periódicas de mantenimiento operativo.} \label{tab:mantenimiento} \\
+\toprule
+\textbf{Tarea} & \textbf{Frecuencia} & \textbf{Procedimiento} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\scriptsize\textit{Continuación de la Tabla \ref{tab:mantenimiento}}} \\
+\toprule
+\textbf{Tarea} & \textbf{Frecuencia} & \textbf{Procedimiento} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Revisar estado y salud & Diaria en servidor & \code{isoguia ps} y V-02 \\
+Revisar errores & Semanal & \code{isoguia logs --since 168h backend | grep -E "ERROR|WARN"} \\
+Respaldo & Diario y antes de actualizar & §\ref{sec:respaldo-crear} \\
+Limpiar refresh tokens vencidos & Mensual & Consulta 3. El backend no tiene una tarea programada que los elimine. \\
+Liberar espacio de imágenes & Después de actualizar & \code{docker image prune} (elimina las imágenes antiguas que quedaron sin etiqueta) \\
+Rotar \code{AUTH\_\allowbreak JWT\_\allowbreak SECRET} & Si se sospecha exposición & Editar \code{deploy/\allowbreak .env} e \code{isoguia up -d --wait}. Los access tokens anteriores dejan de valer; el frontend obtiene uno nuevo con la cookie de refresh, que no depende de ese secreto. \\
+Cambiar la contraseña de la base & Si se sospecha exposición & Consulta 4; después poner el mismo valor en \code{POSTGRES\_\allowbreak PASSWORD} y \code{DB\_\allowbreak PASSWORD} de \code{deploy/\allowbreak .env} e \code{isoguia up -d --wait}. \\
+Actualizar PostgreSQL & Menores: al reconstruir & Cambiar de versión mayor (16 $\rightarrow$ 17) exige respaldo y restauración en un volumen nuevo. \\
+\end{longtable}
+}
+
+\needspace{4\baselineskip}
+\begin{lstlisting}
+# Consulta 3: refresh tokens vencidos
+isoguia exec db psql -U isoguia -d isoguia -c "DELETE FROM token_refresco WHERE expira_en < now();"
+# Consulta 4: nueva contraseña de la base (generarla con openssl rand -hex 24)
+read -rs -p "Nueva contraseña de la base: " NUEVA; echo; export NUEVA
+isoguia exec -T -e NUEVA db sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v clave="$NUEVA"' <<'SQL'
+ALTER ROLE CURRENT_USER PASSWORD :'clave';
+SQL
+unset NUEVA
+\end{lstlisting}
+
+Docker conserva los registros de los contenedores sin límite por defecto. En servidor, configurar la rotación del controlador de registros del daemon (\code{max-size}, \code{max-file}).
+
+\section{Solución de errores}
+\label{sec:errores}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{longtable}{L{5.3cm} L{4.2cm} L{5.1cm}}
+\caption{Diagnóstico y solución de errores frecuentes.} \label{tab:errores} \\
+\toprule
+\textbf{Síntoma} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\scriptsize\textit{Continuación de la Tabla \ref{tab:errores}}} \\
+\toprule
+\textbf{Síntoma} & \textbf{Causa} & \textbf{Solución} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{required variable AUTH\_\allowbreak JWT\_\allowbreak SECRET is missing a value: genere AUTH\_\allowbreak JWT\_\allowbreak SECRET localmente; no lo versione} (o equivalente para \code{POSTGRES\_\allowbreak PASSWORD} / \code{DB\_\allowbreak PASSWORD}) & Variable obligatoria vacía, o Compose ejecutado sin \code{--env-file deploy/\allowbreak .env} & Completar \code{deploy/\allowbreak .env} (§\ref{sec:instalacion-docker}) y usar la función \code{isoguia}. \\
+Backend no arranca y reinicia en bucle; registro: \code{AUTH\_\allowbreak JWT\_\allowbreak SECRET debe tener al menos 32 bytes (256 bits) para HS256.} & Secreto JWT demasiado corto & \code{openssl rand -hex 32} \\
+Backend no arranca y reinicia en bucle; registro: \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=true exige AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD con al menos 12 caracteres.} & Demo activa sin contraseña válida & Definir \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} o poner \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=false}. \\
+Registro: \code{FATAL: password authentication failed for user "isoguia"} & \code{DB\_\allowbreak PASSWORD} no coincide con la contraseña con que se \textbf{creó} el volumen & Igualar ambas variables. Si se cambió \code{POSTGRES\_\allowbreak PASSWORD} después de crear el volumen, ese cambio no se aplicó: usar §\ref{sec:mantenimiento-periodico} o, en desarrollo, \code{isoguia down -v}. \\
+\code{frontend} no inicia y \code{backend} queda \code{unhealthy} & El backend no arrancó & \code{isoguia logs backend} y buscar la causa en esta tabla. \\
+\code{failed to set up container networking ... address already in use} / \code{port is already allocated} & Otro proceso ocupa 5173 u 8080 & Cambiar \code{FRONTEND\_\allowbreak PORT} o \code{BACKEND\_\allowbreak PORT}. Si cambia el del frontend, actualizar \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS}. \\
+El inicio de sesión responde 403 & El origen del navegador no está en \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS} (p. ej. \code{127.0.0.1} frente a \code{localhost}, otro puerto o barra final) & Agregar el origen exacto e \code{isoguia up -d --wait}. \\
+La sesión se pierde al recargar la página & \code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE=true} sobre HTTP: el navegador descarta la cookie & \code{false} en HTTP local; \code{true} solo con HTTPS. \\
+Flyway: \code{Validate failed: Migrations have failed validation} / checksum mismatch & Se editó una migración \code{V} ya aplicada & Revertir la edición y publicar el cambio como una \code{V} nueva (§\ref{sec:bd}). En desarrollo, también \code{isoguia down -v}. \\
+Hibernate: \code{Schema-validation: missing column} / \code{missing table} & Una entidad no coincide con el esquema o falta una migración & Corregir el código o agregar la migración; no cambiar \code{ddl-auto}. \\
+La construcción falla con \code{/\allowbreak bin/\allowbreak sh\^{}M} o \code{./\allowbreak mvnw: not found} & \code{mvnw} con fin de línea CRLF & El repositorio fija \code{eol=lf} en \code{backend/\allowbreak .gitattributes}; volver a clonar o ejecutar \code{git checkout -- backend/\allowbreak mvnw}. \\
+\code{npm ci} advierte \code{EBADENGINE}, o \code{npm run dev} / \code{npm run build} fallan al iniciar & Versión de Node no soportada por Vite o las dependencias & Usar Node 22.22.2+, 24.15+ o 26+ (§\ref{sec:requisitos}). \\
+Pruebas del backend: \code{Could not find a valid Docker environment} & Testcontainers no encuentra Docker & Iniciar Docker; la CI de GitHub ya lo tiene. \\
+\code{permission denied while trying to connect to the Docker daemon socket} & La cuenta no está en el grupo \code{docker} & §\ref{sec:requisitos} \\
+Registro: \code{Using generated security password} & Spring Boot configura un usuario en memoria por defecto & No se puede usar: HTTP Basic y el formulario de login están desactivados. Seguimiento en §\ref{sec:verificacion}, observación O-02. \\
+\end{longtable}
+}
+
+\section{Registro de verificación}
+\label{sec:verificacion}
+
+\subsection{Ejecución 1 — equipo del autor}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\caption{Entorno de verificación del autor.}
+\begin{tabular}{L{3.2cm} L{11.6cm}}
+\toprule
+\textbf{Campo} & \textbf{Valor} \\
+\midrule
+Fecha & 9 de diciembre de 2026 \\
+Ejecutor & Carlos Caiza \\
+Equipo & Arch Linux (kernel 7.3), 8 núcleos, 15 GiB de RAM \\
+Herramientas & Docker 29.10.1, Compose 5.8.1; ruta nativa: JDK 27.0.1, Node 26.13.1, npm 12.2.3 \\
+Código & Clon nuevo de \code{develop} en \code{231f4e0}, carpeta temporal y \code{.env} nuevo con secretos generados \\
+Tiempos & Primera construcción 3 min 10 s; \code{up} hasta servicios saludables 28 s; arranque del backend $\approx$ 8 s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\begin{longtable}{L{4.2cm} L{10.6cm}}
+\caption{Resultados de la ejecución 1.} \label{tab:ejecucion1} \\
+\toprule
+\textbf{Paso} & \textbf{Resultado} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\scriptsize\textit{Continuación de la Tabla \ref{tab:ejecucion1}}} \\
+\toprule
+\textbf{Paso} & \textbf{Resultado} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+§\ref{sec:instalacion-docker} instalación y V-01…V-04 & Aprobado \\
+V-05 migraciones & Aprobado: V1, V2, V3, R\_\_01 y R\_\_02 con \code{success = t} \\
+V-06 catálogo & Aprobado: 1 familia, 14 normas \\
+V-07 sesión & Aprobado vía API a través de Nginx: login 200, \code{/\allowbreak auth/\allowbreak me} 200, refresh con cookie 200; un \code{Origin} no permitido devuelve 403 \\
+V-08 persistencia & Aprobado: organización creada (201) conservada tras \code{down}/\code{up}; las cuentas demo no se duplican \\
+§\ref{sec:primer-admin} primer administrador & Aprobado: hash \code{\$2a\$} aceptado por el backend, login 200 \\
+§\ref{sec:servidor} enlace a \code{127.0.0.1} & Aprobado: \code{BACKEND\_\allowbreak PORT=127.0.0.1:8080} escucha solo en loopback \\
+§\ref{sec:respaldo} respaldo y restauración & Aprobado: \code{down -v} seguido de restauración recupera organizaciones, usuarios y catálogo; archivo de evidencia sintético restaurado y escribible por el backend; el script de §\ref{sec:respaldo-programado} genera ambos archivos y elimina los de más de 14 días \\
+§\ref{sec:mantenimiento-periodico} cambio de contraseña BD & Aprobado: el backend se reconecta con la nueva contraseña y la anterior es rechazada \\
+§\ref{sec:primer-admin} cuenta inactiva & Aprobado: inicio de sesión de una cuenta desactivada devuelve 401 \\
+§\ref{sec:nativa} ejecución nativa & Aprobado: \code{spring-boot:run} contra PostgreSQL 16 aplica 5 migraciones; \code{npm run dev} y login a través del proxy de Vite (200) \\
+§\ref{sec:errores} mensajes & Reproducidos: variable faltante, secreto JWT corto, contraseña demo corta, contraseña de BD incorrecta y puerto ocupado \\
+\end{longtable}
+}
+
+Observaciones de la verificación:
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.24}
+\caption{Observaciones detectadas durante la verificación.}
+\begin{tabular}{L{1.4cm} L{6.4cm} L{6.8cm}}
+\toprule
+\textbf{Código} & \textbf{Observación} & \textbf{Tratamiento} \\
+\midrule
+O-01 & El volumen \code{evidence\_\allowbreak data} se creaba a nombre de \code{root} y el usuario del backend (uid 10001) no podía escribir evidencias; habría bloqueado la carga de archivos de \#16 en Docker. & Corregido en esta rama: \code{backend/\allowbreak Dockerfile} crea el directorio con dueño \code{isoguia}. Verificado con un volumen nuevo. Un volumen creado antes de la corrección requiere \code{chown -R 10001} (§\ref{sec:respaldo-restaurar}). \\
+O-02 & Spring Boot registra \code{Using generated security password} al arrancar: configura un usuario en memoria que no se usa. & No explotable (sin HTTP Basic ni formulario), pero imprime una contraseña en los registros. Se propone excluir esa autoconfiguración en la tarea de seguridad (\#29). No se cambia en esta rama. \\
+O-03 & Sin \code{-p}, el proyecto de Compose se llama \code{deploy}. & El manual y el README usan \code{-p isoguia} (§\ref{sec:codigo}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ejecución 2 — equipo distinto (criterio de aceptación de \#27)}
+\label{sec:ejecucion2}
+
+\textbf{Pendiente.} Debe ejecutarla otro integrante en su propio equipo, siguiendo §\ref{sec:instalacion-docker} y §\ref{sec:post-instalacion} sin ayuda del autor, y registrar aquí el resultado.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.5}
+\caption{Ficha de registro para la verificación en equipo distinto (CA-12 / RNF-06).}
+\begin{tabular}{|L{4.8cm}|L{10.0cm}|}
+\hline
+\textbf{Campo} & \textbf{Valor} \\ \hline
+Fecha & \\ \hline
+Ejecutor & \\ \hline
+Sistema operativo y versión & \\ \hline
+Docker / Compose & \\ \hline
+Commit & \\ \hline
+Tiempo total & \\ \hline
+Pasos con dudas o fallos & \\ \hline
+Resultado (Aprobado / Rechazado) & \\ \hline
+\end{tabular}
+\end{table}
+
+\section{Trazabilidad}
+\label{sec:trazabilidad}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Trazabilidad del manual técnico con requisitos, riesgos e issue.}
+\begin{tabular}{L{3.8cm} L{5.4cm} L{5.4cm}}
+\toprule
+\textbf{Elemento} & \textbf{Relación con este manual} & \textbf{Estado} \\
+\midrule
+RNF-06 Portabilidad / CA-12 & Instalación limpia: §\ref{sec:instalacion-docker}, §\ref{sec:post-instalacion} y §\ref{sec:verificacion} & Ejecución del autor aprobada; falta la del equipo distinto (§\ref{sec:ejecucion2}) \\
+RNF-05 Mantenibilidad / CA-13 & README e instrucciones de instalación y mantenimiento & Este documento y el README actualizados \\
+R-08 Instalación no reproducible (RSK-01) & Mitigación: procedimiento verificado desde un clon limpio & Mitigado parcialmente hasta §\ref{sec:ejecucion2} \\
+\#27 & Rama \code{docs/\allowbreak carlos-manual-tecnico}, commit \code{docs(manual): completar instalación despliegue y mantenimiento} & En revisión \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pendientes}
+\label{sec:pendientes}
+
+Este manual se actualizará cuando cada entrega quede integrada en \code{develop}:
+
+\begin{table}[H]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Actualizaciones pendientes según avance de integración.}
+\begin{tabular}{L{4.2cm} L{10.6cm}}
+\toprule
+\textbf{Entrega} & \textbf{Actualización necesaria} \\
+\midrule
+\#12 Biblioteca y API del catálogo & Agregar la comprobación de \code{GET /\allowbreak api/\allowbreak v1/\allowbreak standards} a §\ref{sec:post-instalacion}. \\
+\#13 / \#20 Checklists & Conteos de apartados e ítems en §\ref{sec:bd}. \\
+\#16 Evidencias & Límite de tamaño de archivos: Nginx acepta 1 MB por petición por defecto (\code{client\_\allowbreak max\_\allowbreak body\_\allowbreak size}) y Spring Boot también limita las cargas \textit{multipart}. Ambos deben configurarse en \#16 y documentarse aquí. Verificar §\ref{sec:respaldo} con archivos reales. \\
+\#23 Administración & Sustituir el procedimiento SQL de §\ref{sec:primer-admin} por la pantalla de usuarios. \\
+\#25 Reportes & Dependencias de generación de PDF/XLSX, si las hay. \\
+\#29 CI y seguridad & Controles nuevos del pipeline y observación O-02. \\
+Cierre & Ejecución 2 en equipo distinto (§\ref{sec:ejecucion2}) y capturas de la instalación. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Referencias}
+\label{sec:referencias}
+
+\refapa{Caiza, C. (2026). \textit{DIS-01 Diseño físico de la base de datos}. Repositorio \code{Tenkenoz/\allowbreak ISO-Guia-29110}.}
+\refapa{Caiza, C. (2026). \textit{CAT-01 Catálogo inicial ISO/IEC 29110}. Repositorio \code{Tenkenoz/\allowbreak ISO-Guia-29110}.}
+\refapa{Jaguaco, J. (2026). \textit{ARQ-01 Arquitectura inicial}. Repositorio \code{Tenkenoz/\allowbreak ISO-Guia-29110}.}
+\refapa{Grupo 1. (2026). \textit{Plan de pruebas} y \textit{Matriz de trazabilidad de pruebas}. Repositorio \code{Tenkenoz/\allowbreak ISO-Guia-29110}.}
+\refapa{Grupo 1. (2026). \textit{Plan integral de desarrollo del proyecto ISO-Guía 29110} (v1.0).}
+\refapa{Docker Inc. (2026). \textit{Docker Compose documentation}. \url{https://docs.docker.com/compose/}}
+\refapa{PostgreSQL Global Development Group. (2026). \textit{PostgreSQL 16 documentation: pg\_dump, pg\_restore, pgcrypto}. \url{https://www.postgresql.org/docs/16/}}
+\refapa{Redgate. (2026). \textit{Flyway documentation}. \url{https://documentation.red-gate.com/flyway}}
+\refapa{VMware Tanzu. (2026). \textit{Spring Boot reference documentation}. \url{https://docs.spring.io/spring-boot/}}
+
+\end{document}

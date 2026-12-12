@@ -32,7 +32,7 @@ pruebas en lugar de atribuir cobertura inexistente.
 | RNF-03 | Seguridad: hash de contraseñas y roles en el servidor | Transversal | CP-07, CP-13 | 401/403 correctos, hash verificado y sin secretos en el repositorio | Jonathan + Sebastián | Pruebas de autorización e inspección | Pendiente |
 | RNF-04 | Rendimiento: ficha y checklist en menos de dos segundos | Transversal | — | Medición con catálogo inicial y checklist del Perfil Básico | Erick + Sebastián | Brecha de pruebas: falta caso y ambiente de medición | Pendiente |
 | RNF-05 | Mantenibilidad: Git, README y documentación de módulos | Transversal | CA-13 | Revisión documental y de repositorio en el cierre de sprint | Todos | Checklist documental | Pendiente |
-| RNF-06 | Portabilidad: instalación en un equipo distinto | Transversal | CA-12 | Instalación limpia documentada y reproducible | Carlos + Sebastián | Pasos y registro del entorno | Pendiente |
+| RNF-06 | Portabilidad: instalación en un equipo distinto | Transversal | CA-12 | Instalación limpia documentada y reproducible | Carlos + Sebastián | Pasos y registro del entorno: [MT-01 §15](../manual-tecnico/MT-01-manual-tecnico.md#15-registro-de-verificación) | En curso: ejecución del autor aprobada; falta equipo distinto |
 | RNF-07 | Accesibilidad: contraste, texto alternativo y teclado | Transversal | — | Revisión con lista de comprobación de accesibilidad | Jonathan + Sebastián | Brecha de pruebas: falta caso específico | Pendiente |
 
 ## Actualización durante los sprints

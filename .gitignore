@@ -35,3 +35,7 @@ frontend/node_modules/
 runtime/
 evidence_data/
 db_data/
+
+# Respaldos locales (MT-01 §12): contienen datos de organizaciones y cuentas
+respaldos/
+*.dump
