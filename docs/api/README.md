@@ -1,83 +1,41 @@
-# API: contrato de planificación y estado real
+# API — planificación e implementación real
 
-## Contratos separados: planificación e implementación
+## Estado de esta rama (#17, fase E)
 
-- `openapi.yaml` conserva el contrato de planificación compartido de `develop`,
-  incluidas las rutas previstas para fichas, evidencias, métricas, tablero, reportes
-  y administración. Su presencia NO afirma que esas rutas estén implementadas.
-  La referencia de Spec Kit está fuera del repositorio, en
-  `../specs/001-iso-guia-29110/contracts/openapi.yaml` respecto a su raíz local.
-  Los cambios de planificación deben sincronizarse mediante revisión.
-- `openapi-implemented.yaml` describe las rutas y estructuras de respuesta
-  efectivamente entregadas hasta Issue #13. Usar este archivo para integrar o
-  probar la API actual. No sustituye ni recorta el alcance del contrato planificado.
+S2 está publicado por PR #57. `develop` integra el catálogo/fuentes #53 y el avance de manual #52. La fase E de Erick añade métricas, tablero y reportes; su aceptación local está documentada, pero **su revisión ajena y merge siguen pendientes**. No confundir implementación probada en rama con entrega ya integrada.
 
-La separación conserva la referencia de todo el equipo y evita adelantar Sprint 3
-solo para alinear la documentación. No se ha alterado el Spec Kit externo.
+- `openapi.yaml`: conserva las 37 rutas de planificación del equipo. Su presencia no implementa fichas completas, edición de evidencias/acciones, cierre/historial o administración.
+- `openapi-implemented.yaml`: subconjunto de 18 rutas de esta rama, con las cuatro nuevas rutas de métricas/tablero/reportes. Se preserva el resto del contrato planificado.
+- Spec Kit externo: `../specs/001-iso-guia-29110/contracts/openapi.yaml` respecto al workspace de planificación. No se modificó automáticamente; cualquier sincronización debe pasar por revisión. Esta rama aclara RN-04 (todos los ítems activos NA, no solo un subconjunto respondido) y documenta `Gap.actionText` aditivo.
 
-## Estado de esta rama
+Base `/api/v1`. JWT real, no tokens simulados. Errores `application/problem+json`; ResponseStatusException 404 y organizaciones usan URI `/errors/not-found`.
 
-La rama `feature/sebastian-evaluation-checklist` parte de `develop` sincronizada e
-implementa el flujo inicial de checklist/evaluación. Autenticación, organizaciones
-y lectura del catálogo ya estaban integradas en `develop`. El contrato
-`openapi-implemented.yaml` refleja las rutas entregadas en Issue #13; las rutas de
-evidencia, acciones de mejora, cierre, métricas e informes siguen siendo
-planificación en `openapi.yaml`.
+## Rutas implementadas de evaluación/métricas
 
-`GET /standards/{standardId}/checklist` devuelve apartados ordenados y sus ítems.
-`GET/POST /assessments` y `GET /assessments/{assessmentId}` crean y consultan
-evaluaciones; `GET /assessments/{assessmentId}/responses` consulta respuestas y
-`PUT /assessments/{assessmentId}/responses/{itemId}` guarda C/P/NC/NA.
-Evaluador y responsable provienen del usuario autenticado; el
-servidor asigna las fechas. El evaluador consulta solo sus evaluaciones y el
-administrador puede consultar todas.
+- GET `/standards/{standardId}/checklist`: apartados/ítems ordenados. Los fixtures DEMO solo se cargan con perfil Spring `demo`.
+- GET/POST `/assessments`, GET `/assessments/{assessmentId}` y GET `/assessments/{assessmentId}/responses`: creación/consulta de evaluaciones y respuestas. Evaluador solo propias; administrador todas.
+- PUT `/assessments/{assessmentId}/responses/{itemId}`: C/P/NC/NA. Evaluador/responsable y fechas provienen de identidad/servidor.
+- GET `/assessments/{assessmentId}/metrics`: percentage/state, counts, bySection, gaps.
+- GET `/assessments/{assessmentId}/gaps`: proyección de P/NC; `improvementAction` sigue nulo cuando no hay gestión estructurada; `actionText` contiene texto persistido de `respuesta.accion_mejora`.
+- GET `/dashboard?organizationId=...&standardId=...`: indicadores por norma y tendencia calculada con datos visibles; evaluador no ve evaluaciones ajenas. Sin evaluación: latestAssessmentId y métricas nulas.
+- GET `/assessments/{assessmentId}/report?format=pdf|xlsx`: archivo real con Content-Type y Content-Disposition. Administrador/evaluador propietario pueden exportar; consultor 403. Se leen acciones/evidencias ya persistidas; no se implementa su edición.
 
-Los fixtures de `backend/src/main/resources/db/demo` son ejemplos sintéticos
-explícitamente NO NORMATIVOS. Solo se cargan al activar el perfil Spring `demo` y
-no se incluyen en la ubicación Flyway predeterminada.
+Métricas/brechas/tablero permiten consulta al consultor según REQ-01; los permisos de creación/escritura no se amplían. La interfaz no sustituye la autorización del backend.
 
-### Ejecución local
+## Fórmula y estados
 
-Con PostgreSQL iniciado y el backend configurado según `backend/README.md`, iniciar
-la API con Java 21. Para disponer de los ítems sintéticos de prueba, activar el
-perfil adicional `demo` (`SPRING_PROFILES_ACTIVE=demo`). Flyway carga esos registros
-solo en ese perfil. Si también se necesitan usuarios locales, se puede activar el
-inicializador existente con `AUTH_DEMO_ENABLED=true` y una
-`AUTH_DEMO_PASSWORD` de al menos 12 caracteres; el usuario evaluador queda en
-`evaluador@demo.local`. En la interfaz, abrir `/evaluaciones`, escoger una
-organización y la norma `29110-5-1-2`, iniciar y guardar las respuestas.
+`100*(C+0.5*P)/(T-NA)`. T cuenta todos los ítems activos de los apartados activos, incluidos sin responder. Sin respuestas/cero ítems: 0/NO_INICIADO. Si T>0 y T==NA: porcentaje nulo/SIN_ITEMS_APLICABLES. Un subconjunto NA con ítems aún sin responder no activa ese estado. Umbrales exactos antes de redondear: 0, (0,40), [40,80), [80,100), 100. UI/reporte muestran un decimal.
 
-La ejecución de pruebas del backend es `./mvnw test`; el frontend usa `npm ci`,
-`npm run build` y `npm test -- --run` desde `frontend/`.
+No se define un promedio organizacional ponderado: se devuelve el conjunto de indicadores por norma. `trend` se recalcula con ítems activos actuales, no es aún una instantánea histórica inmutable; cierre/reapertura/versionado se acordarán en #15.
 
-## Antecedentes de integración
+## Autenticación y ejecución
 
-El backend utiliza JWT real y autorización del servidor. Las dependencias #46
-(autenticación), #10 (organizaciones) y #12 (catálogo) están integradas en develop;
-la sincronización de rama y sus detalles constan en el historial Git.
+POST `/auth/login` (`email`, `password`), POST `/auth/refresh` con cookie HttpOnly, POST `/auth/logout` y GET `/auth/me`. Encabezado Authorization Bearer para rutas protegidas; no usar `/api/auth/login`.
 
-## Contrato de autenticación
+Con PostgreSQL y Java 21 configurados según backend/README.md, `SPRING_PROFILES_ACTIVE=demo` habilita ítems sintéticos explícitamente NO NORMATIVOS. Si se activan usuarios demo, `AUTH_DEMO_ENABLED=true` requiere `AUTH_DEMO_PASSWORD` de al menos doce caracteres, fuera de Git. UI: `/evaluaciones` y `/tablero`.
 
-Base: `http://localhost:8080/api/v1`.
+Backend `./mvnw -B verify`; frontend `npm ci`, `npm test`, `npm run lint`, `npm run build`. Aceptación PostgreSQL/navegador/PDF/XLSX en [ERICK-S3-ACEPTACION](../testing/ERICK-S3-ACEPTACION.md) y relevo en [SPRINT-3-RELEVO](../coordination/SPRINT-3-RELEVO.md).
 
-- `POST /auth/login`: esquema LoginRequest (`email`, `password`), respuesta LoginResponse.
-- `POST /auth/refresh`: renovación con cookie de refresh HttpOnly.
-- `POST /auth/logout`: revocación y eliminación de cookie.
-- `GET /auth/me`: usuario autenticado.
+## Pendientes explícitos
 
-Las rutas protegidas usarán el encabezado HTTP Authorization con esquema Bearer y el access token JWT devuelto por el login.
-Errores previstos: `application/problem+json`; ver los esquemas y códigos del contrato.
-No implementar contra `/api/auth/login`: esa ruta informal del PR no coincide con Spec Kit.
-No usar un token simulado para validar endpoints reales.
-
-## Alcance fuera de Issue #13
-
-La implementación no congela una instantánea del checklist al crear la evaluación,
-no calcula porcentaje/estado, no finaliza ni reabre evaluaciones,
-no gestiona evidencias o acciones de mejora y no incluye métricas/reportes. La
-estructura disponible es norma → apartado → ítem; procesos/actividades separados no
-están modelados en la base de datos integrada. El catálogo normativo completo se
-mantiene como trabajo del Issue #20.
-
-La autorización se valida en el backend; ocultar botones en frontend no constituye seguridad.
-Consultar [las dependencias del Sprint 2](../coordination/SPRINT-2-DEPENDENCIAS.md).
+No se congela todavía una instantánea de checklist/evaluación, no se finaliza/reabre ni se escribe evidencia/acción estructurada. La jerarquía actual es norma → apartado → ítem; contenido completo, ficha, historial definitivo, administración y validación final pertenecen a las tareas integrales del equipo. Los estados son una convención académica, no un dictamen de certificación ISO.
