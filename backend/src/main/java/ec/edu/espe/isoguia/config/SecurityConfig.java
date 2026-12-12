@@ -75,6 +75,8 @@ public class SecurityConfig {
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/organizations/*")
                         .hasRole("ADMINISTRADOR")
+                        .requestMatchers("/api/v1/assessments", "/api/v1/assessments/**")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .anyRequest().denyAll())
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)

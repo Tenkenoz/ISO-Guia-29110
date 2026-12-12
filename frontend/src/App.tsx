@@ -7,8 +7,14 @@ import { InicioPage } from './pages/InicioPage'
 import { LoginPage } from './pages/LoginPage'
 import { ModuloPage } from './pages/ModuloPage'
 import { OrganizationsPage } from './organizations/OrganizationsPage'
+import { LibraryPage } from './library/LibraryPage'
+import { StandardPartPage } from './library/StandardPartPage'
 import { NoAutorizadoPage } from './pages/NoAutorizadoPage'
 import { NoEncontradaPage } from './pages/NoEncontradaPage'
+import { EvaluationsPage } from './assessments/EvaluationsPage'
+
+const moduloBiblioteca = MODULOS.find((modulo) => modulo.ruta === '/biblioteca')
+const moduloEvaluaciones = MODULOS.find((modulo) => modulo.ruta === '/evaluaciones')
 
 export default function App() {
   return (
@@ -23,7 +29,16 @@ export default function App() {
               <Route path="/organizaciones" element={<OrganizationsPage />} />
               <Route path="/no-autorizado" element={<NoAutorizadoPage />} />
 
-              {MODULOS.map((modulo) => (
+              <Route element={<ProtectedRoute roles={moduloEvaluaciones?.roles} />}>
+                <Route path="/evaluaciones" element={<EvaluationsPage />} />
+              </Route>
+
+              <Route element={<ProtectedRoute roles={moduloBiblioteca?.roles} />}>
+                <Route path="/biblioteca" element={<LibraryPage />} />
+                <Route path="/biblioteca/:codigo" element={<StandardPartPage />} />
+              </Route>
+
+              {MODULOS.filter((modulo) => !['/biblioteca', '/evaluaciones'].includes(modulo.ruta)).map((modulo) => (
                 <Route key={modulo.ruta} element={<ProtectedRoute roles={modulo.roles} />}>
                   <Route
                     path={modulo.ruta}

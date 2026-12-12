@@ -94,6 +94,18 @@ class OrganizationPostgresIntegrationTest {
     }
 
     @Test
+    void catalogoPublicoUsaMigracionesYDatosRealesPostgres() throws Exception {
+        mockMvc.perform(get("/api/v1/families"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("ISO-IEC-29110"));
+        mockMvc.perform(get("/api/v1/standards").param("q", "29110-5-1-2"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].sourceStatus").value("PENDIENTE"));
+        mockMvc.perform(get("/api/v1/catalog/map"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.families[0].standards.length()").value(14))
+                .andExpect(jsonPath("$.relations.length()").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
+
+    @Test
     void aplicaV3ConNombre200VersionYAuditoriaSobreFlywayExistente() {
         Integer versionTres = jdbcTemplate.queryForObject(
                 "select count(*) from flyway_schema_history where version = '3' and success = true",
@@ -132,6 +144,62 @@ class OrganizationPostgresIntegrationTest {
         assertEquals(1, jdbcTemplate.queryForObject(
                 "select count(*) from flyway_schema_history where version = '2' and success = true",
                 Integer.class));
+    }
+
+    @Test
+    void listadoSinBusquedaNoFallaYRespetaBusquedaPaginacionEInactivosEnPostgreSQL() throws Exception {
+        String token = iniciarSesion();
+        jdbcTemplate.update("insert into organizacion (nombre, num_personas, perfil_objetivo, activo)"
+                + " values (?, ?, ?, ?)", "QA Org", 5, "BASICO", true);
+        jdbcTemplate.update("insert into organizacion (nombre, num_personas, perfil_objetivo, activo)"
+                + " values (?, ?, ?, ?)", "Otra Org", 7, "INTERMEDIO", true);
+        jdbcTemplate.update("insert into organizacion (nombre, num_personas, perfil_objetivo, activo)"
+                + " values (?, ?, ?, ?)", "QA Inactiva", 3, "BASICO", false);
+
+        // Regresión P1: sin q el parámetro nulo se infería como bytea y lower() fallaba con SQLState 42883.
+        mockMvc.perform(get(ORGANIZATIONS)
+                        .param("page", "0").param("size", "100")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.content.length()").value(2));
+
+        // q vacío y sólo espacios equivalen a ausencia de búsqueda.
+        mockMvc.perform(get(ORGANIZATIONS).param("q", "")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+        mockMvc.perform(get(ORGANIZATIONS).param("q", "   ")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        // Búsqueda no vacía e insensible a mayúsculas.
+        mockMvc.perform(get(ORGANIZATIONS).param("q", "qa")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].name").value("QA Org"));
+
+        // Búsqueda sin coincidencias.
+        mockMvc.perform(get(ORGANIZATIONS).param("q", "no-existe")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(0));
+
+        // Paginación e inclusión de inactivas para administrador.
+        mockMvc.perform(get(ORGANIZATIONS).param("includeInactive", "true")
+                        .param("page", "0").param("size", "2")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.content.length()").value(2));
+        mockMvc.perform(get(ORGANIZATIONS).param("includeInactive", "true")
+                        .param("page", "1").param("size", "2")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1));
     }
 
     @Test

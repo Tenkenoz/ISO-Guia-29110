@@ -1,0 +1,13 @@
+import { API_BASE_URL } from '../config'
+
+export interface Family { id: number; code: string; name: string; description?: string | null }
+export interface MapStandard { id: number; code: string; title: string; edition: string; documentType: string; accessType: string; sourceStatus: string }
+export interface Standard extends MapStandard { family: Family; active: boolean; officialUrl?: string | null }
+export interface CatalogMap { families: { family: Family; standards: MapStandard[] }[]; relations: { fromStandardId: number; toStandardId: number; relationType: string }[] }
+export interface StandardPage { content: Standard[]; page: number; size: number; totalElements: number; totalPages: number }
+
+export async function publicGet<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, { signal })
+  if (!response.ok) throw new Error(`HTTP ${response.status}`)
+  return response.json() as Promise<T>
+}

@@ -96,3 +96,21 @@ Antes de aceptar un defecto, comprobar que los pasos lo reproducen y que el
 resultado esperado proviene de un requisito o decisión aprobada. Para cerrar,
 vincular el commit de corrección y una regresión ejecutada; si falta alguno, mantener
 el estado correspondiente y no declarar el defecto resuelto.
+
+## Registros reales — integración de Sprint 2
+
+Ejecución 2026-12-11, commit candidato `e5802a0a913a57b28556bf955be82d686c306f30`.
+Los pasos de reproducción, causa, corrección y evidencia se documentan en
+[EVALUACION-S2-ACEPTACION](EVALUACION-S2-ACEPTACION.md). Estas correcciones
+están verificadas localmente; su aceptación remota y merge siguen pendientes.
+
+| ID | Defecto | Severidad | Requisito / contexto | Estado de entrega |
+|---|---|---|---|---|
+| S2-INT-01 | Búsqueda ausente en organizaciones provoca `lower(bytea)` y HTTP 500. | Alta | RF-05 / bloqueo de RF-06 | Corregido; regresión local aprobada, integración pendiente. |
+| S2-INT-02 | Fixtures H2 colisionan con organización id=12 y fallan CI. | Alta | Calidad de entrega de #13 | Corregido; suite local aprobada, CI actualizado pendiente. |
+| S2-INT-03 | Contrato compartido pierde rutas planificadas ajenas a #13. | Media | RNF-05 / coordinación | Corregido; contratos separados, revisión e integración pendientes. |
+| S2-INT-04 | Redespacho `/error` enmascara 400/404/409 como 401. | Alta | RF-06/RF-07 / RNF-03 | Corregido; regresión HTTP real aprobada, integración pendiente. |
+
+Responsable de las correcciones: Erick Obando, con asistencia técnica de Hermes/OpenCode.
+Revisión de otro integrante y aceptación en `develop`: pendientes. La prioridad de
+entrega es resolver los bloqueos de Sprint 2 antes de iniciar Sprint 3.
