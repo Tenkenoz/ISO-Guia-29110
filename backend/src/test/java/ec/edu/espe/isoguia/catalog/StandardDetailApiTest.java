@@ -64,6 +64,31 @@ class StandardDetailApiTest {
     private JdbcTemplate jdbc;
 
     @Test
+    void listadoYMapaUsanElMismoEstadoDeFuenteQueLaFicha() throws Exception {
+        List<Map<String, Object>> esperadas = jdbc.queryForList("""
+                select n.codigo, n.estado_fuente, f.codigo as familia
+                from norma n join familia f on f.id = n.familia_id
+                where n.activo = true order by n.codigo, n.id""");
+        var listado = mockMvc.perform(get("/api/v1/standards").param("size", "100"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(esperadas.size())));
+        for (int i = 0; i < esperadas.size(); i++) {
+            listado.andExpect(jsonPath("$.content[%d].code", i).value(esperadas.get(i).get("codigo")))
+                    .andExpect(jsonPath("$.content[%d].sourceStatus", i).value(esperadas.get(i).get("estado_fuente")))
+                    .andExpect(jsonPath("$.content[%d].family.code", i).value(esperadas.get(i).get("familia")));
+        }
+        listado.andExpect(jsonPath("$.content[?(@.code == '29110-5-1-2')].sourceStatus").value("VERIFICADO"))
+                .andExpect(jsonPath("$.content[?(@.code == '29110-5-1-2')].sourceVerifiedAt")
+                        .value("2026-12-09T18:24:00Z"));
+
+        mockMvc.perform(get("/api/v1/catalog/map"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.families[0].family.code").value("ISO-IEC-29110"))
+                .andExpect(jsonPath("$.families[0].standards[?(@.code == '29110-5-1-2')].sourceStatus")
+                        .value("VERIFICADO"));
+    }
+
+    @Test
     void fichaPublicaDevuelveElContratoCompleto() throws Exception {
         mockMvc.perform(get(STANDARDS + idDe("29110-5-1-2")))
                 .andExpect(status().isOk())

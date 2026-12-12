@@ -99,7 +99,8 @@ class OrganizationPostgresIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("ISO-IEC-29110"));
         mockMvc.perform(get("/api/v1/standards").param("q", "29110-5-1-2"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].sourceStatus").value("PENDIENTE"));
+                .andExpect(jsonPath("$.content[0].sourceStatus").value("VERIFICADO"))
+                .andExpect(jsonPath("$.content[0].sourceVerifiedAt").value("2026-12-09T18:24:00Z"));
         mockMvc.perform(get("/api/v1/catalog/map"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.families[0].standards.length()").value(14))
                 .andExpect(jsonPath("$.relations.length()").value(org.hamcrest.Matchers.greaterThan(0)));

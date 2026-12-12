@@ -44,8 +44,8 @@ CREATE TABLE IF NOT EXISTS organizacion (
 );
 
 -- Catálogo mínimo H2: mismas columnas usadas por las consultas públicas.
-CREATE TABLE IF NOT EXISTS familia (id BIGINT PRIMARY KEY, nombre VARCHAR(120), descripcion TEXT);
-CREATE TABLE IF NOT EXISTS norma (id BIGINT PRIMARY KEY, familia_id BIGINT, codigo VARCHAR(20), titulo VARCHAR(200), edicion VARCHAR(40), tipo VARCHAR(30), tipo_acceso VARCHAR(20), proposito TEXT, introduccion TEXT, enlace_oficial VARCHAR(500), activo BOOLEAN);
+CREATE TABLE IF NOT EXISTS familia (id BIGINT PRIMARY KEY, codigo VARCHAR(30), nombre VARCHAR(120), descripcion TEXT);
+CREATE TABLE IF NOT EXISTS norma (id BIGINT PRIMARY KEY, familia_id BIGINT, codigo VARCHAR(20), titulo VARCHAR(200), edicion VARCHAR(40), tipo VARCHAR(30), tipo_acceso VARCHAR(20), proposito TEXT, introduccion TEXT, enlace_oficial VARCHAR(500), activo BOOLEAN, estado_fuente VARCHAR(20) DEFAULT 'PENDIENTE' NOT NULL, fuente_verificada_en TIMESTAMP WITH TIME ZONE);
 CREATE TABLE IF NOT EXISTS relacion_norma (norma_origen_id BIGINT, norma_destino_id BIGINT, tipo VARCHAR(40));
 CREATE TABLE IF NOT EXISTS apartado (
     id BIGINT PRIMARY KEY, norma_id BIGINT NOT NULL, codigo VARCHAR(20) NOT NULL,

@@ -35,9 +35,8 @@ public class CatalogController {
     public record Page(List<Standard> content, int page, int size, long totalElements, long totalPages) {}
     public record ChecklistItem(long id, String code, String statement, String expectedProduct, String responsibleRole, int order) {}
     public record ChecklistSection(long id, String code, String name, int order, List<ChecklistItem> items) {}
-    private static final String FAMILY_CODE = "CASE WHEN f.nombre = 'ISO/IEC 29110' THEN 'ISO-IEC-29110' ELSE 'FAMILIA-' || f.id END";
     private static final String BASE = " FROM norma n JOIN familia f ON f.id=n.familia_id WHERE n.activo=TRUE";
-    private static final String SELECT = "SELECT n.id,n.codigo,n.titulo,n.edicion,n.tipo,n.tipo_acceso,'PENDIENTE' AS estado_fuente,n.enlace_oficial,CAST(NULL AS TIMESTAMP WITH TIME ZONE) AS fuente_verificada_en,n.activo,f.id AS fid," + FAMILY_CODE + " AS fcode,f.nombre AS fname";
+    private static final String SELECT = "SELECT n.id,n.codigo,n.titulo,n.edicion,n.tipo,n.tipo_acceso,n.estado_fuente,n.enlace_oficial,n.fuente_verificada_en,n.activo,f.id AS fid,f.codigo AS fcode,f.nombre AS fname";
 
     private static String fold(String column) {
         String expression = "LOWER(" + column + ")";
@@ -49,7 +48,7 @@ public class CatalogController {
     }
     @GetMapping("/families")
     public List<Family> families() {
-        return db.query("SELECT f.id," + FAMILY_CODE + " AS codigo,f.nombre,f.descripcion,0 AS orden FROM familia f ORDER BY f.nombre,f.id",
+        return db.query("SELECT f.id,f.codigo,f.nombre,f.descripcion,0 AS orden FROM familia f ORDER BY f.nombre,f.id",
                 (r, n) -> new Family(r.getLong("id"), r.getString("codigo"), r.getString("nombre"), r.getString("descripcion"), r.getInt("orden")));
     }
     private List<Standard> queryStandards(String sql, Object... args) {
@@ -67,7 +66,7 @@ public class CatalogController {
                 || (documentType != null && !Set.of("VISION_GENERAL", "PERFIL", "EVALUACION_CERTIFICACION", "GUIA").contains(documentType))
                 || (accessType != null && !Set.of("GRATUITO", "PAGO", "INSTITUCIONAL", "VERIFICAR").contains(accessType))) throw new IllegalArgumentException("Parámetros de catálogo inválidos");
         String[] order = sort.split(",", -1);
-        Map<String,String> fields = Map.of("id", "n.id", "code", "n.codigo", "title", "n.titulo", "edition", "n.edicion", "documentType", "n.tipo", "accessType", "n.tipo_acceso", "sourceStatus", "n.id");
+        Map<String,String> fields = Map.of("id", "n.id", "code", "n.codigo", "title", "n.titulo", "edition", "n.edicion", "documentType", "n.tipo", "accessType", "n.tipo_acceso", "sourceStatus", "n.estado_fuente");
         if (order.length != 2 || !fields.containsKey(order[0]) || !(order[1].equals("asc") || order[1].equals("desc"))) throw new IllegalArgumentException("Orden inválido");
         StringBuilder where = new StringBuilder(BASE);
         List<Object> params = new ArrayList<>();
