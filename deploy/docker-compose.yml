@@ -31,6 +31,7 @@ services:
       AUTH_REFRESH_COOKIE_SECURE: ${AUTH_REFRESH_COOKIE_SECURE:-true}
       AUTH_DEMO_ENABLED: ${AUTH_DEMO_ENABLED:-false}
       AUTH_DEMO_PASSWORD: ${AUTH_DEMO_PASSWORD:-}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
     depends_on:
       db:
         condition: service_healthy
