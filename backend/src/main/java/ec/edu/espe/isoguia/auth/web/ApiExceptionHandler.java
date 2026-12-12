@@ -21,6 +21,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -80,6 +81,32 @@ public class ApiExceptionHandler {
     ResponseEntity<ProblemDetail> sinPermiso(AccessDeniedException ex, HttpServletRequest request) {
         return respuesta(ProblemSupport.of(HttpStatus.FORBIDDEN, "forbidden", "Acceso denegado",
                 "No tiene permisos para realizar esta operación.", request.getRequestURI()));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    ResponseEntity<ProblemDetail> estadoHttp(ResponseStatusException ex, HttpServletRequest request) {
+        // Sin este handler el error se reenvía a /error, denegado por seguridad, y
+        // se enmascara como 401. Se traduce aquí a ProblemDetail directamente.
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String type = switch (status) {
+            case BAD_REQUEST -> "malformed";
+            case UNAUTHORIZED -> "unauthorized";
+            case FORBIDDEN -> "forbidden";
+            case NOT_FOUND -> "notFound";
+            case CONFLICT -> "conflict";
+            default -> "error";
+        };
+        String title = switch (status) {
+            case BAD_REQUEST -> "Solicitud inválida";
+            case UNAUTHORIZED -> "No autorizado";
+            case FORBIDDEN -> "Acceso denegado";
+            case NOT_FOUND -> "No encontrado";
+            case CONFLICT -> "Conflicto";
+            default -> status.getReasonPhrase();
+        };
+        String detail = ex.getReason() == null || ex.getReason().isBlank()
+                ? "No se pudo completar la operación." : ex.getReason();
+        return respuesta(ProblemSupport.of(status, type, title, detail, request.getRequestURI()));
     }
 
     private ResponseEntity<ProblemDetail> respuesta(ProblemDetail problem) {

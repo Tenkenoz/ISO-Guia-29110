@@ -22,6 +22,8 @@ class CatalogIntegrationTest {
         db.update("INSERT INTO familia VALUES (1,'Familia A','Descripción')");
         db.update("INSERT INTO norma VALUES (1,1,'A-1','Primera','2024','GUIA','GRATUITO','Propósito singular','Introducción','https://example.org',TRUE),(2,1,'A-2','Segunda','2023','PERFIL','PAGO','Otro','Introducción','https://example.org',TRUE),(3,1,'A-3','Inactiva','2020','GUIA','PAGO','Otro','Introducción','https://example.org',FALSE)");
         db.update("INSERT INTO relacion_norma VALUES (1,2,'COMPLEMENTA'),(1,3,'OCULTA')");
+        db.update("INSERT INTO apartado VALUES (10,1,'GP','Apartado demo',1,TRUE)");
+        db.update("INSERT INTO item_verificacion VALUES (100,10,'GP.1','Ítem persistido de prueba','Producto','GP',1,TRUE)");
     }
     @Test void busquedaIgnoraTildesYMayusculas() throws Exception {
         mvc.perform(get("/api/v1/standards").param("q", "PROPOSITO")).andExpect(status().isOk())
@@ -42,5 +44,12 @@ class CatalogIntegrationTest {
     @Test void familiasPublicasDesdeBase() throws Exception {
         mvc.perform(get("/api/v1/families")).andExpect(status().isOk())
             .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].code").value("FAMILIA-1"));
+    }
+    @Test void checklistPublicoAgrupaApartadosEItemsEnOrden() throws Exception {
+        mvc.perform(get("/api/v1/standards/1/checklist")).andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].code").value("GP"))
+            .andExpect(jsonPath("$[0].items[0].code").value("GP.1"))
+            .andExpect(jsonPath("$[0].items[0].expectedProduct").value("Producto"));
+        mvc.perform(get("/api/v1/standards/999/checklist")).andExpect(status().isNotFound());
     }
 }

@@ -1,0 +1,45 @@
+{
+  "answers": [
+    {
+      "name": "answer-1",
+      "value": "C"
+    },
+    {
+      "name": "answer-2",
+      "value": "P"
+    },
+    {
+      "name": "answer-3",
+      "value": "NC"
+    },
+    {
+      "name": "answer-4",
+      "value": "NA"
+    }
+  ],
+  "observations": [
+    {
+      "id": "observation-1",
+      "value": "QA Sprint 2 respuesta C"
+    },
+    {
+      "id": "observation-2",
+      "value": "QA Sprint 2 respuesta P"
+    },
+    {
+      "id": "observation-3",
+      "value": "QA Sprint 2 respuesta NC"
+    },
+    {
+      "id": "observation-4",
+      "value": "QA Sprint 2 respuesta NA"
+    }
+  ],
+  "metadata": [
+    "Responsable: Evaluador de demostración · Respondido: 11/12/2026, 5:54:52 a. m.",
+    "Responsable: Evaluador de demostración · Respondido: 11/12/2026, 5:54:52 a. m.",
+    "Responsable: Evaluador de demostración · Respondido: 11/12/2026, 5:54:53 a. m.",
+    "Responsable: Evaluador de demostración · Respondido: 11/12/2026, 5:54:53 a. m."
+  ],
+  "alerts": []
+}
