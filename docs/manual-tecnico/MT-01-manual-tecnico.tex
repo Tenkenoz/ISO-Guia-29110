@@ -64,7 +64,7 @@
 \newcommand{\carrera}{Ingeniería de Software}
 \newcommand{\asignatura}{Aseguramiento de la Calidad del Software}
 \newcommand{\docente}{Ing. Diego Gamboa, Mgtr.}
-\newcommand{\fechaEntrega}{9 de diciembre de 2026}
+\newcommand{\fechaEntrega}{12 de diciembre de 2026}
 
 % ------------------------------------------------------ Encabezado y pie
 \usepackage{fancyhdr}
@@ -189,19 +189,19 @@ Código & MT-01 \\
 Producto & Manual técnico: instalación, despliegue y mantenimiento \\
 Proyecto & ISO-Guía 29110 (Grupo 1) \\
 Autor & Carlos Caiza \\
-Revisor & Sebastián Lasso \\
+Revisores & Sebastián Lasso (primera versión, PR \#52); Erick Obando (actualización del Sprint 3) \\
 Sprint & 3 — Integración funcional y entrega \\
-Rama & \code{docs/\allowbreak carlos-manual-tecnico} \\
-Issue & \href{https://github.com/Tenkenoz/ISO-Guia-29110/issues/27}{\#27 — docs(manual): completar instalación despliegue y mantenimiento} \\
-Versión verificada & \code{develop} en \code{231f4e0} (autenticación \#46/\#49 y organizaciones \#10) \\
-Fecha & 9 de diciembre de 2026 \\
-Estado & Borrador para revisión; falta la instalación en un equipo distinto (§\ref{sec:verificacion}) \\
+Rama & \code{docs/\allowbreak carlos-s3-manual-tecnico} \\
+Issue & \href{https://github.com/Tenkenoz/ISO-Guia-29110/issues/15}{\#15 — [S3 · 2/4] Carlos: fichas, enlaces, historial y manual técnico}, que absorbió a \#27 \\
+Versión verificada & \code{develop} en \code{9e9a012} con el ajuste de Compose de esta rama (§\ref{sec:verificacion}) \\
+Fecha & 12 de diciembre de 2026 \\
+Estado & Actualizado para el Sprint 3; falta la instalación en un equipo distinto (§\ref{sec:verificacion}) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{notaTecnica}
-\noindent\textbf{Alcance de esta versión.} El manual describe y verifica lo integrado en \code{develop} a la fecha: plataforma, autenticación, organizaciones, esquema y catálogo inicial. Biblioteca (\#12), evaluación (\#13), evidencias (\#16), métricas, reportes y administración se incorporarán a este documento cuando se integren (§\ref{sec:pendientes}). Ningún paso de este manual da por disponible una funcionalidad que aún no está en \code{develop}.
+\noindent\textbf{Alcance de esta versión.} El manual describe y verifica lo integrado en \code{develop} al 12 de diciembre de 2026: plataforma, autenticación, organizaciones, biblioteca y fichas de normas, listas de verificación, evaluación con cierre y reapertura, métricas, tablero, reportes PDF/XLSX e historial. Evidencias (\#16) y administración (\#23) se incorporarán cuando se integren (§\ref{sec:pendientes}). Los únicos ítems de verificación disponibles son sintéticos y \textbf{no normativos} (perfil \code{demo}, §\ref{sec:bd}). Ningún paso de este manual da por disponible una funcionalidad que aún no está en \code{develop}.
 \end{notaTecnica}
 
 \newpage
@@ -282,6 +282,8 @@ El orden de arranque garantizado por Compose es: \code{db} saludable $\rightarro
 
 El navegador solo habla con el frontend: Nginx reenvía \code{/\allowbreak api/\allowbreak v1} al backend en el mismo origen, por lo cual la cookie HttpOnly de refresco funciona sin depender de CORS.
 
+Los reportes PDF y XLSX se generan dentro del backend con PDFBox y Apache POI, con las fuentes estándar de PDF: no requieren paquetes ni fuentes instalados en el sistema ni en la imagen (verificado en §\ref{sec:verificacion}).
+
 \section{Requisitos}
 \label{sec:requisitos}
 
@@ -307,7 +309,7 @@ Internet en la primera construcción & Docker Hub, Maven Central y registro npm 
 
 No se necesita JDK, Node ni PostgreSQL en el equipo: se compilan dentro de las imágenes. En Windows usar Docker Desktop con WSL 2. Si la cuenta Linux no pertenece al grupo \code{docker}, agregarla (\code{sudo usermod -aG docker \$USER} y volver a iniciar sesión) en lugar de ejecutar Compose con \code{sudo}.
 
-\textbf{Recursos medidos} (§\ref{sec:verificacion}): imágenes de 572 MB (backend), 75 MB (frontend) y 421 MB (PostgreSQL); en reposo el backend usa $\approx$ 360 MiB de RAM, la base $\approx$ 46 MiB y Nginx $\approx$ 11 MiB. Recomendación mínima: 2 núcleos, 4 GB de RAM libres y 5 GB de disco libres, incluida la caché de construcción.
+\textbf{Recursos medidos} (§\ref{sec:verificacion}): imágenes de 616 MB (backend), 76 MB (frontend) y 421 MB (PostgreSQL); en reposo el backend usa $\approx$ 390 MiB de RAM, la base $\approx$ 43 MiB y Nginx $\approx$ 7 MiB. Recomendación mínima: 2 núcleos, 4 GB de RAM libres y 5 GB de disco libres, incluida la caché de construcción.
 
 \subsection{Ejecución nativa (solo desarrollo)}
 
@@ -407,6 +409,7 @@ Las variables se definen en \code{deploy/\allowbreak .env}, copia local de \code
 \code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE} & backend & No & \code{true} en Compose; \code{false} en plantilla & \code{false} solo para HTTP local. En HTTPS, \code{true}. \\
 \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED} & backend & No & \code{false} & Crea las cuentas de demostración (§\ref{sec:usuarios-demo}). Desactivar en producción. \\
 \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} & backend & Si demo activa & --- & Mínimo 12 caracteres. \\
+\code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE} & backend & No & vacío & \code{demo} carga el checklist sintético \textbf{no normativo} (§\ref{sec:bd}). Una base que arrancó con \code{demo} debe seguir con \code{demo} (§\ref{sec:errores}). Vacío en producción. \\
 \code{BACKEND\_\allowbreak PORT} & Compose & No & \code{8080} & Puerto del host. Acepta \code{IP:puerto}, por ejemplo \code{127.0.0.1:8080}. \\
 \code{FRONTEND\_\allowbreak PORT} & Compose & No & \code{5173} & Igual que el anterior. Si cambia, actualizar \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS}. \\
 \code{SERVER\_\allowbreak PORT} & backend nativo & No & \code{8080} & Solo ejecución nativa (§\ref{sec:nativa}). \\
@@ -433,7 +436,7 @@ openssl rand -hex 24                        # contraseña de la base
 openssl rand -hex 32                        # secreto JWT
 \end{lstlisting}
 
-  \item \textbf{Editar \code{deploy/\allowbreak .env}.} Pegar la contraseña en \code{POSTGRES\_\allowbreak PASSWORD} \textbf{y} en \code{DB\_\allowbreak PASSWORD} (el mismo valor), y el secreto en \code{AUTH\_\allowbreak JWT\_\allowbreak SECRET}. Para una instalación local por HTTP, conservar \code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE=false}. Para disponer de cuentas de prueba, poner \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=true} y una contraseña de 12 caracteres o más en \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} (§\ref{sec:usuarios-demo}).
+  \item \textbf{Editar \code{deploy/\allowbreak .env}.} Pegar la contraseña en \code{POSTGRES\_\allowbreak PASSWORD} \textbf{y} en \code{DB\_\allowbreak PASSWORD} (el mismo valor), y el secreto en \code{AUTH\_\allowbreak JWT\_\allowbreak SECRET}. Para una instalación local por HTTP, conservar \code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE=false}. Para disponer de cuentas de prueba, poner \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=true} y una contraseña de 12 caracteres o más en \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} (§\ref{sec:usuarios-demo}). Para probar evaluaciones, métricas, reportes e historial, poner también \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE=demo} (§\ref{sec:bd}): sin él no hay ítems que evaluar.
 
   \item \textbf{Validar la configuración.} Sin salida significa correcto; si falta una variable obligatoria, Compose indica cuál.
 \needspace{4\baselineskip}
@@ -441,7 +444,7 @@ openssl rand -hex 32                        # secreto JWT
 isoguia config --quiet
 \end{lstlisting}
 
-  \item \textbf{Construir e iniciar.} \code{--wait} espera hasta que los servicios estén saludables. La primera construcción tardó $\approx$ 3 minutos (§\ref{sec:verificacion}); las siguientes usan la caché.
+  \item \textbf{Construir e iniciar.} \code{--wait} espera hasta que los servicios estén saludables. La primera construcción tarda $\approx$ 2 a 3 minutos más la descarga de las imágenes base (§\ref{sec:verificacion}); las siguientes usan la caché.
 \needspace{4\baselineskip}
 \begin{lstlisting}
 isoguia up -d --build --wait
@@ -497,11 +500,14 @@ Todas estas comprobaciones se ejecutaron en la verificación del autor (§\ref{s
 V-01 & Contenedores & \code{isoguia ps} & \code{db} y \code{backend} \code{(healthy)}, \code{frontend} \code{Up} \\
 V-02 & Salud del backend & \code{curl http:/\allowbreak /\allowbreak localhost:8080/\allowbreak actuator/\allowbreak health} & {\footnotesize\texttt{\{"groups":\allowbreak["liveness",\allowbreak"readiness"],\allowbreak"status":"UP"\}}} \\
 V-03 & Frontend & Abrir \url{http://localhost:5173} & Pantalla de inicio de sesión \\
-V-04 & Recarga de ruta SPA & Abrir \url{http://localhost:5173/organizaciones} y recargar & La aplicación carga; Nginx no devuelve 404 \\
-V-05 & Migraciones & Consulta 1 & Versiones 1, 2 y 3 y dos repetibles, todas con \code{success = t} \\
-V-06 & Catálogo inicial & Consulta 2 & \code{familia} = 1, \code{norma} = 14 \\
+V-04 & Recarga de ruta SPA & Abrir \url{http://localhost:5173/historial} y recargar & La aplicación carga; Nginx no devuelve 404 \\
+V-05 & Migraciones & Consulta 1 & Versiones 1 a 5 y cuatro repetibles (cinco con el perfil \code{demo}), todas con \code{success = t} \\
+V-06 & Catálogo inicial & Consulta 2 & 1 familia, 14 normas y 19 relaciones; con el perfil \code{demo}, además 1 apartado y 4 ítems \\
 V-07 & Inicio de sesión & Ingresar con una cuenta (§\ref{sec:usuarios}) & Se muestra el panel; recargar la página conserva la sesión \\
 V-08 & Persistencia & Crear una organización, \code{isoguia down}, \code{isoguia up -d --wait} & La organización sigue registrada \\
+V-09 & Biblioteca y fichas & Abrir \textbf{Biblioteca} y la ficha de 29110-5-1-2 & 14 normas; la ficha muestra el enlace al sitio oficial y las normas relacionadas \\
+V-10 & Evaluación (perfil \code{demo}) & Como evaluador, crear una organización y, en \textbf{Listas de verificación}, una evaluación de 29110-5-1-2; responder los 4 ítems y finalizarla & Queda finalizada y en solo lectura; aparece en \textbf{Historial} y en \textbf{Tablero y reportes} \\
+V-11 & Reportes & En \textbf{Tablero y reportes}, como administrador o evaluador, «Descargar PDF» y «Descargar XLSX» & Ambos archivos se descargan y se abren \\
 \end{longtable}
 }
 
@@ -512,7 +518,9 @@ isoguia exec db psql -U isoguia -d isoguia -c \
   "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
 # Consulta 2
 isoguia exec db psql -U isoguia -d isoguia -c \
-  "SELECT (SELECT count(*) FROM familia) AS familias, (SELECT count(*) FROM norma) AS normas;"
+  "SELECT (SELECT count(*) FROM familia) AS familias, (SELECT count(*) FROM norma) AS normas,
+          (SELECT count(*) FROM relacion_norma) AS relaciones, (SELECT count(*) FROM apartado) AS apartados,
+          (SELECT count(*) FROM item_verificacion) AS items;"
 \end{lstlisting}
 
 Si se cambió \code{POSTGRES\_\allowbreak USER} o \code{POSTGRES\_\allowbreak DB}, reemplazar \code{isoguia} en \code{-U} y \code{-d}.
@@ -528,7 +536,7 @@ Flyway aplica las migraciones de \code{backend/\allowbreak src/\allowbreak main/
 \centering
 \footnotesize
 \renewcommand{\arraystretch}{1.25}
-\caption{Migraciones Flyway integradas en \code{231f4e0}.}
+\caption{Migraciones Flyway integradas en \code{9e9a012}.}
 \begin{tabular}{L{5.5cm} L{2.1cm} L{5.7cm} L{1.2cm}}
 \toprule
 \textbf{Archivo} & \textbf{Tipo} & \textbf{Contenido} & \textbf{Issue} \\
@@ -536,8 +544,13 @@ Flyway aplica las migraciones de \code{backend/\allowbreak src/\allowbreak main/
 \code{V1\_\allowbreak \_\allowbreak esquema\_\allowbreak inicial.sql} & Versionada & Esquema del modelo REQ-01 / DIS-01 & \#8 \\
 \code{V2\_\allowbreak \_\allowbreak autenticacion\_\allowbreak refresh.sql} & Versionada & Refresh tokens y último acceso & \#46 \\
 \code{V3\_\allowbreak \_\allowbreak organizaciones.sql} & Versionada & Ampliación de organización y bloqueo optimista & \#10 \\
-\code{R\_\allowbreak \_\allowbreak 01\_\allowbreak familia\_\allowbreak iso29110.sql} & Repetible & Familia ISO/IEC 29110 & \#11 \\
-\code{R\_\allowbreak \_\allowbreak 02\_\allowbreak catalogo\_\allowbreak iso29110.sql} & Repetible & Catálogo de 14 normas, fuentes y tipo de acceso & \#11 \\
+\code{V4\_\allowbreak \_\allowbreak fichas\_\allowbreak normas.sql} & Versionada & Datos de ficha de norma, cita de la fuente y relaciones del catálogo & \#15 \\
+\code{V5\_\allowbreak \_\allowbreak reapertura\_\allowbreak evaluacion.sql} & Versionada & Tabla \code{evaluacion\_\allowbreak reapertura}: reaperturas auditadas con el resultado anterior & \#15 \\
+\code{R\_\allowbreak \_\allowbreak 01\_\allowbreak familia\_\allowbreak iso29110.sql} & Repetible & Familia ISO/IEC 29110 & \#11, \#15 \\
+\code{R\_\allowbreak \_\allowbreak 02\_\allowbreak catalogo\_\allowbreak iso29110.sql} & Repetible & Catálogo de 14 normas, fichas, fuentes y tipo de acceso & \#11, \#15 \\
+\code{R\_\allowbreak \_\allowbreak 02z\_\allowbreak mapa\_\allowbreak relaciones.sql} & Repetible & Relaciones básicas del mapa del catálogo & \#12 \\
+\code{R\_\allowbreak \_\allowbreak 03\_\allowbreak relaciones\_\allowbreak iso29110.sql} & Repetible & 19 relaciones entre las partes de la familia & \#15 \\
+\code{db/\allowbreak demo/\allowbreak R\_\allowbreak \_\allowbreak 03\_\allowbreak checklist\_\allowbreak demo.sql} & Repetible, solo perfil \code{demo} & Apartado e ítems sintéticos \textbf{no normativos} de 29110-5-1-2 & \#13 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -547,6 +560,7 @@ Reglas de mantenimiento:
   \item Una migración \code{V} integrada \textbf{nunca se edita}: Flyway detecta el cambio de checksum y el backend no arranca. Todo cambio de esquema se publica como \code{V<n+1>\_\allowbreak \_\allowbreak descripcion.sql}.
   \item Las migraciones \code{R\_\allowbreak \_\allowbreak } se reaplican cuando cambia su contenido. Usan \code{INSERT ... ON CONFLICT ... DO UPDATE}, por lo que reaplicarlas no duplica filas.
   \item No ejecutar DDL manual en ningún entorno: el esquema solo cambia mediante migraciones.
+  \item La siguiente migración versionada del equipo es \code{V6}.
 \end{itemize}
 
 \subsection{Semillas}
@@ -558,15 +572,18 @@ Reglas de mantenimiento:
 \caption{Estado de las semillas en la versión verificada.}
 \begin{tabular}{L{5.2cm} L{9.6cm}}
 \toprule
-\textbf{Semilla} & \textbf{Estado en \code{231f4e0}} \\
+\textbf{Semilla} & \textbf{Estado en \code{9e9a012}} \\
 \midrule
-Familia y catálogo de normas & Cargados automáticamente (1 familia, 14 normas). \\
-Apartados e ítems de verificación & Aún sin datos (0 y 0). Carga mínima en \#13 y completa en \#20. \\
+Familia y catálogo de normas & Cargados automáticamente: 1 familia, 14 normas con su ficha y 19 relaciones. \\
+Apartados e ítems de verificación & Sin datos normativos (el checklist completo es \#20). Con \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE=demo} se cargan 1 apartado y 4 ítems sintéticos \textbf{no normativos} de 29110-5-1-2, suficientes para probar evaluación, métricas, reportes e historial. No sirven para evaluar conformidad. \\
 Usuarios & Ninguno por migración; ver §\ref{sec:usuarios}. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+El perfil \code{demo} deja huella en la base: Flyway registra su migración. Una base que arrancó con \code{demo} no arranca sin él (§\ref{sec:errores}), y quitarlo tampoco borra los ítems sintéticos. Para dejar de usarlo, reiniciar la base en desarrollo (§\ref{sec:bd-acceso}) o restaurar un respaldo tomado antes de activarlo (§\ref{sec:respaldo-restaurar}). No activar \code{demo} en una base con datos reales.
+
+\needspace{8\baselineskip}
 \subsection{Acceso a la base}
 \label{sec:bd-acceso}
 
@@ -650,6 +667,7 @@ export DB_URL=jdbc:postgresql://localhost:5432/isoguia DB_USERNAME=isoguia DB_PA
 export AUTH_JWT_SECRET=$(openssl rand -hex 32) AUTH_REFRESH_COOKIE_SECURE=false
 export CORS_ALLOWED_ORIGINS=http://localhost:5173
 export AUTH_DEMO_ENABLED=true AUTH_DEMO_PASSWORD=<12+ caracteres>   # opcional
+export SPRING_PROFILES_ACTIVE=demo                                  # opcional: checklist sintético, sección 8.2
 ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
 \end{lstlisting}
 
@@ -728,8 +746,8 @@ Lista de control del servidor:
 \toprule
 \textbf{Elemento} & \textbf{Contiene} & \textbf{Método} \\
 \midrule
-Base de datos (\code{isoguia\_\allowbreak db\_\allowbreak data}) & Usuarios, organizaciones, evaluaciones, respuestas, catálogo & \code{pg\_\allowbreak dump} en formato personalizado \\
-Evidencias (\code{isoguia\_\allowbreak evidence\_\allowbreak data}) & Archivos adjuntos (desde \#16) & Archivo \code{tar.gz} del volumen \\
+Base de datos (\code{isoguia\_\allowbreak db\_\allowbreak data}) & Usuarios, organizaciones, evaluaciones, respuestas, reaperturas, catálogo & \code{pg\_\allowbreak dump} en formato personalizado \\
+Evidencias (\code{isoguia\_\allowbreak evidence\_\allowbreak data}) & Archivos adjuntos (cuando se integre \#16) & Archivo \code{tar.gz} del volumen \\
 \code{deploy/\allowbreak .env} & Secretos y configuración & Copia cifrada fuera del repositorio \\
 \bottomrule
 \end{tabular}
@@ -807,6 +825,7 @@ Los volúmenes se crean con \code{up --no-start} y no con \code{docker volume cr
 \label{sec:mantenimiento}
 
 \subsection{Actualizar a una nueva versión}
+\label{sec:actualizacion}
 
 \begin{enumerate}[leftmargin=1.1cm,itemsep=4pt]
   \item Respaldar (§\ref{sec:respaldo-crear}).
@@ -815,7 +834,7 @@ Los volúmenes se crean con \code{up --no-start} y no con \code{docker volume cr
 \begin{lstlisting}
 git fetch origin && git switch main && git pull --ff-only
 \end{lstlisting}
-  \item Comparar variables nuevas de la plantilla con la configuración local. Sin salida, no faltan variables:
+  \item Comparar variables nuevas de la plantilla con la configuración local. Sin salida, no faltan variables. Al actualizar desde el Sprint 2 aparece \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE}: agregarla vacía, o con \code{demo} solo en una instalación de prueba (§\ref{sec:bd}).
 \needspace{4\baselineskip}
 \begin{lstlisting}
 diff <(grep -oE '^[A-Z_]+=' deploy/.env.example | sort) <(grep -oE '^[A-Z_]+=' deploy/.env | sort)
@@ -828,6 +847,8 @@ isoguia logs backend | grep -E "Successfully applied|up to date"
 \end{lstlisting}
   \item Ejecutar §\ref{sec:post-instalacion}.
 \end{enumerate}
+
+Desde la versión del Sprint 2 (\code{main} en \code{8c57750}), el arranque aplica V4 y V5, vuelve a aplicar las repetibles que cambiaron y conserva los datos (verificado en §\ref{sec:verificacion}).
 
 \textbf{Reversión.} Volver al commit anterior no deshace las migraciones ya aplicadas. Para revertir: \code{git switch --detach <commit-anterior>}, restaurar el respaldo del paso 1 (§\ref{sec:respaldo-restaurar}) y reconstruir.
 
@@ -898,6 +919,8 @@ Backend no arranca y reinicia en bucle; registro: \code{AUTH\_\allowbreak JWT\_\
 Backend no arranca y reinicia en bucle; registro: \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=true exige AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD con al menos 12 caracteres.} & Demo activa sin contraseña válida & Definir \code{AUTH\_\allowbreak DEMO\_\allowbreak PASSWORD} o poner \code{AUTH\_\allowbreak DEMO\_\allowbreak ENABLED=false}. \\
 Registro: \code{FATAL: password authentication failed for user "isoguia"} & \code{DB\_\allowbreak PASSWORD} no coincide con la contraseña con que se \textbf{creó} el volumen & Igualar ambas variables. Si se cambió \code{POSTGRES\_\allowbreak PASSWORD} después de crear el volumen, ese cambio no se aplicó: usar §\ref{sec:mantenimiento-periodico} o, en desarrollo, \code{isoguia down -v}. \\
 \code{frontend} no inicia y \code{backend} queda \code{unhealthy} & El backend no arrancó & \code{isoguia logs backend} y buscar la causa en esta tabla. \\
+El backend se reinicia en bucle (\code{isoguia ps}: \code{Restarting}); registro: \code{Detected applied migration not resolved locally: 03 checklist demo} y \code{Validate failed} & La base arrancó con \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE=demo} y ahora arranca sin él & Volver a \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE=demo} e \code{isoguia up -d --wait}. Para dejar de usar los datos sintéticos, ver §\ref{sec:bd}. \\
+\textbf{Listas de verificación} no muestra ítems & No hay checklist cargado: el normativo es \#20 y el sintético requiere el perfil \code{demo} & En una instalación de prueba, \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE=demo} (§\ref{sec:bd}). \\
 \code{failed to set up container networking ... address already in use} / \code{port is already allocated} & Otro proceso ocupa 5173 u 8080 & Cambiar \code{FRONTEND\_\allowbreak PORT} o \code{BACKEND\_\allowbreak PORT}. Si cambia el del frontend, actualizar \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS}. \\
 El inicio de sesión responde 403 & El origen del navegador no está en \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS} (p. ej. \code{127.0.0.1} frente a \code{localhost}, otro puerto o barra final) & Agregar el origen exacto e \code{isoguia up -d --wait}. \\
 La sesión se pierde al recargar la página & \code{AUTH\_\allowbreak REFRESH\_\allowbreak COOKIE\_\allowbreak SECURE=true} sobre HTTP: el navegador descarta la cookie & \code{false} en HTTP local; \code{true} solo con HTTPS. \\
@@ -925,12 +948,13 @@ Registro: \code{Using generated security password} & Spring Boot configura un us
 \toprule
 \textbf{Campo} & \textbf{Valor} \\
 \midrule
-Fecha & 9 de diciembre de 2026 \\
+Fecha & 12 de diciembre de 2026 \\
 Ejecutor & Carlos Caiza \\
 Equipo & Arch Linux (kernel 7.3), 8 núcleos, 15 GiB de RAM \\
-Herramientas & Docker 29.10.1, Compose 5.8.1; ruta nativa: JDK 27.0.1, Node 26.13.1, npm 12.2.3 \\
-Código & Clon nuevo de \code{develop} en \code{231f4e0}, carpeta temporal y \code{.env} nuevo con secretos generados \\
-Tiempos & Primera construcción 3 min 10 s; \code{up} hasta servicios saludables 28 s; arranque del backend $\approx$ 8 s \\
+Herramientas & Docker 29.10.1, Compose 5.8.1, Git 2.56, Chromium (Playwright) para la parte de navegador \\
+Código & Clon nuevo desde GitHub en una carpeta temporal y \code{.env} nuevo con secretos generados. Primero \code{main} en \code{8c57750} (Sprint 2); después \code{develop} en \code{9e9a012} con el ajuste de Compose de esta rama \\
+Puertos & \code{FRONTEND\_\allowbreak PORT=15173} y \code{BACKEND\_\allowbreak PORT=127.0.0.1:18080}, porque 8080 estaba ocupado en el equipo; \code{CORS\_\allowbreak ALLOWED\_\allowbreak ORIGINS} ajustado al puerto del frontend \\
+Tiempos & Construcción sin caché de las imágenes del proyecto: 2 min 5 s, con las imágenes base ya descargadas; \code{up} de una instalación limpia hasta servicios saludables: 28 s; arranque del backend: 7 s \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -950,43 +974,52 @@ Tiempos & Primera construcción 3 min 10 s; \code{up} hasta servicios saludables
 \endhead
 \bottomrule
 \endfoot
-§\ref{sec:instalacion-docker} instalación y V-01…V-04 & Aprobado \\
-V-05 migraciones & Aprobado: V1, V2, V3, R\_\_01 y R\_\_02 con \code{success = t} \\
-V-06 catálogo & Aprobado: 1 familia, 14 normas \\
+Instalación del Sprint 2 y actualización (§\ref{sec:actualizacion}) & Aprobado: respaldo previo, la comparación de variables muestra \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE}; el arranque aplica V4 y V5, vuelve a aplicar R\_\_01, R\_\_02 y R\_\_03 y conserva la organización y los usuarios. El backend arranca con \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE} vacío. \\
+§\ref{sec:instalacion-docker} instalación limpia con \code{demo} y V-01…V-04 & Aprobado: \code{db} y \code{backend} \code{(healthy)}; \code{/}, \code{/organizaciones}, \code{/biblioteca}, \code{/evaluaciones}, \code{/historial} y \code{/tablero} responden 200 con la aplicación \\
+V-05 migraciones & Aprobado: V1 a V5, R\_\_01, R\_\_02, R\_\_02z, R\_\_03 (relaciones) y R\_\_03 (checklist demo), todas con \code{success = t} \\
+V-06 catálogo & Aprobado: 1 familia, 14 normas, 19 relaciones, 1 apartado y 4 ítems \\
 V-07 sesión & Aprobado vía API a través de Nginx: login 200, \code{/\allowbreak auth/\allowbreak me} 200, refresh con cookie 200; un \code{Origin} no permitido devuelve 403 \\
-V-08 persistencia & Aprobado: organización creada (201) conservada tras \code{down}/\code{up}; las cuentas demo no se duplican \\
-§\ref{sec:primer-admin} primer administrador & Aprobado: hash \code{\$2a\$} aceptado por el backend, login 200 \\
-§\ref{sec:servidor} enlace a \code{127.0.0.1} & Aprobado: \code{BACKEND\_\allowbreak PORT=127.0.0.1:8080} escucha solo en loopback \\
-§\ref{sec:respaldo} respaldo y restauración & Aprobado: \code{down -v} seguido de restauración recupera organizaciones, usuarios y catálogo; archivo de evidencia sintético restaurado y escribible por el backend; el script de §\ref{sec:respaldo-programado} genera ambos archivos y elimina los de más de 14 días \\
-§\ref{sec:mantenimiento-periodico} cambio de contraseña BD & Aprobado: el backend se reconecta con la nueva contraseña y la anterior es rechazada \\
-§\ref{sec:primer-admin} cuenta inactiva & Aprobado: inicio de sesión de una cuenta desactivada devuelve 401 \\
-§\ref{sec:nativa} ejecución nativa & Aprobado: \code{spring-boot:run} contra PostgreSQL 16 aplica 5 migraciones; \code{npm run dev} y login a través del proxy de Vite (200) \\
-§\ref{sec:errores} mensajes & Reproducidos: variable faltante, secreto JWT corto, contraseña demo corta, contraseña de BD incorrecta y puerto ocupado \\
+V-08 persistencia & Aprobado: organizaciones, evaluaciones y usuarios conservados tras \code{down}/\code{up}; Flyway: \code{Schema "public" is up to date} \\
+V-09 biblioteca y fichas & Aprobado: API con 14 normas; prueba de navegador de la ficha 17/17 \\
+V-10 evaluación & Aprobado: finalizar con ítems pendientes devuelve 409; con todo respondido queda finalizada, editarla devuelve 409, y el historial y el tablero muestran el resultado congelado. Prueba de navegador del historial (finalizar, cambio de checklist, comparar, reabrir y volver a finalizar, vista móvil) 24/24 \\
+V-11 reportes & Aprobado dentro de la imagen Docker: PDF 1.6 y XLSX de 4 hojas, ambos 200; el consultor recibe 403 al exportar \\
+§\ref{sec:servidor} enlace a \code{127.0.0.1} & Aprobado: \code{BACKEND\_\allowbreak PORT=127.0.0.1:18080} escucha solo en loopback \\
+§\ref{sec:respaldo} respaldo y restauración & Aprobado con el esquema del Sprint 3: tras \code{down -v} y restauración coinciden organizaciones, evaluaciones, respuestas, reaperturas, usuarios e ítems; el archivo de evidencia sintético se restaura y el backend puede escribir en el volumen \\
+§\ref{sec:errores} perfil \code{demo} retirado & Reproducido: sin \code{demo}, una base que arrancó con él deja el backend en reinicio con \code{Detected applied migration not resolved locally: 03 checklist demo}; al volver a \code{demo} arranca de nuevo \\
 \end{longtable}
 }
 
+La ejecución del 9 de diciembre (clon de \code{develop} en \code{231f4e0}) verificó además §\ref{sec:primer-admin} (primer administrador y cuenta inactiva), §\ref{sec:nativa} (ejecución nativa), el cambio de contraseña de la base de §\ref{sec:mantenimiento-periodico} y los mensajes de §\ref{sec:errores}. Esos procedimientos no cambiaron en el Sprint 3, salvo la variable opcional del perfil \code{demo} en §\ref{sec:nativa}, y no se repitieron.
+
 Observaciones de la verificación:
 
-\begin{table}[H]
-\centering
-\footnotesize
+{\footnotesize
 \renewcommand{\arraystretch}{1.24}
-\caption{Observaciones detectadas durante la verificación.}
-\begin{tabular}{L{1.4cm} L{6.4cm} L{6.8cm}}
+\begin{longtable}{L{1.4cm} L{6.4cm} L{6.8cm}}
+\caption{Observaciones detectadas durante la verificación.} \label{tab:observaciones} \\
 \toprule
 \textbf{Código} & \textbf{Observación} & \textbf{Tratamiento} \\
 \midrule
-O-01 & El volumen \code{evidence\_\allowbreak data} se creaba a nombre de \code{root} y el usuario del backend (uid 10001) no podía escribir evidencias; habría bloqueado la carga de archivos de \#16 en Docker. & Corregido en esta rama: \code{backend/\allowbreak Dockerfile} crea el directorio con dueño \code{isoguia}. Verificado con un volumen nuevo. Un volumen creado antes de la corrección requiere \code{chown -R 10001} (§\ref{sec:respaldo-restaurar}). \\
-O-02 & Spring Boot registra \code{Using generated security password} al arrancar: configura un usuario en memoria que no se usa. & No explotable (sin HTTP Basic ni formulario), pero imprime una contraseña en los registros. Se propone excluir esa autoconfiguración en la tarea de seguridad (\#29). No se cambia en esta rama. \\
-O-03 & Sin \code{-p}, el proyecto de Compose se llama \code{deploy}. & El manual y el README usan \code{-p isoguia} (§\ref{sec:codigo}). \\
+\endfirsthead
+\multicolumn{3}{l}{\scriptsize\textit{Continuación de la Tabla \ref{tab:observaciones}}} \\
+\toprule
+\textbf{Código} & \textbf{Observación} & \textbf{Tratamiento} \\
+\midrule
+\endhead
 \bottomrule
-\end{tabular}
-\end{table}
+\endfoot
+O-01 & El volumen \code{evidence\_\allowbreak data} se creaba a nombre de \code{root} y el usuario del backend (uid 10001) no podía escribir evidencias. & Corregido en \code{backend/\allowbreak Dockerfile} (PR \#52). Un volumen creado antes de la corrección requiere \code{chown -R 10001} (§\ref{sec:respaldo-restaurar}). \\
+O-02 & Spring Boot registra \code{Using generated security password} al arrancar: configura un usuario en memoria que no se usa. & Sigue presente el 12 de diciembre. No explotable (sin HTTP Basic ni formulario), pero imprime una contraseña en los registros. Se propone excluir esa autoconfiguración en la tarea de seguridad. \\
+O-03 & Sin \code{-p}, el proyecto de Compose se llama \code{deploy}. & El manual y el README usan \code{-p isoguia} (§\ref{sec:codigo}). \\
+O-04 & Compose no pasaba \code{SPRING\_\allowbreak PROFILES\_\allowbreak ACTIVE} al backend: una instalación con Docker no podía cargar el checklist sintético y no había ítems que evaluar. & Corregido en esta rama: \code{deploy/\allowbreak docker-compose.yml} y \code{deploy/\allowbreak .env.example} incluyen la variable, vacía por defecto. \\
+O-05 & El perfil \code{demo} no se puede retirar de una base que ya arrancó con él (Flyway falla la validación). & Documentado en §\ref{sec:bd} y §\ref{sec:errores}. Una corrección posible es permitir repetibles ausentes en Flyway (\code{ignore-migration-patterns}); queda a decisión del equipo. \\
+\end{longtable}
+}
 
 \subsection{Ejecución 2 — equipo distinto (criterio de aceptación de \#27)}
 \label{sec:ejecucion2}
 
-\textbf{Pendiente.} Debe ejecutarla otro integrante en su propio equipo, siguiendo §\ref{sec:instalacion-docker} y §\ref{sec:post-instalacion} sin ayuda del autor, y registrar aquí el resultado.
+\textbf{Pendiente.} La ejecuta Erick Obando en su propio equipo como parte de \#17, siguiendo §\ref{sec:instalacion-docker} y §\ref{sec:post-instalacion} sin ayuda del autor, y registra aquí el resultado.
 
 \begin{table}[H]
 \centering
@@ -1019,10 +1052,12 @@ Resultado (Aprobado / Rechazado) & \\ \hline
 \toprule
 \textbf{Elemento} & \textbf{Relación con este manual} & \textbf{Estado} \\
 \midrule
-RNF-06 Portabilidad / CA-12 & Instalación limpia: §\ref{sec:instalacion-docker}, §\ref{sec:post-instalacion} y §\ref{sec:verificacion} & Ejecución del autor aprobada; falta la del equipo distinto (§\ref{sec:ejecucion2}) \\
-RNF-05 Mantenibilidad / CA-13 & README e instrucciones de instalación y mantenimiento & Este documento y el README actualizados \\
-R-08 Instalación no reproducible (RSK-01) & Mitigación: procedimiento verificado desde un clon limpio & Mitigado parcialmente hasta §\ref{sec:ejecucion2} \\
-\#27 & Rama \code{docs/\allowbreak carlos-manual-tecnico}, commit \code{docs(manual): completar instalación despliegue y mantenimiento} & En revisión \\
+RNF-06 Portabilidad / CA-12 & Instalación limpia: §\ref{sec:instalacion-docker}, §\ref{sec:post-instalacion} y §\ref{sec:verificacion} & Ejecución del autor aprobada el 12/12 sobre el Sprint 3; falta la del equipo distinto (§\ref{sec:ejecucion2}) \\
+RNF-05 Mantenibilidad / CA-13 & README e instrucciones de instalación, actualización y mantenimiento & Este documento y el README actualizados \\
+R-08 Instalación no reproducible (RSK-01) & Mitigación: procedimiento verificado desde un clon limpio y actualización desde el Sprint 2 & Mitigado parcialmente hasta §\ref{sec:ejecucion2} \\
+\#27 & Primera versión: PR \#52 (integrada) & Cerrado; su seguimiento pasó a \#15 \\
+\#15 & Actualización del Sprint 3: rama \code{docs/\allowbreak carlos-s3-manual-tecnico} & En revisión \\
+\#17 & Ejecución en un equipo distinto (§\ref{sec:ejecucion2}) y revalidación final del manual & Pendiente, a cargo de Erick Obando \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1041,16 +1076,16 @@ Este manual se actualizará cuando cada entrega quede integrada en \code{develop
 \toprule
 \textbf{Entrega} & \textbf{Actualización necesaria} \\
 \midrule
-\#12 Biblioteca y API del catálogo & Agregar la comprobación de \code{GET /\allowbreak api/\allowbreak v1/\allowbreak standards} a §\ref{sec:post-instalacion}. \\
-\#13 / \#20 Checklists & Conteos de apartados e ítems en §\ref{sec:bd}. \\
+\#20 Checklist normativo & Conteos de apartados e ítems en §\ref{sec:bd} y V-06; aclarar si el perfil \code{demo} sigue siendo necesario. \\
 \#16 Evidencias & Límite de tamaño de archivos: Nginx acepta 1 MB por petición por defecto (\code{client\_\allowbreak max\_\allowbreak body\_\allowbreak size}) y Spring Boot también limita las cargas \textit{multipart}. Ambos deben configurarse en \#16 y documentarse aquí. Verificar §\ref{sec:respaldo} con archivos reales. \\
-\#23 Administración & Sustituir el procedimiento SQL de §\ref{sec:primer-admin} por la pantalla de usuarios. \\
-\#25 Reportes & Dependencias de generación de PDF/XLSX, si las hay. \\
-\#29 CI y seguridad & Controles nuevos del pipeline y observación O-02. \\
-Cierre & Ejecución 2 en equipo distinto (§\ref{sec:ejecucion2}) y capturas de la instalación. \\
+\#23 Administración & Sustituir el procedimiento SQL de §\ref{sec:primer-admin} por la pantalla de usuarios. Con la administración de contenido, revisar §\ref{sec:bd}. \\
+Seguridad & Observación O-02. \\
+Cierre (\#17) & Ejecución 2 en equipo distinto (§\ref{sec:ejecucion2}) y revalidación final del manual. \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Ya incorporados en esta versión: biblioteca y fichas (\#12, \#15), listas de verificación (\#13), métricas, tablero y reportes (\#17, fase E), cierre, reapertura e historial (\#15).
 
 \section{Referencias}
 \label{sec:referencias}
