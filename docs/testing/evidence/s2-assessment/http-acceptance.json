@@ -1,0 +1,115 @@
+{
+  "organizations": {
+    "status": 200,
+    "total": 1
+  },
+  "organizations&q=": {
+    "status": 200,
+    "total": 1
+  },
+  "organizations&q=QA": {
+    "status": 200,
+    "total": 1
+  },
+  "organizations&q=sin-coincidencia": {
+    "status": 200,
+    "total": 0
+  },
+  "invalid_value": {
+    "status": 400,
+    "content_type": "application/problem+json",
+    "set_cookie": false,
+    "body": {
+      "detail": "value debe ser C, P, NC o NA",
+      "instance": "/api/v1/assessments/1/responses/1",
+      "status": 400,
+      "title": "Solicitud inválida",
+      "type": "https://isoguia.local/errors/malformed"
+    }
+  },
+  "missing_assessment": {
+    "status": 404,
+    "content_type": "application/problem+json",
+    "set_cookie": false,
+    "body": {
+      "detail": "Evaluación no encontrada",
+      "instance": "/api/v1/assessments/999999",
+      "status": 404,
+      "title": "No encontrado",
+      "type": "https://isoguia.local/errors/notFound"
+    }
+  },
+  "missing_org": {
+    "status": 404,
+    "content_type": "application/problem+json",
+    "set_cookie": false,
+    "body": {
+      "detail": "Organización no encontrada o inactiva",
+      "instance": "/api/v1/assessments",
+      "status": 404,
+      "title": "No encontrado",
+      "type": "https://isoguia.local/errors/notFound"
+    }
+  },
+  "empty_checklist": {
+    "status": 409,
+    "content_type": "application/problem+json",
+    "set_cookie": false,
+    "body": {
+      "detail": "La norma no tiene ítems de checklist disponibles",
+      "instance": "/api/v1/assessments",
+      "status": 409,
+      "title": "Conflicto",
+      "type": "https://isoguia.local/errors/conflict"
+    }
+  },
+  "anonymous": {
+    "status": 401,
+    "content_type": "application/problem+json;charset=UTF-8",
+    "set_cookie": false,
+    "body": {
+      "detail": "Autenticación requerida o credenciales inválidas.",
+      "instance": "/api/v1/assessments/1",
+      "status": 401,
+      "title": "No autorizado",
+      "type": "https://isoguia.local/errors/unauthorized"
+    }
+  },
+  "valid_after_errors": {
+    "status": 200,
+    "answers": [
+      {
+        "itemId": 1,
+        "value": "C",
+        "observation": "QA Sprint 2 respuesta C",
+        "responsibleId": 2,
+        "responsibleName": "Evaluador de demostración",
+        "answeredAt": "2026-12-11T10:54:52.147472Z"
+      },
+      {
+        "itemId": 2,
+        "value": "P",
+        "observation": "QA Sprint 2 respuesta P",
+        "responsibleId": 2,
+        "responsibleName": "Evaluador de demostración",
+        "answeredAt": "2026-12-11T10:54:52.624283Z"
+      },
+      {
+        "itemId": 3,
+        "value": "NC",
+        "observation": "QA Sprint 2 respuesta NC",
+        "responsibleId": 2,
+        "responsibleName": "Evaluador de demostración",
+        "answeredAt": "2026-12-11T10:54:53.316152Z"
+      },
+      {
+        "itemId": 4,
+        "value": "NA",
+        "observation": "QA Sprint 2 respuesta NA",
+        "responsibleId": 2,
+        "responsibleName": "Evaluador de demostración",
+        "answeredAt": "2026-12-11T10:54:53.951986Z"
+      }
+    ]
+  }
+}

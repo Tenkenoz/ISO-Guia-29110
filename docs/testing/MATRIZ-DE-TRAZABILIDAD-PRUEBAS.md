@@ -16,7 +16,7 @@ pruebas en lugar de atribuir cobertura inexistente.
 | RF-02 | Ficha con paráfrasis propia, fuentes y enlaces | M2 | CP-02, CP-15 | Ficha con propósito, audiencia, fuentes y enlaces verificables | Carlos + Sebastián | Captura de ficha y fuentes | Pendiente |
 | RF-03 | Mapa gráfico navegable de la familia | M1 | CP-15 | Cada nodo abre una ficha existente, sin enlaces rotos | Jonathan + Sebastián | Captura del mapa y navegación | Pendiente |
 | RF-04 | Acceso al documento oficial con tipo de acceso | M3 | CP-02, CP-15 | Botón y etiqueta de acceso correctos; enlace verificable | Carlos + Sebastián | URL y fecha de comprobación | Pendiente |
-| RF-05 | Registrar organizaciones o proyectos a evaluar | M5 | CP-01 | Organización ficticia creada, editada y consultable | Erick + Sebastián | Registro de ejecución | Pendiente |
+| RF-05 | Registrar organizaciones o proyectos a evaluar | M5 | CP-01 | Organización ficticia creada, editada y consultable | Erick + Sebastián | [ORGANIZACIONES-S2](ORGANIZACIONES-S2.md) | Preparado en rama; pendiente revisión e integración |
 | RF-06 | Lista de verificación por proceso, actividad y tarea | M4 | CP-03, CP-04 | Checklist completo y jerarquía conservada | Sebastián + Carlos | Captura de checklist | Pendiente |
 | RF-07 | Respuestas Cumple, Parcial, No cumple o No aplica | M4 | CP-05, CP-06, CP-14 | Valores válidos guardados y recuperados sin duplicados | Sebastián | Ejecución y reconsulta | Pendiente |
 | RF-08 | Evidencias, observación, responsable y fecha por ítem | M4 | CP-07, CP-08 | Evidencia y metadatos asociados al ítem correcto | Sebastián | Archivo o enlace ficticio y consulta | Pendiente |
@@ -43,3 +43,17 @@ catálogo canónico es REQ-01; si cambia, actualizar de forma conjunta requisito
 casos y esta matriz, conservar el historial de cambios y revisar que cada
 requisito tenga caso y criterio observable. Los requisitos sin cobertura deben
 quedar visibles como brecha de pruebas.
+
+## Ejecución integrada de #13 — 2026-12-11
+
+Versión probada: `e5802a0a913a57b28556bf955be82d686c306f30`.
+Evidencia: [Evaluación S2 — aceptación técnica](EVALUACION-S2-ACEPTACION.md).
+Esta ejecución no sustituye la matriz de alcance completo ni acredita integración pendiente.
+
+| Requisito | Cobertura ejecutada de Sprint 2 | Resultado y límite |
+|---|---|---|
+| RF-06 | Selección de organización/norma y apertura de checklist desde navegador contra PostgreSQL real. | Aprobado para el flujo técnico mínimo; ítems DEMO/NO NORMATIVOS, contenido completo pendiente de #20. |
+| RF-07 | Guardar C/P/NC/NA, recargar y reabrir; rechazo de valor inválido. | Aprobado localmente; revisión del equipo, CI e integración pendientes. |
+| RF-08 | Observación, responsable y fecha conservados por ítem. | Cobertura parcial; no se implementan ni verifican adjuntos/enlaces de evidencia en esta entrega. |
+| RNF-02 | Reconsulta UI/API y verificación independiente de cuatro respuestas en PostgreSQL. | Aprobado para evaluaciones/respuestas tras recarga; no se afirma prueba de reinicio ni de evidencias adjuntas. |
+| RNF-03 | HTTP real 401 anónimo y 403 evaluador ajeno; errores 400/404/409 no limpian cookie y consulta posterior devuelve 200. | Aprobado para estos controles; no representa auditoría de seguridad completa. |

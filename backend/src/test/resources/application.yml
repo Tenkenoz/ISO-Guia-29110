@@ -1,0 +1,37 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:isoguia;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: false
+  sql:
+    init:
+      mode: embedded
+      schema-locations: classpath:schema-h2.sql
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  cors-allowed-origins: http://localhost:5173,https://app.example.test
+  security:
+    jwt:
+      # Valor exclusivo de pruebas; la configuración real exige AUTH_JWT_SECRET.
+      secret: test-only-jwt-secret-0123456789abcdef
+      issuer: iso-guia-test
+      access-token-ttl: PT15M
+  auth:
+    refresh-token-ttl: P7D
+    refresh-cookie:
+      secure: false
+    demo:
+      enabled: false
+      password: ""

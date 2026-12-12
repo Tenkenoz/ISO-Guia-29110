@@ -49,14 +49,14 @@ El sistema es una aplicación web que funciona como biblioteca digital de la fam
 - **M6 Reportes:** exportación a PDF y XLSX.
 - **M7 Administración:** gestión de contenido y usuarios con roles.
 
-El catálogo mínimo que debe contener el sistema son las partes de la familia enumeradas en la Tabla 6 de la guía de la asignatura. Para agruparlas según RF-01 se propone la siguiente clasificación, que la carga inicial del catálogo ([#11](https://github.com/Tenkenoz/ISO-Guia-29110/issues/11)) debe validar contra la guía:
+El catálogo mínimo que debe contener el sistema son las partes de la familia enumeradas en la Tabla 6 de la guía de la asignatura. Para agruparlas según RF-01 se aplica la siguiente clasificación, definida con la carga inicial del catálogo ([#11](https://github.com/Tenkenoz/ISO-Guia-29110/issues/11)) y coherente con los bloques de contenido del plan:
 
 | Grupo (RF-01) | Partes |
 |---|---|
 | Visión general | 29110-1-1, 29110-1-2 |
-| Perfiles | 29110-2-1, 29110-4-1, 29110-5-1-1, 29110-5-1-2, 29110-5-1-3, 29110-5-1-4 |
+| Perfiles | 29110-2-1, 29110-4-1 |
 | Evaluación y certificación | 29110-3-1, 29110-3-2 |
-| Guías | 29110-5-3, 29110-5-4, 29110-5-6-1, 29110-5-6-2 |
+| Guías | 29110-5-1-1, 29110-5-1-2, 29110-5-1-3, 29110-5-1-4, 29110-5-3, 29110-5-4, 29110-5-6-1, 29110-5-6-2 |
 
 ### 1.3 Fuera de alcance
 
@@ -204,6 +204,7 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 - Marcas de tiempo `creado_en` y `actualizado_en` con zona horaria en todas las entidades editables.
 - El contenido (normas, apartados, ítems) usa baja lógica con `activo` para no romper evaluaciones históricas.
 - Los tipos se expresan en PostgreSQL; el modelo lógico se mantiene independiente del motor y cualquier cambio futuro requeriría una nueva decisión registrada.
+- El diccionario físico (columnas, tipos, restricciones e índices) está en DIS-01; los nombres físicos coinciden con las entidades de esta sección.
 
 ### 6.2 Entidades
 
@@ -523,7 +524,7 @@ Requisitos habilitantes sin requisito funcional directo: [#8](https://github.com
 | D-04 | 0 % con respuestas | Se mantiene «No iniciado» y se distingue en la interfaz si hubo respuestas registradas. | Propuesta para revisión |
 | D-05 | Indicador por organización | Lista de indicadores por norma; no se define promedio ponderado entre normas. | Propuesta para revisión |
 | D-06 | Almacenamiento de evidencias | Archivos en almacenamiento local del servidor con ruta relativa controlada; enlaces validados. | Pendiente en #8 |
-| D-07 | Clasificación de partes | Agrupación de la sección 1.2 sujeta a validación con el catálogo de #11. | Pendiente |
+| D-07 | Clasificación de partes | Agrupación de la sección 1.2 validada con la carga del catálogo de #11: las guías 5-1-x se agrupan como guías. | Confirmada (Sprint 2, #11) |
 | D-08 | Equipo de cuatro integrantes | Requiere autorización docente según PP-01; no cambia los requisitos del sistema. | Pendiente, a cargo de Erick |
 
 ## 10. Referencias

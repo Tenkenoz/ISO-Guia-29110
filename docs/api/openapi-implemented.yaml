@@ -1,0 +1,1734 @@
+openapi: 3.0.3
+info:
+  title: ISO-Guía 29110 API — Implementación Sprint 2
+  version: 1.0.0
+  description: |
+    API REST implementada de ISO-Guía 29110: catálogo, organizaciones y
+    evaluaciones con checklist C/P/NC/NA.
+
+    Esta copia describe rutas implementadas en la aplicación. No contiene texto
+    normativo de ISO/IEC; los ítems de demostración se aíslan en el perfil local `demo`.
+
+    Convenciones:
+    - Autenticación: JWT `Bearer` para rutas protegidas.
+    - Errores: `application/problem+json` (RFC 7807).
+    - Paginación: `page` base 0, `size` entre 1 y 100.
+    - Fechas: ISO 8601; fechas de negocio `date`, marcas de tiempo `date-time`.
+    - Evaluación: esta entrega persiste respuestas y observaciones, sin calcular resultados
+      ni ofrecer finalización, evidencias, acciones de mejora o informes.
+  contact:
+    name: Grupo 1 — Aseguramiento de la Calidad del Software
+    url: https://github.com/Tenkenoz/ISO-Guia-29110
+  license:
+    name: MIT (solo código propio; no incluye derechos sobre documentos ISO)
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://{host}:{port}/api/v1
+    description: Desarrollo local con Docker Compose
+    variables:
+      host:
+        default: 127.0.0.1
+        description: Host local del backend
+      port:
+        default: '8080'
+        description: Puerto del backend
+  - url: https://{hostname}/api/v1
+    description: Despliegue con TLS
+    variables:
+      hostname:
+        default: localhost
+        description: Host del despliegue
+tags:
+  - name: Autenticación
+    description: Inicio, renovación y cierre de sesión.
+  - name: Catálogo
+    description: Familias, normas, mapa y checklists públicos.
+  - name: Organizaciones
+    description: Organizaciones o proyectos evaluados.
+  - name: Evaluaciones
+    description: Creación y consulta de evaluaciones.
+  - name: Respuestas y evidencias
+    description: Respuestas C/P/NC/NA y observaciones.
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Iniciar sesión
+      description: Valida correo y contraseña. Devuelve un access token JWT y establece la cookie HttpOnly del refresh token.
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: evaluador@demo.local
+              password: CambiarEstaClave123
+      responses:
+        '200':
+          description: Sesión iniciada.
+          headers:
+            Set-Cookie:
+              description: Cookie HttpOnly del refresh token, con rotación en cada renovación.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/refresh:
+    post:
+      tags: [Autenticación]
+      summary: Renovar el access token
+      description: Usa la cookie HttpOnly del refresh token, la rota y devuelve un nuevo access token.
+      operationId: refreshToken
+      security: []
+      parameters:
+        - name: refresh_token
+          in: cookie
+          required: false
+          description: Cookie HttpOnly establecida por el login. El navegador la envía automáticamente.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Token renovado.
+          headers:
+            Set-Cookie:
+              description: Nueva cookie de refresh token; la anterior queda revocada.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/logout:
+    post:
+      tags: [Autenticación]
+      summary: Cerrar sesión
+      description: Revoca el refresh token actual y elimina la cookie.
+      operationId: logout
+      responses:
+        '204':
+          description: Sesión cerrada.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/me:
+    get:
+      tags: [Autenticación]
+      summary: Consultar el usuario autenticado
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Usuario de la sesión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /families:
+    get:
+      tags: [Catálogo]
+      summary: Listar familias de normas
+      description: Público. Devuelve las familias activas y sus normas resumidas.
+      operationId: listFamilies
+      security: []
+      responses:
+        '200':
+          description: Familias activas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Family'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /catalog/map:
+    get:
+      tags: [Catálogo]
+      summary: Obtener el mapa navegable de la familia
+      description: Público. Agrupa las normas por familia y expone sus relaciones para el mapa.
+      operationId: getCatalogMap
+      security: []
+      responses:
+        '200':
+          description: Mapa del catálogo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogMap'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /standards:
+    get:
+      tags: [Catálogo]
+      summary: Buscar y listar normas
+      description: Público. Busca por código, título, propósito o introducción y filtra por familia, tipo y acceso.
+      operationId: listStandards
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - name: familyId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+        - name: documentType
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/DocumentType'
+        - name: accessType
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/AccessType'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Página de normas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /standards/{standardId}/checklist:
+    get:
+      tags: [Catálogo]
+      summary: Obtener el checklist de una norma
+      description: Público. Devuelve apartados ordenados con sus ítems de verificación.
+      operationId: getStandardChecklist
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/StandardId'
+      responses:
+        '200':
+          description: Checklist de la norma.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChecklistSection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /organizations:
+    get:
+      tags: [Organizaciones]
+      summary: Listar organizaciones
+      operationId: listOrganizations
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: includeInactive
+          in: query
+          required: false
+          description: Solo administradores pueden incluir organizaciones inactivas.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Página de organizaciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrganizationPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Organizaciones]
+      summary: Registrar una organización
+      operationId: createOrganization
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationCreateRequest'
+      responses:
+        '201':
+          description: Organización creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /organizations/{organizationId}:
+    get:
+      tags: [Organizaciones]
+      summary: Obtener una organización
+      operationId: getOrganization
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '200':
+          description: Organización.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Organizaciones]
+      summary: Actualizar una organización
+      operationId: updateOrganization
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganizationUpdateRequest'
+      responses:
+        '200':
+          description: Organización actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Organizaciones]
+      summary: Desactivar una organización
+      description: Baja lógica. Si tiene evaluaciones, el historial se conserva.
+      operationId: deleteOrganization
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/OrganizationId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /assessments:
+    get:
+      tags: [Evaluaciones]
+      summary: Listar evaluaciones del usuario autenticado
+      description: El administrador consulta todas; el evaluador consulta las que creó.
+      operationId: listAssessments
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      responses:
+        '200':
+          description: Lista de evaluaciones ordenada por fecha descendente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue13AssessmentRecord'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Evaluaciones]
+      summary: Crear una evaluación
+      description: Crea una evaluación vinculada a una organización, norma y evaluador. El checklist se consulta desde el catálogo activo de la norma; esta versión no crea una instantánea independiente.
+      operationId: createAssessment
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentCreateRequest'
+      responses:
+        '201':
+          description: Evaluación creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue13AssessmentRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /assessments/{assessmentId}:
+    get:
+      tags: [Evaluaciones]
+      summary: Obtener una evaluación
+      operationId: getAssessment
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+      responses:
+        '200':
+          description: Evaluación persistida con sus respuestas guardadas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue13Assessment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /assessments/{assessmentId}/responses:
+    get:
+      tags: [Respuestas y evidencias]
+      summary: Listar respuestas de una evaluación
+      operationId: listResponses
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+      responses:
+        '200':
+          description: Respuestas persistidas de la evaluación.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Issue13AnswerRecord'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /assessments/{assessmentId}/responses/{itemId}:
+    put:
+      tags: [Respuestas y evidencias]
+      summary: Registrar o actualizar una respuesta
+      description: |
+        Registra una respuesta por ítem con valor C, P, NC o NA. El usuario autenticado
+        se guarda como responsable y el servidor asigna la fecha. No calcula porcentajes.
+      operationId: upsertResponse
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Issue13AnswerUpsertRequest'
+            example:
+              value: P
+              observation: Existe un plan, pero falta la aprobación del cliente.
+      responses:
+        '200':
+          description: Respuesta registrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue13Assessment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token JWT emitido por `/auth/login`.
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página, base 0.
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Tamaño de página.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Sort:
+      name: sort
+      in: query
+      required: false
+      description: Orden solicitado, por ejemplo `code,asc` o `title,asc`.
+      schema:
+        type: string
+        pattern: '^[a-zA-Z]+,(asc|desc)$'
+    Query:
+      name: q
+      in: query
+      required: false
+      description: Texto de búsqueda por código, título o contenido resumido.
+      schema:
+        type: string
+        maxLength: 120
+    StandardId:
+      name: standardId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    OrganizationId:
+      name: organizationId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    AssessmentId:
+      name: assessmentId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      description: Identificador del ítem activo del catálogo (`item_verificacion.id`) asociado a la norma de la evaluación.
+      schema:
+        type: integer
+        format: int64
+    EvidenceId:
+      name: evidenceId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    FamilyId:
+      name: familyId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    SectionId:
+      name: sectionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    BadRequest:
+      description: Solicitud inválida o datos de entrada no válidos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Falta autenticación o el token no es válido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: El usuario autenticado no tiene el rol o la propiedad requeridos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: El recurso no existe o no es visible para el usuario.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Conflicto con el estado actual (duplicado, evaluación finalizada o recurso en uso).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    PayloadTooLarge:
+      description: El archivo supera el tamaño permitido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: El tipo de archivo no está permitido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NoContent:
+      description: Operación completada sin contenido.
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, detail, instance]
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://isoguia.local/errors/validation
+        title:
+          type: string
+          example: Solicitud inválida
+        status:
+          type: integer
+          format: int32
+          example: 400
+        detail:
+          type: string
+          example: El valor de la respuesta debe ser C, P, NC o NA.
+        instance:
+          type: string
+          format: uri
+          example: https://isoguia.local/api/v1/assessments/123/responses/456
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+    FieldError:
+      type: object
+      required: [field, message]
+      properties:
+        field:
+          type: string
+          example: value
+        message:
+          type: string
+          example: Debe ser uno de C, P, NC, NA.
+        rejectedValue:
+          type: string
+          nullable: true
+          description: Valor rechazado, serializado para diagnóstico.
+    PageMeta:
+      type: object
+      required: [page, size, totalElements, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPages:
+          type: integer
+          minimum: 0
+    UserRole:
+      type: string
+      enum: [ADMINISTRADOR, EVALUADOR, CONSULTOR]
+    DocumentType:
+      type: string
+      enum: [VISION_GENERAL, PERFIL, EVALUACION_CERTIFICACION, GUIA]
+    AccessType:
+      type: string
+      enum: [GRATUITO, PAGO, INSTITUCIONAL, VERIFICAR]
+    SourceStatus:
+      type: string
+      enum: [VERIFICADO, PENDIENTE, NO_DISPONIBLE]
+    ResponseValue:
+      type: string
+      enum: [C, P, NC, NA]
+    ComplianceState:
+      type: string
+      description: |
+        Estado de cumplimiento. `SIN_ITEMS_APLICABLES` solo aparece cuando todos los ítems
+        respondidos son `NA`; en ese caso `percentage` es nulo y el resultado no entra en los
+        promedios del tablero.
+      enum: [NO_INICIADO, EN_INICIO, EN_PROGRESO, CASI_CONFORME, CONFORME, SIN_ITEMS_APLICABLES]
+    NullableComplianceState:
+      type: string
+      nullable: true
+      enum: [NO_INICIADO, EN_INICIO, EN_PROGRESO, CASI_CONFORME, CONFORME, SIN_ITEMS_APLICABLES]
+    AssessmentStatus:
+      type: string
+      description: Estado del ciclo de vida de la evaluación; `FINALIZADA` equivale a «cerrada».
+      enum: [BORRADOR, EN_PROGRESO, FINALIZADA]
+    TargetProfile:
+      type: string
+      description: Perfil objetivo de la organización según REQ-01 y la Guía.
+      enum: [ENTRADA, BASICO, INTERMEDIO, AVANZADO]
+    EvidenceType:
+      type: string
+      enum: [ARCHIVO, ENLACE]
+    ActionStatus:
+      type: string
+      enum: [PENDIENTE, EN_PROCESO, COMPLETADA]
+    NullableActionStatus:
+      type: string
+      nullable: true
+      enum: [PENDIENTE, EN_PROCESO, COMPLETADA]
+    UserSummary:
+      type: object
+      required: [id, fullName, email, role]
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/UserRole'
+    UserDetail:
+      allOf:
+        - $ref: '#/components/schemas/UserSummary'
+        - type: object
+          required: [active, createdAt]
+          properties:
+            active:
+              type: boolean
+            lastLoginAt:
+              type: string
+              format: date-time
+              nullable: true
+            createdAt:
+              type: string
+              format: date-time
+    UserRef:
+      type: object
+      required: [id, fullName]
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 128
+    TokenResponse:
+      type: object
+      required: [accessToken, tokenType, expiresIn]
+      properties:
+        accessToken:
+          type: string
+          description: JWT de acceso; el cliente lo mantiene en memoria.
+        tokenType:
+          type: string
+          enum: [Bearer]
+        expiresIn:
+          type: integer
+          format: int32
+          description: Vigencia del access token en segundos.
+          example: 1800
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/TokenResponse'
+        - type: object
+          required: [user]
+          properties:
+            user:
+              $ref: '#/components/schemas/UserSummary'
+    Family:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: ISO-IEC-29110
+        name:
+          type: string
+          example: ISO/IEC 29110
+        description:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+    FamilyRef:
+      type: object
+      required: [id, code, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+    RelatedStandard:
+      type: object
+      required: [id, code, title, relationType]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        title:
+          type: string
+        relationType:
+          type: string
+          example: COMPLEMENTA
+        description:
+          type: string
+          nullable: true
+    StandardSummary:
+      type: object
+      required: [id, code, title, edition, documentType, accessType, sourceStatus, family, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: 29110-5-1-2
+        title:
+          type: string
+          example: Guía del Perfil Básico
+        edition:
+          type: string
+          example: '2011'
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        accessType:
+          $ref: '#/components/schemas/AccessType'
+        sourceStatus:
+          $ref: '#/components/schemas/SourceStatus'
+        family:
+          $ref: '#/components/schemas/FamilyRef'
+        officialUrl:
+          type: string
+          format: uri
+          nullable: true
+        sourceVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        active:
+          type: boolean
+    StandardDetail:
+      allOf:
+        - $ref: '#/components/schemas/StandardSummary'
+        - type: object
+          required: [sourceCitation]
+          properties:
+            audience:
+              type: string
+              nullable: true
+            purpose:
+              type: string
+              nullable: true
+            introduction:
+              type: string
+              nullable: true
+            contentSummary:
+              type: string
+              nullable: true
+            sourceCitation:
+              type: string
+            relatedStandards:
+              type: array
+              items:
+                $ref: '#/components/schemas/RelatedStandard'
+    StandardPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/StandardSummary'
+    Section:
+      type: object
+      required: [id, code, name, sortOrder]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: GP.1
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+    ChecklistItem:
+      type: object
+      required: [id, code, statement, order]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+          example: GP.1.1
+        statement:
+          type: string
+        expectedProduct:
+          type: string
+          nullable: true
+        responsibleRole:
+          type: string
+          nullable: true
+          example: GP, LT, CL
+        order:
+          type: integer
+    ChecklistSection:
+      type: object
+      required: [id, code, name, order, items]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+        order:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChecklistItem'
+    CatalogMapStandard:
+      type: object
+      required: [id, code, title, edition, documentType, accessType, sourceStatus]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        title:
+          type: string
+        edition:
+          type: string
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        accessType:
+          $ref: '#/components/schemas/AccessType'
+        sourceStatus:
+          $ref: '#/components/schemas/SourceStatus'
+    CatalogMapFamily:
+      type: object
+      required: [family, standards]
+      properties:
+        family:
+          $ref: '#/components/schemas/Family'
+        standards:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogMapStandard'
+    CatalogMapRelation:
+      type: object
+      required: [fromStandardId, toStandardId, relationType]
+      properties:
+        fromStandardId:
+          type: integer
+          format: int64
+        toStandardId:
+          type: integer
+          format: int64
+        relationType:
+          type: string
+    CatalogMap:
+      type: object
+      required: [families, relations]
+      properties:
+        families:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogMapFamily'
+        relations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CatalogMapRelation'
+    OrganizationCreateRequest:
+      type: object
+      required: [name, teamSize, targetProfile]
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        teamSize:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        targetProfile:
+          $ref: '#/components/schemas/TargetProfile'
+    OrganizationUpdateRequest:
+      allOf:
+        - $ref: '#/components/schemas/OrganizationCreateRequest'
+        - type: object
+          properties:
+            version:
+              type: integer
+              format: int64
+              description: Versión leída para bloqueo optimista.
+    Organization:
+      type: object
+      required: [id, name, teamSize, targetProfile, active, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        teamSize:
+          type: integer
+        targetProfile:
+          $ref: '#/components/schemas/TargetProfile'
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    OrganizationRef:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+    OrganizationPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/Organization'
+    AssessmentCreateRequest:
+      type: object
+      required: [organizationId, standardId]
+      properties:
+        organizationId:
+          type: integer
+          format: int64
+        standardId:
+          type: integer
+          format: int64
+    Issue13AssessmentRecord:
+      type: object
+      required: [id, organizationId, organizationName, standardId, standardCode, standardTitle, evaluatorId, evaluatorName, startedAt]
+      properties:
+        id: { type: integer, format: int64 }
+        organizationId: { type: integer, format: int64 }
+        organizationName: { type: string }
+        standardId: { type: integer, format: int64 }
+        standardCode: { type: string }
+        standardTitle: { type: string }
+        evaluatorId: { type: integer, format: int64 }
+        evaluatorName: { type: string }
+        startedAt: { type: string, format: date-time }
+    Issue13AnswerUpsertRequest:
+      type: object
+      required: [value]
+      properties:
+        value:
+          $ref: '#/components/schemas/ResponseValue'
+        observation:
+          type: string
+          maxLength: 10000
+    Issue13AnswerRecord:
+      type: object
+      required: [itemId, value, answeredAt]
+      properties:
+        itemId: { type: integer, format: int64 }
+        value:
+          $ref: '#/components/schemas/ResponseValue'
+        observation: { type: string, nullable: true }
+        responsibleId: { type: integer, format: int64, nullable: true }
+        responsibleName: { type: string, nullable: true }
+        answeredAt: { type: string, format: date-time }
+    Issue13Assessment:
+      type: object
+      required: [assessment, answers]
+      properties:
+        assessment:
+          $ref: '#/components/schemas/Issue13AssessmentRecord'
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Issue13AnswerRecord'
+    AssessmentReopenRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          description: Motivo de la reapertura, conservado para auditoría.
+    StandardRef:
+      type: object
+      required: [id, code, title]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        title:
+          type: string
+    AssessmentCounts:
+      type: object
+      required:
+        [totalItems, answeredItems, applicableItems, evaluatedApplicableItems, c, p, nc, na]
+      properties:
+        totalItems:
+          type: integer
+          minimum: 0
+        answeredItems:
+          type: integer
+          minimum: 0
+        applicableItems:
+          type: integer
+          minimum: 0
+        evaluatedApplicableItems:
+          type: integer
+          minimum: 0
+        c:
+          type: integer
+          minimum: 0
+        p:
+          type: integer
+          minimum: 0
+        nc:
+          type: integer
+          minimum: 0
+        na:
+          type: integer
+          minimum: 0
+    AssessmentSummary:
+      type: object
+      required:
+        [id, organization, standard, evaluator, status, percentage, state, startedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        organization:
+          $ref: '#/components/schemas/OrganizationRef'
+        standard:
+          $ref: '#/components/schemas/StandardRef'
+        evaluator:
+          $ref: '#/components/schemas/UserRef'
+        status:
+          $ref: '#/components/schemas/AssessmentStatus'
+        percentage:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: |
+            Valor exacto sin redondear cuando existen ítems aplicables. La interfaz lo muestra con
+            un decimal. Si todos los ítems son `NA`, es nulo y `state` es
+            `SIN_ITEMS_APLICABLES`; ese resultado no se promedia en el tablero.
+        state:
+          $ref: '#/components/schemas/ComplianceState'
+        startedAt:
+          type: string
+          format: date-time
+        finalizedAt:
+          type: string
+          format: date-time
+          nullable: true
+    AssessmentDetail:
+      allOf:
+        - $ref: '#/components/schemas/AssessmentSummary'
+        - type: object
+          required:
+            [counts, standardCodeSnapshot, standardTitleSnapshot, version]
+          properties:
+            counts:
+              $ref: '#/components/schemas/AssessmentCounts'
+            standardCodeSnapshot:
+              type: string
+            standardTitleSnapshot:
+              type: string
+            reopenedAt:
+              type: string
+              format: date-time
+              nullable: true
+              description: Última fecha de reapertura; nula si nunca se reabrió.
+            reopenedBy:
+              $ref: '#/components/schemas/UserRef'
+            reopenReason:
+              type: string
+              nullable: true
+              description: Motivo registrado en la última reapertura.
+            version:
+              type: integer
+              format: int64
+    AssessmentPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/AssessmentSummary'
+    ResponseUpsertRequest:
+      type: object
+      required: [value]
+      properties:
+        value:
+          $ref: '#/components/schemas/ResponseValue'
+        observation:
+          type: string
+          maxLength: 2000
+        responsiblePerson:
+          type: string
+          maxLength: 150
+        evaluatedOn:
+          type: string
+          format: date
+        version:
+          type: integer
+          format: int64
+          description: Versión leída de la respuesta, para bloqueo optimista.
+    ImprovementActionRequest:
+      type: object
+      required: [description]
+      properties:
+        description:
+          type: string
+          maxLength: 2000
+        responsible:
+          type: string
+          maxLength: 150
+        dueDate:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/ActionStatus'
+    ImprovementAction:
+      type: object
+      properties:
+        description:
+          type: string
+        responsible:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          $ref: '#/components/schemas/NullableActionStatus'
+    NullableImprovementAction:
+      type: object
+      nullable: true
+      allOf:
+        - $ref: '#/components/schemas/ImprovementAction'
+    EvidenceLinkRequest:
+      type: object
+      required: [description, url]
+      properties:
+        description:
+          type: string
+          maxLength: 500
+        url:
+          type: string
+          format: uri
+    EvidenceUploadRequest:
+      type: object
+      required: [file]
+      properties:
+        description:
+          type: string
+          maxLength: 500
+        file:
+          type: string
+          format: binary
+    Evidence:
+      type: object
+      required: [id, type, description, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        type:
+          $ref: '#/components/schemas/EvidenceType'
+        description:
+          type: string
+        url:
+          type: string
+          format: uri
+          nullable: true
+        originalFilename:
+          type: string
+          nullable: true
+        mimeType:
+          type: string
+          nullable: true
+        sizeBytes:
+          type: integer
+          format: int64
+          nullable: true
+        downloadUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    Response:
+      type: object
+      required: [id, itemId, itemCode, value, version, updatedAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        version:
+          type: integer
+          format: int64
+        itemId:
+          type: integer
+          format: int64
+        itemCode:
+          type: string
+        sectionCode:
+          type: string
+        value:
+          $ref: '#/components/schemas/ResponseValue'
+        observation:
+          type: string
+          nullable: true
+        responsiblePerson:
+          type: string
+          nullable: true
+        evaluatedOn:
+          type: string
+          format: date
+          nullable: true
+        improvementAction:
+          $ref: '#/components/schemas/NullableImprovementAction'
+        evidences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        updatedAt:
+          type: string
+          format: date-time
+    ResponseList:
+      type: object
+      required: [assessmentId, responses]
+      properties:
+        assessmentId:
+          type: integer
+          format: int64
+        responses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Response'
+    SectionMetric:
+      type: object
+      required:
+        [sectionId, sectionCode, sectionName, percentage, state, c, p, nc, na]
+      properties:
+        sectionId:
+          type: integer
+          format: int64
+        sectionCode:
+          type: string
+        sectionName:
+          type: string
+        percentage:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: |
+            Valor exacto sin redondear; la interfaz lo muestra con un decimal. Es nulo cuando
+            todos los ítems respondidos de la sección son `NA`.
+        state:
+          $ref: '#/components/schemas/ComplianceState'
+        c:
+          type: integer
+        p:
+          type: integer
+        nc:
+          type: integer
+        na:
+          type: integer
+        applicableItems:
+          type: integer
+        evaluatedApplicableItems:
+          type: integer
+    Gap:
+      type: object
+      required: [itemId, itemCode, sectionCode, statement, value]
+      properties:
+        itemId:
+          type: integer
+          format: int64
+        itemCode:
+          type: string
+        sectionCode:
+          type: string
+        statement:
+          type: string
+        value:
+          type: string
+          enum: [P, NC]
+        observation:
+          type: string
+          nullable: true
+        improvementAction:
+          $ref: '#/components/schemas/NullableImprovementAction'
+    GapList:
+      type: object
+      required: [assessmentId, gaps]
+      properties:
+        assessmentId:
+          type: integer
+          format: int64
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gap'
+    MetricsResponse:
+      type: object
+      required: [assessmentId, percentage, state, counts, bySection, gaps]
+      properties:
+        assessmentId:
+          type: integer
+          format: int64
+        percentage:
+          type: number
+          format: double
+          nullable: true
+          minimum: 0
+          maximum: 100
+          description: |
+            Valor exacto sin redondear. La interfaz lo muestra con un decimal y el estado se
+            asigna sobre este valor exacto. Si no hay respuestas devuelve `0`; si todos los
+            ítems respondidos son `NA`, devuelve `null` y el estado es
+            `SIN_ITEMS_APLICABLES`.
+        state:
+          $ref: '#/components/schemas/ComplianceState'
+        counts:
+          $ref: '#/components/schemas/AssessmentCounts'
+        bySection:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionMetric'
+        gaps:
+          type: array
+          items:
+            $ref: '#/components/schemas/Gap'
+    TrendPoint:
+      type: object
+      required: [assessmentId, date, percentage, state]
+      properties:
+        assessmentId:
+          type: integer
+          format: int64
+        date:
+          type: string
+          format: date
+        percentage:
+          type: number
+          format: double
+          nullable: true
+          description: |
+            Valor exacto sin redondear; la interfaz lo muestra con un decimal. Es nulo para una
+            evaluación `SIN_ITEMS_APLICABLES`.
+        state:
+          $ref: '#/components/schemas/ComplianceState'
+    DashboardStandard:
+      type: object
+      required: [standard, trend]
+      properties:
+        standard:
+          $ref: '#/components/schemas/StandardRef'
+        latestAssessmentId:
+          type: integer
+          format: int64
+          nullable: true
+        percentage:
+          type: number
+          format: double
+          nullable: true
+          description: |
+            Nulo si la organización aún no tiene evaluación para la norma o si la última
+            evaluación es `SIN_ITEMS_APLICABLES`. Si existe un porcentaje, es el valor exacto
+            sin redondear; la interfaz lo muestra con un decimal. Las evaluaciones sin ítems
+            aplicables no se incluyen en los promedios.
+        state:
+          $ref: '#/components/schemas/NullableComplianceState'
+        counts:
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/AssessmentCounts'
+        finalizedAt:
+          type: string
+          format: date-time
+          nullable: true
+        trend:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendPoint'
+    DashboardResponse:
+      type: object
+      required: [organization, generatedAt, standards]
+      properties:
+        organization:
+          $ref: '#/components/schemas/OrganizationRef'
+        generatedAt:
+          type: string
+          format: date-time
+        standards:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardStandard'
+    FamilyUpsertRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+          maxLength: 4000
+        sortOrder:
+          type: integer
+          minimum: 0
+    StandardUpsertRequest:
+      type: object
+      required:
+        [familyId, code, title, edition, documentType, accessType, sourceCitation, sourceStatus]
+      properties:
+        familyId:
+          type: integer
+          format: int64
+        code:
+          type: string
+          maxLength: 30
+        title:
+          type: string
+          maxLength: 300
+        edition:
+          type: string
+          maxLength: 40
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        audience:
+          type: string
+          maxLength: 300
+        purpose:
+          type: string
+          maxLength: 4000
+        introduction:
+          type: string
+          maxLength: 8000
+        contentSummary:
+          type: string
+          maxLength: 8000
+        officialUrl:
+          type: string
+          format: uri
+          nullable: true
+        accessType:
+          $ref: '#/components/schemas/AccessType'
+        sourceCitation:
+          type: string
+          maxLength: 1000
+        sourceStatus:
+          $ref: '#/components/schemas/SourceStatus'
+        sourceVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sortOrder:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+          default: true
+    SectionUpsertRequest:
+      type: object
+      required: [code, name, sortOrder]
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        sortOrder:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+          default: true
+    ItemUpsertRequest:
+      type: object
+      required: [code, statement, sortOrder]
+      properties:
+        code:
+          type: string
+          maxLength: 40
+        statement:
+          type: string
+          maxLength: 4000
+        expectedEvidence:
+          type: string
+          maxLength: 2000
+        responsibleRole:
+          type: string
+          maxLength: 80
+        sortOrder:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+          default: true
+    UserCreateRequest:
+      type: object
+      required: [fullName, email, password, role]
+      properties:
+        fullName:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+        role:
+          $ref: '#/components/schemas/UserRole'
+    UserUpdateRequest:
+      type: object
+      required: [fullName, email, role]
+      properties:
+        fullName:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        role:
+          $ref: '#/components/schemas/UserRole'
+        newPassword:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          nullable: true
+        active:
+          type: boolean
+    UserStatusRequest:
+      type: object
+      required: [active]
+      properties:
+        active:
+          type: boolean
+    UserPage:
+      allOf:
+        - $ref: '#/components/schemas/PageMeta'
+        - type: object
+          required: [content]
+          properties:
+            content:
+              type: array
+              items:
+                $ref: '#/components/schemas/UserDetail'

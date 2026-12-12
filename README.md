@@ -33,8 +33,39 @@ La pila técnica confirmada para el proyecto es **React + Spring Boot + PostgreS
 issue [#36](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36).
 
 El Sprint 1 entregó la documentación de inicio, arquitectura, requisitos, modelo
-de datos, riesgos y planificación de pruebas. La implementación de los módulos
-comienza en el Sprint 2; todavía no hay resultados de pruebas de software.
+de datos, riesgos y planificación de pruebas. El Sprint 2 inicia la plataforma
+base y los módulos obligatorios; los resultados de pruebas se publicarán solo
+cuando existan evidencias reproducibles.
+
+## Inicio local del Sprint 2
+
+Requisitos: JDK 21 (incluido `javac`), Node.js compatible con `frontend/package.json`,
+Docker y Docker Compose. No se necesita ejecutar Docker con `sudo` si la cuenta ya
+pertenece al grupo autorizado.
+
+```bash
+# Desde la raíz del repositorio
+cp deploy/.env.example deploy/.env
+# Editar SOLO deploy/.env: contraseñas de PostgreSQL y AUTH_JWT_SECRET.
+# Para generar el secreto JWT local: openssl rand -hex 32
+# No subir los valores generados a Git.
+docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build
+```
+
+`AUTH_JWT_SECRET` es obligatorio; no existe un secreto de producción por defecto.
+Para probar cuentas sintéticas se puede activar explícitamente `AUTH_DEMO_ENABLED`
+y proporcionar `AUTH_DEMO_PASSWORD` según la guía del backend. En producción deben
+estar desactivadas. `AUTH_REFRESH_COOKIE_SECURE=false` se limita al desarrollo por
+HTTP; en despliegue HTTPS usar `true`.
+
+El frontend usa `/api/v1` a través de Nginx; las rutas SPA admiten recarga directa.
+El healthcheck del backend se publica en `http://localhost:8080/actuator/health`.
+Para desarrollo nativo, consultar [backend/README.md](backend/README.md) y
+[frontend/README.md](frontend/README.md), incluyendo variables y proxy local.
+
+Consultar [dependencias del Sprint 2](docs/coordination/SPRINT-2-DEPENDENCIAS.md)
+antes de asignar tareas. Una implementación en una rama pendiente de revisión no
+significa que sus dependientes estén desbloqueadas en `develop`.
 
 ## Evidencias de Sprint 1
 
@@ -55,3 +86,8 @@ Los artefactos se integraron mediante los pull requests
 [#33](https://github.com/Tenkenoz/ISO-Guia-29110/pull/33),
 [#34](https://github.com/Tenkenoz/ISO-Guia-29110/pull/34) y
 [#35](https://github.com/Tenkenoz/ISO-Guia-29110/pull/35).
+
+## Evidencias de Sprint 2
+
+- [DIS-01 — Diseño físico de la base de datos](docs/evidencias-iso29110/DIS-01-modelo-fisico.md)
+- [CAT-01 — Catálogo inicial ISO/IEC 29110](docs/evidencias-iso29110/CAT-01-catalogo-iso29110.md)
