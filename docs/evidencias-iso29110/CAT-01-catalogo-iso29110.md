@@ -157,14 +157,16 @@ Resultado del 9 de diciembre de 2026: 14 de 14 enlaces correctos; 29110-5-1-1 y 
 
 ### 8.1 Tipos de relación
 
-| Tipo | Significado (origen → destino) |
-|---|---|
-| `COMPLEMENTA` | El origen aporta información que completa al destino. |
-| `SE_BASA_EN` | El origen se construye sobre la estructura o las reglas del destino. |
-| `GUIA_DE` | El origen es la guía de implementación del perfil especificado en el destino. |
-| `AMPLIA` | El origen es el siguiente nivel de la hoja de ruta respecto del destino. |
-| `EVALUA` | El origen orienta la evaluación de procesos frente al destino. |
-| `CERTIFICA` | El origen define la certificación de conformidad con el destino. |
+| Tipo | Significado (origen → destino) | Forma inversa en la ficha del destino |
+|---|---|---|
+| `COMPLEMENTA` | El origen aporta información que completa al destino. | `COMPLEMENTADA_POR` |
+| `SE_BASA_EN` | El origen se construye sobre la estructura o las reglas del destino. | `BASE_DE` |
+| `GUIA_DE` | El origen es la guía de implementación del perfil especificado en el destino. | `GUIADA_POR` |
+| `AMPLIA` | El origen es el siguiente nivel de la hoja de ruta respecto del destino. | `AMPLIADA_POR` |
+| `EVALUA` | El origen orienta la evaluación de procesos frente al destino. | `EVALUADA_POR` |
+| `CERTIFICA` | El origen define la certificación de conformidad con el destino. | `CERTIFICADA_POR` |
+
+La base de datos y el mapa guardan cada relación una sola vez, en sentido origen → destino. La ficha (`GET /api/v1/standards/{standardId}`) muestra las relaciones de la norma en ambos sentidos: las salientes con el tipo directo y las entrantes con la forma inversa, para que siempre se lean desde la norma consultada (p. ej., la ficha de 4-1 muestra «`GUIADA_POR` 29110-5-1-2»). Las formas inversas sólo existen en la API.
 
 ### 8.2 Relaciones cargadas
 

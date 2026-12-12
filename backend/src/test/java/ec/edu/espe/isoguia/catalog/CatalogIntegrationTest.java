@@ -19,8 +19,9 @@ class CatalogIntegrationTest {
     @Autowired JdbcTemplate db;
 
     @BeforeEach void seed() {
-        db.update("INSERT INTO familia VALUES (1,'Familia A','Descripción')");
-        db.update("INSERT INTO norma VALUES (1,1,'A-1','Primera','2024','GUIA','GRATUITO','Propósito singular','Introducción','https://example.org',TRUE),(2,1,'A-2','Segunda','2023','PERFIL','PAGO','Otro','Introducción','https://example.org',TRUE),(3,1,'A-3','Inactiva','2020','GUIA','PAGO','Otro','Introducción','https://example.org',FALSE)");
+        db.update("INSERT INTO familia(id,codigo,nombre,descripcion) VALUES (1,'FAM-A','Familia A','Descripción')");
+        db.update("INSERT INTO norma(id,familia_id,codigo,titulo,edicion,tipo,tipo_acceso,proposito,introduccion,enlace_oficial,activo) VALUES (1,1,'A-1','Primera','2024','GUIA','GRATUITO','Propósito singular','Introducción','https://example.org',TRUE),(2,1,'A-2','Segunda','2023','PERFIL','PAGO','Otro','Introducción','https://example.org',TRUE),(3,1,'A-3','Inactiva','2020','GUIA','PAGO','Otro','Introducción','https://example.org',FALSE)");
+        db.update("UPDATE norma SET estado_fuente='VERIFICADO', fuente_verificada_en=TIMESTAMP WITH TIME ZONE '2026-12-09 18:24:00+00' WHERE id=1");
         db.update("INSERT INTO relacion_norma VALUES (1,2,'COMPLEMENTA'),(1,3,'OCULTA')");
         db.update("INSERT INTO apartado VALUES (10,1,'GP','Apartado demo',1,TRUE)");
         db.update("INSERT INTO item_verificacion VALUES (100,10,'GP.1','Ítem persistido de prueba','Producto','GP',1,TRUE)");
@@ -32,7 +33,11 @@ class CatalogIntegrationTest {
     @Test void normasFiltradasYPaginadas() throws Exception {
         mvc.perform(get("/api/v1/standards").param("q", "singular").param("familyId", "1").param("documentType", "GUIA").param("accessType", "GRATUITO").param("size", "1")).andExpect(status().isOk())
             .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].code").value("A-1"))
-            .andExpect(jsonPath("$.content[0].sourceStatus").value("PENDIENTE"));
+            .andExpect(jsonPath("$.content[0].sourceStatus").value("VERIFICADO"))
+            .andExpect(jsonPath("$.content[0].sourceVerifiedAt").value("2026-12-09T18:24:00Z"))
+            .andExpect(jsonPath("$.content[0].family.code").value("FAM-A"));
+        mvc.perform(get("/api/v1/standards").param("sort", "sourceStatus,desc")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.content[0].code").value("A-1")).andExpect(jsonPath("$.content[1].sourceStatus").value("PENDIENTE"));
         mvc.perform(get("/api/v1/standards").param("page", "1").param("size", "1").param("sort", "code,asc")).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2)).andExpect(jsonPath("$.content[0].code").value("A-2"));
         mvc.perform(get("/api/v1/standards").param("size", "101")).andExpect(status().isBadRequest());
     }
@@ -43,7 +48,7 @@ class CatalogIntegrationTest {
     }
     @Test void familiasPublicasDesdeBase() throws Exception {
         mvc.perform(get("/api/v1/families")).andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].code").value("FAMILIA-1"));
+            .andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].code").value("FAM-A"));
     }
     @Test void checklistPublicoAgrupaApartadosEItemsEnOrden() throws Exception {
         mvc.perform(get("/api/v1/standards/1/checklist")).andExpect(status().isOk())
