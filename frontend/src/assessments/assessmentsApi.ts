@@ -2,9 +2,11 @@ import { apiFetch } from '../auth/apiClient'
 import type { StandardPage } from '../library/libraryApi'
 import type { OrganizationPage } from '../organizations/organizationsApi'
 
+// FINALIZADA: resultado congelado y solo lectura hasta una reapertura auditada (RF-14).
+export type AssessmentStatus = 'EN_PROGRESO' | 'FINALIZADA'
 export interface ChecklistItem { id: number; code: string; statement: string; expectedProduct: string | null; responsibleRole: string | null; order: number }
 export interface ChecklistSection { id: number; code: string; name: string; order: number; items: ChecklistItem[] }
-export interface AssessmentRecord { id: number; organizationId: number; organizationName: string; standardId: number; standardCode: string; standardTitle: string; evaluatorId: number; evaluatorName: string; startedAt: string }
+export interface AssessmentRecord { id: number; organizationId: number; organizationName: string; standardId: number; standardCode: string; standardTitle: string; evaluatorId: number; evaluatorName: string; startedAt: string; status: AssessmentStatus; finalizedAt: string | null }
 export interface AnswerRecord { itemId: number; value: 'C' | 'P' | 'NC' | 'NA'; observation: string | null; responsibleId: number | null; responsibleName: string | null; answeredAt: string }
 export interface AssessmentDetail { assessment: AssessmentRecord; answers: AnswerRecord[] }
 
@@ -25,3 +27,5 @@ export const getChecklist = (standardId: number) => json<ChecklistSection[]>(`/s
 export const getAssessment = (id: number) => json<AssessmentDetail>(`/assessments/${id}`)
 export const createAssessment = (organizationId: number, standardId: number) => json<AssessmentRecord>('/assessments', { method: 'POST', body: JSON.stringify({ organizationId, standardId }) })
 export const saveAnswer = (assessmentId: number, itemId: number, value: AnswerRecord['value'], observation: string) => json<AssessmentDetail>(`/assessments/${assessmentId}/responses/${itemId}`, { method: 'PUT', body: JSON.stringify({ value, observation }) })
+export const finalizeAssessment = (id: number) => json<AssessmentRecord>(`/assessments/${id}/finalize`, { method: 'POST' })
+export const reopenAssessment = (id: number, reason: string) => json<AssessmentRecord>(`/assessments/${id}/reopen`, { method: 'POST', body: JSON.stringify({ reason }) })
