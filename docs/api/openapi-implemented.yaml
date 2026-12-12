@@ -14,8 +14,11 @@ info:
     - Errores: `application/problem+json` (RFC 7807).
     - Paginación: `page` base 0, `size` entre 1 y 100.
     - Fechas: ISO 8601; fechas de negocio `date`, marcas de tiempo `date-time`.
-    - Evaluación: esta entrega persiste respuestas y observaciones, sin calcular resultados
-      ni ofrecer finalización, evidencias, acciones de mejora o informes.
+    - Evaluación: persiste respuestas y observaciones; métricas, tablero e informes (#17);
+      finalización con resultado congelado, reapertura auditada, historial y comparación
+      (#15, RF-14). La edición de evidencias y acciones de mejora sigue pendiente.
+    - Fechas visibles: la interfaz y los informes muestran `America/Guayaquil`
+      (`dd/MM/yyyy HH:mm`); la API conserva instantes UTC.
   contact:
     name: Grupo 1 — Aseguramiento de la Calidad del Software
     url: https://github.com/Tenkenoz/ISO-Guia-29110
@@ -471,6 +474,163 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /assessments/{assessmentId}/finalize:
+    post:
+      tags: [Evaluaciones]
+      summary: Finalizar una evaluación y congelar su resultado
+      description: |
+        Exige todos los ítems activos respondidos. Guarda en la evaluación el porcentaje, el
+        estado y los conteos calculados en ese momento (REQ-01 RN-08). Desde entonces la
+        evaluación es de solo lectura (`PUT .../responses/{itemId}` responde 409) y métricas,
+        tablero, informes e historial usan ese resultado aunque cambie el checklist.
+        Administrador o evaluador propietario.
+      operationId: finalizeAssessment
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+      responses:
+        '200':
+          description: Evaluación finalizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue13AssessmentRecord'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Ya finalizada, ítems pendientes («Faltan N ítems por responder antes de finalizar») o norma sin ítems activos.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /assessments/{assessmentId}/reopen:
+    post:
+      tags: [Evaluaciones]
+      summary: Reabrir una evaluación finalizada
+      description: |
+        Administrador o evaluador propietario, con motivo obligatorio. Antes de limpiar el
+        resultado congelado se copia a `evaluacion_reapertura` (V5) con quién, cuándo y por qué,
+        de modo que el resultado anterior sigue consultable en el historial. La evaluación vuelve
+        a `EN_PROGRESO` y se congela de nuevo al finalizar.
+      operationId: reopenAssessment
+      x-required-roles: [ADMINISTRADOR, EVALUADOR]
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssessmentReopenRequest'
+            example:
+              reason: Corregir la respuesta del ítem PM.1 tras la revisión.
+      responses:
+        '200':
+          description: Evaluación reabierta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Issue13AssessmentRecord'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /assessments/history:
+    get:
+      tags: [Evaluaciones]
+      summary: Historial de evaluaciones (RF-14)
+      description: |
+        Evaluaciones de la más reciente a la más antigua (máximo 200). Las finalizadas devuelven
+        el resultado congelado (`frozen: true`); las que siguen en curso, el cálculo sobre el
+        checklist activo. `from` y `to` son días en hora de Ecuador e incluyen ambos extremos.
+        Administrador y consultor consultan todo; el evaluador, solo sus evaluaciones.
+      operationId: listAssessmentHistory
+      x-required-roles: [ADMINISTRADOR, EVALUADOR, CONSULTOR]
+      parameters:
+        - name: organizationId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: standardId
+          in: query
+          schema: { type: integer, format: int64 }
+        - name: status
+          in: query
+          schema: { type: string, enum: [EN_PROGRESO, FINALIZADA] }
+        - name: from
+          in: query
+          description: Día inicial (hora de Ecuador).
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Día final incluido (hora de Ecuador).
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Entradas del historial.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+        '400':
+          description: '`from` posterior a `to` o `status` no válido.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /assessments/compare:
+    get:
+      tags: [Evaluaciones]
+      summary: Comparar dos evaluaciones (RF-14)
+      description: |
+        Ambas deben ser de la misma organización y norma y visibles para el usuario.
+        `percentageDifference` = destino − base en puntos porcentuales; `trend` es MEJORA,
+        RETROCESO o SIN_CAMBIO (nulo si alguna no tiene ítems aplicables).
+      operationId: compareAssessments
+      x-required-roles: [ADMINISTRADOR, EVALUADOR, CONSULTOR]
+      parameters:
+        - name: baseId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+        - name: targetId
+          in: query
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200':
+          description: Comparación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentComparison'
+        '400':
+          description: Misma evaluación dos veces, u organización o norma distintas.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /assessments/{assessmentId}/metrics:
     get:
       tags: [Métricas y tablero]
@@ -1217,7 +1377,7 @@ components:
           format: int64
     Issue13AssessmentRecord:
       type: object
-      required: [id, organizationId, organizationName, standardId, standardCode, standardTitle, evaluatorId, evaluatorName, startedAt]
+      required: [id, organizationId, organizationName, standardId, standardCode, standardTitle, evaluatorId, evaluatorName, startedAt, status, finalizedAt]
       properties:
         id: { type: integer, format: int64 }
         organizationId: { type: integer, format: int64 }
@@ -1228,6 +1388,11 @@ components:
         evaluatorId: { type: integer, format: int64 }
         evaluatorName: { type: string }
         startedAt: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [EN_PROGRESO, FINALIZADA]
+          description: FINALIZADA congela el resultado y deja la evaluación en solo lectura.
+        finalizedAt: { type: string, format: date-time, nullable: true }
     Issue13AnswerUpsertRequest:
       type: object
       required: [value]
@@ -1260,11 +1425,70 @@ components:
             $ref: '#/components/schemas/Issue13AnswerRecord'
     AssessmentReopenRequest:
       type: object
+      required: [reason]
       properties:
         reason:
           type: string
+          minLength: 1
           maxLength: 500
-          description: Motivo de la reapertura, conservado para auditoría.
+          description: Motivo de la reapertura, obligatorio y conservado para auditoría.
+    Reopening:
+      type: object
+      required: [reopenedAt, reopenedById, reopenedByName, reason, previousFinalizedAt, previousPercentage, previousState]
+      properties:
+        reopenedAt: { type: string, format: date-time }
+        reopenedById: { type: integer, format: int64 }
+        reopenedByName: { type: string }
+        reason: { type: string }
+        previousFinalizedAt: { type: string, format: date-time }
+        previousPercentage: { type: number, format: double, nullable: true }
+        previousState:
+          $ref: '#/components/schemas/NullableComplianceState'
+    HistoryEntry:
+      type: object
+      required: [id, organization, standard, evaluatorId, evaluatorName, startedAt, finalizedAt, status, frozen, percentage, state, counts, reopenings]
+      properties:
+        id: { type: integer, format: int64 }
+        organization:
+          $ref: '#/components/schemas/OrganizationRef'
+        standard:
+          $ref: '#/components/schemas/StandardRef'
+        evaluatorId: { type: integer, format: int64 }
+        evaluatorName: { type: string }
+        startedAt: { type: string, format: date-time }
+        finalizedAt: { type: string, format: date-time, nullable: true }
+        status: { type: string, enum: [EN_PROGRESO, FINALIZADA] }
+        frozen:
+          type: boolean
+          description: true si el resultado es el congelado al finalizar; false si se calcula en vivo.
+        percentage: { type: number, format: double, nullable: true }
+        state:
+          $ref: '#/components/schemas/ComplianceState'
+        counts:
+          $ref: '#/components/schemas/AssessmentCounts'
+        reopenings:
+          type: array
+          description: Reaperturas en orden cronológico, con el resultado que se descongeló.
+          items:
+            $ref: '#/components/schemas/Reopening'
+    AssessmentComparison:
+      type: object
+      required: [base, target, percentageDifference, stateChanged, trend]
+      properties:
+        base:
+          $ref: '#/components/schemas/HistoryEntry'
+        target:
+          $ref: '#/components/schemas/HistoryEntry'
+        percentageDifference:
+          type: number
+          format: double
+          nullable: true
+          description: Destino − base, en puntos porcentuales.
+        stateChanged: { type: boolean }
+        trend:
+          type: string
+          nullable: true
+          enum: [MEJORA, RETROCESO, SIN_CAMBIO]
     StandardRef:
       type: object
       required: [id, code, title]

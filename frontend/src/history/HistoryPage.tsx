@@ -10,6 +10,7 @@ import { formatFechaHora } from '../fechas'
 import { compareAssessments, listHistory } from './historyApi'
 import type { Comparison, HistoryEntry, HistoryFilters, Trend } from './historyApi'
 import '../dashboard/dashboard.css'
+import './history.css'
 
 const ETIQUETAS_TENDENCIA: Record<Trend, string> = {
   MEJORA: 'Mejora',
@@ -113,7 +114,7 @@ function PanelComparacion({ comparacion, onCerrar }: { comparacion: Comparison; 
           </tbody>
         </table>
       </div>
-      <p className="tablero-percentage">
+      <p className="historial-diferencia">
         Diferencia: {diferenciaTexto(comparacion.percentageDifference)}
         {comparacion.trend && ` · ${ETIQUETAS_TENDENCIA[comparacion.trend]}`}
       </p>
@@ -275,7 +276,7 @@ export function HistoryPage() {
         {error && <p role="alert">{error}</p>}
         {aviso && <p role="status">{aviso}</p>}
 
-        <form className="tablero-filters" onSubmit={aplicarFiltros} aria-label="Filtros del historial">
+        <form className="tablero-filters historial-filtros" onSubmit={aplicarFiltros} aria-label="Filtros del historial">
           <div className="field">
             <label className="field-label" htmlFor="historial-organizacion">
               Organización
@@ -435,7 +436,7 @@ export function HistoryPage() {
 
         {reabriendo && (
           <form
-            className="library-detail-card"
+            className="library-detail-card historial-reapertura"
             onSubmit={(e) => void confirmarReapertura(e)}
             aria-labelledby="historial-reabrir-titulo"
           >
