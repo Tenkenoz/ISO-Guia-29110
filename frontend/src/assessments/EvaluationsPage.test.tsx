@@ -38,4 +38,21 @@ describe('EvaluationsPage', () => {
     render(<EvaluationsPage />)
     expect(await screen.findByRole('alert')).toHaveTextContent('API no disponible')
   })
+
+  it('no recarga los selectores al aplicar los valores por defecto (regresión)', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([])
+
+    render(<EvaluationsPage />)
+
+    expect(await screen.findByRole('heading', { name: 'Listas de verificación' })).toBeInTheDocument()
+    await waitFor(() => expect(api.listAssessmentOrganizations).toHaveBeenCalledTimes(1))
+    await new Promise((resolver) => setTimeout(resolver, 20))
+    expect(api.listAssessmentOrganizations).toHaveBeenCalledTimes(1)
+    expect(api.listAssessmentStandards).toHaveBeenCalledTimes(1)
+    expect(api.listAssessments).toHaveBeenCalledTimes(1)
+    expect(screen.getByLabelText('Organización')).toHaveValue('4')
+    expect(screen.getByLabelText('Norma')).toHaveValue('7')
+  })
 })

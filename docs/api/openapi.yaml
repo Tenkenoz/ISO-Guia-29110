@@ -774,7 +774,7 @@ paths:
       summary: Calcular el cumplimiento de una evaluación
       description: |
         Devuelve porcentaje, estado, conteos, métricas por apartado y brechas. Si todos los
-        ítems respondidos son `NA`, `percentage` es nulo y `state` es
+        ítems activos son `NA`, `percentage` es nulo y `state` es
         `SIN_ITEMS_APLICABLES`; ese resultado no se incluye en los promedios del tablero.
       operationId: getAssessmentMetrics
       parameters:
@@ -1590,7 +1590,7 @@ components:
       type: string
       description: |
         Estado de cumplimiento. `SIN_ITEMS_APLICABLES` solo aparece cuando todos los ítems
-        respondidos son `NA`; en ese caso `percentage` es nulo y el resultado no entra en los
+        activos son `NA`; en ese caso `percentage` es nulo y el resultado no entra en los
         promedios del tablero.
       enum: [NO_INICIADO, EN_INICIO, EN_PROGRESO, CASI_CONFORME, CONFORME, SIN_ITEMS_APLICABLES]
     NullableComplianceState:
@@ -2271,7 +2271,7 @@ components:
           maximum: 100
           description: |
             Valor exacto sin redondear; la interfaz lo muestra con un decimal. Es nulo cuando
-            todos los ítems respondidos de la sección son `NA`.
+            todos los ítems activos de la sección son `NA`.
         state:
           $ref: '#/components/schemas/ComplianceState'
         c:
@@ -2307,6 +2307,11 @@ components:
           nullable: true
         improvementAction:
           $ref: '#/components/schemas/NullableImprovementAction'
+        actionText:
+          type: string
+          nullable: true
+          description: Texto legado persistido de respuesta.accion_mejora; la gestión estructurada permanece pendiente.
+
     GapList:
       type: object
       required: [assessmentId, gaps]
@@ -2334,7 +2339,7 @@ components:
           description: |
             Valor exacto sin redondear. La interfaz lo muestra con un decimal y el estado se
             asigna sobre este valor exacto. Si no hay respuestas devuelve `0`; si todos los
-            ítems respondidos son `NA`, devuelve `null` y el estado es
+            ítems activos son `NA`, devuelve `null` y el estado es
             `SIN_ITEMS_APLICABLES`.
         state:
           $ref: '#/components/schemas/ComplianceState'

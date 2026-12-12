@@ -12,9 +12,11 @@ import { StandardPartPage } from './library/StandardPartPage'
 import { NoAutorizadoPage } from './pages/NoAutorizadoPage'
 import { NoEncontradaPage } from './pages/NoEncontradaPage'
 import { EvaluationsPage } from './assessments/EvaluationsPage'
+import { DashboardPage } from './dashboard/DashboardPage'
 
 const moduloBiblioteca = MODULOS.find((modulo) => modulo.ruta === '/biblioteca')
 const moduloEvaluaciones = MODULOS.find((modulo) => modulo.ruta === '/evaluaciones')
+const moduloTablero = MODULOS.find((modulo) => modulo.ruta === '/tablero')
 
 export default function App() {
   return (
@@ -38,7 +40,11 @@ export default function App() {
                 <Route path="/biblioteca/:codigo" element={<StandardPartPage />} />
               </Route>
 
-              {MODULOS.filter((modulo) => !['/biblioteca', '/evaluaciones'].includes(modulo.ruta)).map((modulo) => (
+              <Route element={<ProtectedRoute roles={moduloTablero?.roles} />}>
+                <Route path="/tablero" element={<DashboardPage />} />
+              </Route>
+
+              {MODULOS.filter((modulo) => !['/biblioteca', '/evaluaciones', '/tablero'].includes(modulo.ruta)).map((modulo) => (
                 <Route key={modulo.ruta} element={<ProtectedRoute roles={modulo.roles} />}>
                   <Route
                     path={modulo.ruta}

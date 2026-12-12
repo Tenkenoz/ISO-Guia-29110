@@ -26,12 +26,12 @@ export function EvaluationsPage() {
     try {
       const [orgs, docs, records] = await Promise.all([listAssessmentOrganizations(), listAssessmentStandards(), listAssessments()])
       setOrganizations(orgs); setStandards(docs); setAssessments(records)
-      if (!organizationId && orgs.content[0]) setOrganizationId(String(orgs.content[0].id))
+      if (orgs.content[0]) setOrganizationId(actual => actual || String(orgs.content[0].id))
       const defaultStandard = docs.content.find(s => s.code === '29110-5-1-2') ?? docs.content[0]
-      if (!standardId && defaultStandard) setStandardId(String(defaultStandard.id))
+      if (defaultStandard) setStandardId(actual => actual || String(defaultStandard.id))
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudieron cargar las evaluaciones') }
     finally { setLoading(false) }
-  }, [organizationId, standardId])
+  }, [])
   useEffect(() => { void load() }, [load, retry])
 
   async function openAssessment(record: AssessmentRecord) {

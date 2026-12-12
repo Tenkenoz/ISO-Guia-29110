@@ -75,6 +75,17 @@ public class SecurityConfig {
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/organizations/*")
                         .hasRole("ADMINISTRADOR")
+                        // Métricas y brechas: consulta para los tres roles; el servicio
+                        // restringe al evaluador a sus propias evaluaciones.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/assessments/*/metrics",
+                                "/api/v1/assessments/*/gaps")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR", "CONSULTOR")
+                        // Exportación: el consultor no puede exportar.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assessments/*/report")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/dashboard")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR", "CONSULTOR")
                         .requestMatchers("/api/v1/assessments", "/api/v1/assessments/**")
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .anyRequest().denyAll())

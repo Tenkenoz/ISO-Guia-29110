@@ -471,6 +471,131 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /assessments/{assessmentId}/metrics:
+    get:
+      tags: [Métricas y tablero]
+      summary: Calcular el cumplimiento de una evaluación
+      description: |
+        Devuelve porcentaje, estado, conteos, métricas por apartado y brechas. Si todos los
+        ítems activos son `NA`, `percentage` es nulo y `state` es
+        `SIN_ITEMS_APLICABLES`; ese resultado no se incluye en los promedios del tablero.
+      operationId: getAssessmentMetrics
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+      responses:
+        '200':
+          description: Métricas de la evaluación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /assessments/{assessmentId}/gaps:
+    get:
+      tags: [Métricas y tablero]
+      summary: Listar brechas de una evaluación
+      description: Devuelve los ítems P y NC con su acción de mejora.
+      operationId: listGaps
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+      responses:
+        '200':
+          description: Brechas de la evaluación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GapList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /dashboard:
+    get:
+      tags: [Métricas y tablero]
+      summary: Obtener el tablero por organización
+      description: Resume la última evaluación por norma y la tendencia histórica de la organización.
+      operationId: getDashboard
+      parameters:
+        - name: organizationId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: standardId
+          in: query
+          required: false
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Tablero de la organización.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /assessments/{assessmentId}/report:
+    get:
+      tags: [Reportes]
+      summary: Exportar el reporte de una evaluación
+      description: |
+        Genera un PDF o XLSX con contexto, métricas, brechas, acciones y resumen de evidencias.
+        No modifica la evaluación. Si el estado es `SIN_ITEMS_APLICABLES`, el reporte muestra
+        «Sin ítems aplicables» y no presenta un porcentaje.
+      operationId: exportAssessmentReport
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - name: format
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [pdf, xlsx]
+      responses:
+        '200':
+          description: Reporte generado.
+          headers:
+            Content-Disposition:
+              description: Nombre del archivo generado.
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -694,7 +819,7 @@ components:
       type: string
       description: |
         Estado de cumplimiento. `SIN_ITEMS_APLICABLES` solo aparece cuando todos los ítems
-        respondidos son `NA`; en ese caso `percentage` es nulo y el resultado no entra en los
+        activos son `NA`; en ese caso `percentage` es nulo y el resultado no entra en los
         promedios del tablero.
       enum: [NO_INICIADO, EN_INICIO, EN_PROGRESO, CASI_CONFORME, CONFORME, SIN_ITEMS_APLICABLES]
     NullableComplianceState:
@@ -1425,7 +1550,7 @@ components:
           maximum: 100
           description: |
             Valor exacto sin redondear; la interfaz lo muestra con un decimal. Es nulo cuando
-            todos los ítems respondidos de la sección son `NA`.
+            todos los ítems activos de la sección son `NA`.
         state:
           $ref: '#/components/schemas/ComplianceState'
         c:
@@ -1461,6 +1586,11 @@ components:
           nullable: true
         improvementAction:
           $ref: '#/components/schemas/NullableImprovementAction'
+        actionText:
+          type: string
+          nullable: true
+          description: Texto legado persistido de respuesta.accion_mejora; la gestión estructurada permanece pendiente.
+
     GapList:
       type: object
       required: [assessmentId, gaps]
@@ -1488,7 +1618,7 @@ components:
           description: |
             Valor exacto sin redondear. La interfaz lo muestra con un decimal y el estado se
             asigna sobre este valor exacto. Si no hay respuestas devuelve `0`; si todos los
-            ítems respondidos son `NA`, devuelve `null` y el estado es
+            ítems activos son `NA`, devuelve `null` y el estado es
             `SIN_ITEMS_APLICABLES`.
         state:
           $ref: '#/components/schemas/ComplianceState'
