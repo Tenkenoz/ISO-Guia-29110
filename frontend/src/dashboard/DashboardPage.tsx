@@ -19,25 +19,9 @@ import type {
   MetricsResponse,
   TableroOptions,
 } from './dashboardApi'
+import { diaTexto, estadoTexto, porcentajeTexto } from './cumplimiento'
+import { formatFechaHora } from '../fechas'
 import './dashboard.css'
-
-const ETIQUETAS_ESTADO: Record<ComplianceState, string> = {
-  NO_INICIADO: 'No iniciado',
-  EN_INICIO: 'En inicio',
-  EN_PROGRESO: 'En progreso',
-  CASI_CONFORME: 'Casi conforme',
-  CONFORME: 'Conforme',
-  SIN_ITEMS_APLICABLES: 'Sin ítems aplicables',
-}
-
-function estadoTexto(estado: ComplianceState | null): string {
-  return estado ? ETIQUETAS_ESTADO[estado] : 'Sin evaluación'
-}
-
-function porcentajeTexto(porcentaje: number | null, estado: ComplianceState | null): string {
-  if (porcentaje === null || estado === 'SIN_ITEMS_APLICABLES') return 'Sin ítems aplicables'
-  return `${porcentaje.toFixed(1)} %`
-}
 
 function conteosTexto(conteos: AssessmentCounts | null): string {
   if (!conteos) return 'Sin conteos'
@@ -121,7 +105,7 @@ function TarjetaNorma({
           <p className="tablero-counts">{conteosTexto(fila.counts)}</p>
           <p className="tablero-meta">
             Última evaluación #{latestAssessmentId}
-            {fila.finalizedAt ? ` · Finalizada ${new Date(fila.finalizedAt).toLocaleString()}` : ''}
+            {fila.finalizedAt ? ` · Finalizada ${formatFechaHora(fila.finalizedAt)}` : ''}
           </p>
           <div className="tablero-actions">
             <button
@@ -166,7 +150,7 @@ function TarjetaNorma({
           <ul aria-label={`Tendencia de ${standard.code}`}>
             {fila.trend.map((punto) => (
               <li key={punto.assessmentId}>
-                <span>{punto.date}</span>
+                <span>{diaTexto(punto.date)}</span>
                 <strong>{porcentajeTexto(punto.percentage, punto.state)}</strong>
                 <span>{estadoTexto(punto.state)}</span>
               </li>
@@ -455,7 +439,8 @@ export function DashboardPage() {
         <p className="tablero-demo" role="note">
           DEMO: el contenido de lista de verificación es sintético y limitado. Los datos de
           métricas provienen del servidor; este tablero no certifica cumplimiento académico.
-          La edición de acciones, evidencias y el cierre definitivo del historial están pendientes.
+          Las evaluaciones finalizadas muestran su resultado congelado; el historial y la comparación
+          están en el módulo Historial. Acciones y evidencias siguen en modo lectura.
         </p>
 
         {loadingOptions && <p role="status">Cargando filtros del tablero…</p>}
@@ -517,7 +502,7 @@ export function DashboardPage() {
         {dashboard && !loadingDashboard && (
           <>
             <p className="tablero-generated">
-              Datos generados por el servidor: {new Date(dashboard.generatedAt).toLocaleString()}
+              Datos generados por el servidor: {formatFechaHora(dashboard.generatedAt)} (hora de Ecuador)
             </p>
             {dashboard.standards.length === 0 ? (
               <p className="tablero-empty">No hay normas activas para esta organización.</p>

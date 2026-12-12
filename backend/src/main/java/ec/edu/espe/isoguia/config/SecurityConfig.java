@@ -77,9 +77,12 @@ public class SecurityConfig {
                         .hasRole("ADMINISTRADOR")
                         // Métricas y brechas: consulta para los tres roles; el servicio
                         // restringe al evaluador a sus propias evaluaciones.
+                        // Historial y comparación (RF-14): misma regla de consulta.
                         .requestMatchers(HttpMethod.GET,
                                 "/api/v1/assessments/*/metrics",
-                                "/api/v1/assessments/*/gaps")
+                                "/api/v1/assessments/*/gaps",
+                                "/api/v1/assessments/history",
+                                "/api/v1/assessments/compare")
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR", "CONSULTOR")
                         // Exportación: el consultor no puede exportar.
                         .requestMatchers(HttpMethod.GET, "/api/v1/assessments/*/report")

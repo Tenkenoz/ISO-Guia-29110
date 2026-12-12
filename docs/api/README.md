@@ -27,11 +27,25 @@ Base `/api/v1`. JWT real, no tokens simulados. Errores `application/problem+json
 
 Métricas/brechas/tablero permiten consulta al consultor según REQ-01; los permisos de creación/escritura no se amplían. La interfaz no sustituye la autorización del backend.
 
+## Historial, cierre y reapertura (#15, RF-14)
+
+Decisión sobre la semántica histórica frente a cambios de checklist (REQ-01 RN-08, DIS-01 D-07):
+
+- **Finalizar** — POST `/assessments/{assessmentId}/finalize` (administrador o evaluador propietario). Exige todos los ítems activos respondidos; si no, 409 con «Faltan N ítems por responder antes de finalizar». Guarda en `evaluacion` el porcentaje (dos decimales), el estado y los conteos de ese momento. Desde entonces la evaluación es de solo lectura (PUT de respuestas → 409) y métricas, tablero, tendencia, informes e historial usan ese resultado congelado aunque después cambie el checklist. Desglose por apartado y brechas se siguen leyendo de las respuestas guardadas.
+- **En curso** — mientras no se finaliza, el resultado se calcula en vivo con el checklist activo, igual que antes.
+- **Reabrir** — POST `/assessments/{assessmentId}/reopen` con `{"reason": "..."}` obligatorio (máx. 500), administrador o evaluador propietario; el consultor recibe 403. Antes de limpiar el resultado congelado se copia a `evaluacion_reapertura` (migración V5) con quién, cuándo, por qué y el resultado anterior. Ningún resultado cerrado se recalcula en silencio: el historial lista cada reapertura con lo que había antes.
+- **Historial** — GET `/assessments/history?organizationId&standardId&status&from&to` (los tres roles; el evaluador solo ve las suyas). `from`/`to` son días en hora de Ecuador, ambos incluidos; `from > to` → 400. Orden: más reciente primero, máximo 200. Cada entrada indica responsable, inicio, cierre, `status`, `frozen` y reaperturas.
+- **Comparar** — GET `/assessments/compare?baseId&targetId` (los tres roles, con acceso a ambas). Misma organización y norma (si no, 400); misma evaluación dos veces → 400. Devuelve ambas entradas, `percentageDifference` (destino − base, en puntos), `stateChanged` y `trend` (MEJORA, RETROCESO o SIN_CAMBIO).
+- **Fechas** — la API conserva instantes UTC; la interfaz (`/historial`, `/evaluaciones`, `/tablero`) y los informes PDF/XLSX muestran `dd/MM/yyyy HH:mm` en `America/Guayaquil`, y la tendencia del tablero usa el día de Ecuador. Regresión: 01:30 UTC del 13/12/2026 se muestra como 12/12/2026 20:30 (`FechasEcuadorTest`, `fechas.test.ts`).
+- **Impacto para otras tareas** — evidencias y acciones de mejora (#16) deben rechazar cambios en evaluaciones finalizadas con el mismo 409; la revisión de roles (#23) incluye estas cuatro rutas.
+
+Con estas rutas, `openapi-implemented.yaml` suma cuatro rutas más (finalize, reopen, history, compare).
+
 ## Fórmula y estados
 
 `100*(C+0.5*P)/(T-NA)`. T cuenta todos los ítems activos de los apartados activos, incluidos sin responder. Sin respuestas/cero ítems: 0/NO_INICIADO. Si T>0 y T==NA: porcentaje nulo/SIN_ITEMS_APLICABLES. Un subconjunto NA con ítems aún sin responder no activa ese estado. Umbrales exactos antes de redondear: 0, (0,40), [40,80), [80,100), 100. UI/reporte muestran un decimal.
 
-No se define un promedio organizacional ponderado: se devuelve el conjunto de indicadores por norma. `trend` se recalcula con ítems activos actuales, no es aún una instantánea histórica inmutable; cierre/reapertura/versionado se acordarán en #15.
+No se define un promedio organizacional ponderado: se devuelve el conjunto de indicadores por norma. En `trend`, las evaluaciones finalizadas usan su resultado congelado y las que siguen en curso se calculan con los ítems activos actuales (ver «Historial, cierre y reapertura»).
 
 ## Autenticación y ejecución
 
@@ -43,4 +57,4 @@ Backend `./mvnw -B verify`; frontend `npm ci`, `npm test`, `npm run lint`, `npm 
 
 ## Pendientes explícitos
 
-No se congela todavía una instantánea de checklist/evaluación, no se finaliza/reabre ni se escribe evidencia/acción estructurada. La jerarquía actual es norma → apartado → ítem; contenido completo, ficha, historial definitivo, administración y validación final pertenecen a las tareas integrales del equipo. Los estados son una convención académica, no un dictamen de certificación ISO.
+Se congela el resultado de la evaluación al finalizar, no una copia del texto del checklist: si después cambian los ítems, el desglose por apartado de una evaluación finalizada se muestra con el checklist actual, mientras porcentaje, estado y conteos se conservan. No se escribe todavía evidencia/acción estructurada. La jerarquía actual es norma → apartado → ítem; contenido completo, ficha, historial definitivo, administración y validación final pertenecen a las tareas integrales del equipo. Los estados son una convención académica, no un dictamen de certificación ISO.

@@ -189,7 +189,7 @@ Cuando todos los ítems de una norma están marcados como No aplica (`T - NA = 0
 |---|---|
 | RN-06 | Existe como máximo una respuesta vigente por ítem y evaluación; una nueva respuesta actualiza la existente y recalcula la evaluación. |
 | RN-07 | Una evaluación pertenece a una única organización y a una única norma; varias evaluaciones de la misma pareja son válidas y constituyen el historial. |
-| RN-08 | Al cerrar una evaluación se conservan el porcentaje y el estado calculados; una evaluación cerrada es de solo lectura hasta que un administrador la reabra. |
+| RN-08 | Al cerrar una evaluación se conservan el porcentaje y el estado calculados; una evaluación cerrada es de solo lectura hasta que un administrador o su evaluador la reabra indicando el motivo. La reapertura conserva el resultado anterior para auditoría (#15, V5). |
 | RN-09 | Las evidencias son archivos o enlaces; no se aceptan copias de normas ISO de pago, datos personales ni secretos. Los tipos y tamaños permitidos se validan en el servidor. |
 | RN-10 | El botón de acceso indica Gratuito, De pago, Institucional o Verificar; los enlaces se verifican antes de cada entrega y no se alojan copias no autorizadas. |
 | RN-11 | Las normas, apartados e ítems se cargan como contenido configurable en la base; no se codifican en el frontend ni en el backend. |
@@ -496,7 +496,7 @@ erDiagram
 | RF-11 | M5 | [#19](https://github.com/Tenkenoz/ISO-Guia-29110/issues/19) | `feature/erick-dashboard` | Erick | 3A |
 | RF-12 | M5 | [#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16) | `feature/sebastian-evidence-gaps` | Sebastián | 3A |
 | RF-13 | M6 | [#25](https://github.com/Tenkenoz/ISO-Guia-29110/issues/25) | `feature/erick-reports` | Erick | 3B |
-| RF-14 | M5 | [#24](https://github.com/Tenkenoz/ISO-Guia-29110/issues/24) | `feature/carlos-evaluation-history` | Carlos | 3B |
+| RF-14 | M5 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) (absorbe #24) | `feature/carlos-s3-historial` | Carlos | 3B |
 | RF-15 | M7 | [#23](https://github.com/Tenkenoz/ISO-Guia-29110/issues/23) | `feature/jonathan-admin-rbac` | Jonathan | 3B |
 | RNF-01 | Transversal | [#26](https://github.com/Tenkenoz/ISO-Guia-29110/issues/26) | `test/sebastian-e2e` | Sebastián | 3B |
 | RNF-02 | Transversal | [#8](https://github.com/Tenkenoz/ISO-Guia-29110/issues/8) | `feature/carlos-database-schema` | Carlos | 2 |

@@ -13,10 +13,13 @@ import { NoAutorizadoPage } from './pages/NoAutorizadoPage'
 import { NoEncontradaPage } from './pages/NoEncontradaPage'
 import { EvaluationsPage } from './assessments/EvaluationsPage'
 import { DashboardPage } from './dashboard/DashboardPage'
+import { HistoryPage } from './history/HistoryPage'
 
 const moduloBiblioteca = MODULOS.find((modulo) => modulo.ruta === '/biblioteca')
 const moduloEvaluaciones = MODULOS.find((modulo) => modulo.ruta === '/evaluaciones')
 const moduloTablero = MODULOS.find((modulo) => modulo.ruta === '/tablero')
+const moduloHistorial = MODULOS.find((modulo) => modulo.ruta === '/historial')
+const RUTAS_PROPIAS = ['/biblioteca', '/evaluaciones', '/tablero', '/historial']
 
 export default function App() {
   return (
@@ -44,7 +47,11 @@ export default function App() {
                 <Route path="/tablero" element={<DashboardPage />} />
               </Route>
 
-              {MODULOS.filter((modulo) => !['/biblioteca', '/evaluaciones', '/tablero'].includes(modulo.ruta)).map((modulo) => (
+              <Route element={<ProtectedRoute roles={moduloHistorial?.roles} />}>
+                <Route path="/historial" element={<HistoryPage />} />
+              </Route>
+
+              {MODULOS.filter((modulo) => !RUTAS_PROPIAS.includes(modulo.ruta)).map((modulo) => (
                 <Route key={modulo.ruta} element={<ProtectedRoute roles={modulo.roles} />}>
                   <Route
                     path={modulo.ruta}

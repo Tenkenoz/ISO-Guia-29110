@@ -34,6 +34,13 @@ export const MODULOS: ModuloApp[] = [
     roles: TODOS,
   },
   {
+    ruta: '/historial',
+    etiqueta: 'Historial',
+    modulos: 'M5',
+    descripcion: 'Evaluaciones por organización, norma y fecha; comparación de resultados.',
+    roles: TODOS,
+  },
+  {
     ruta: '/administracion',
     etiqueta: 'Administración',
     modulos: 'M7',
