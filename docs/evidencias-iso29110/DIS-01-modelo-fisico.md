@@ -40,7 +40,8 @@ Incluye tablas, tipos, restricciones, índices y reglas de integridad. El catál
 | Herramienta | Flyway, configurado en la base técnica del Sprint 2 (`spring.flyway.enabled=true`). |
 | Ubicación | `backend/src/main/resources/db/migration` (classpath `db/migration`), la ruta que ya usa `application.yml`. |
 | Nombre | `V<n>__<descripcion_en_snake_case>.sql` para el esquema y `R__<descripcion_en_snake_case>.sql` para datos de referencia. |
-| Datos repetibles | `R__01_familia_iso29110.sql` y `R__02_catalogo_iso29110.sql` cargan la familia y las catorce partes; se actualizan con `ON CONFLICT` cuando cambia su contenido (CAT-01). |
+| Datos repetibles | `R__01_familia_iso29110.sql`, `R__02_catalogo_iso29110.sql` y `R__03_relaciones_iso29110.sql` cargan la familia, las catorce partes con su ficha y las relaciones entre ellas; se actualizan con `ON CONFLICT` cuando cambia su contenido (CAT-01). |
+| Migraciones versionadas | `V1` esquema inicial (#8), `V2` refresh tokens (#46), `V3` organizaciones (#10) y `V4__fichas_normas.sql` datos de ficha, verificación de fuentes y relaciones (#15). |
 | Creación de esquema | Solo mediante migraciones versionadas. No se ejecuta DDL manual ni se usa `ddl-auto` para crear tablas. |
 | Validación de entidades | `spring.jpa.hibernate.ddl-auto=validate`: las entidades JPA de las issues siguientes deben coincidir con este esquema. |
 | Reversión | No se usan scripts `undo`; cada corrección se publica como una nueva migración `V<n>`. |
@@ -74,6 +75,7 @@ erDiagram
 | Columna | Tipo | Nulo | Restricción |
 |---|---|---|---|
 | `id` | BIGINT | No | PK, identidad |
+| `codigo` | VARCHAR(30) | No | Único (V4). Identificador estable del contrato (`Family.code`), p. ej. `ISO-IEC-29110` |
 | `nombre` | VARCHAR(120) | No | Único |
 | `descripcion` | TEXT | No | — |
 | `creado_en` | TIMESTAMP WITH TIME ZONE | No | `CURRENT_TIMESTAMP` |
@@ -94,6 +96,10 @@ erDiagram
 | `introduccion` | TEXT | No | Paráfrasis propia |
 | `enlace_oficial` | VARCHAR(500) | No | Debe iniciar con `https://` |
 | `tipo_acceso` | VARCHAR(20) | No | `GRATUITO`, `PAGO`, `INSTITUCIONAL`, `VERIFICAR` |
+| `contenido_resumen` | TEXT | Sí | V4. Contenido principal en paráfrasis propia (`contentSummary`) |
+| `fuente_cita` | TEXT | No | V4. Cita APA 7 de la ficha oficial (`sourceCitation`) |
+| `estado_fuente` | VARCHAR(20) | No | V4. `VERIFICADO`, `PENDIENTE` (defecto), `NO_DISPONIBLE` (`sourceStatus`) |
+| `fuente_verificada_en` | TIMESTAMP WITH TIME ZONE | Sí | V4. Obligatoria si `estado_fuente` no es `PENDIENTE` (`sourceVerifiedAt`) |
 | `activo` | BOOLEAN | No | `TRUE` |
 | `creado_en`, `actualizado_en` | TIMESTAMP WITH TIME ZONE | No | `CURRENT_TIMESTAMP` |
 
@@ -103,9 +109,10 @@ erDiagram
 |---|---|---|---|
 | `norma_origen_id` | BIGINT | No | PK, FK → `norma(id)` `ON DELETE CASCADE` |
 | `norma_destino_id` | BIGINT | No | PK, FK → `norma(id)` `ON DELETE CASCADE` |
-| `tipo` | VARCHAR(40) | No | — |
+| `tipo` | VARCHAR(40) | No | V4: `COMPLEMENTA`, `SE_BASA_EN`, `GUIA_DE`, `AMPLIA`, `EVALUA`, `CERTIFICA` |
+| `descripcion` | TEXT | Sí | V4. Explicación de la relación para la ficha (`RelatedStandard.description`) |
 
-`CHECK (norma_origen_id <> norma_destino_id)`.
+`CHECK (norma_origen_id <> norma_destino_id)`. Sentido: la norma de origen *tipo* la norma de destino; por ejemplo, 29110-5-1-2 `GUIA_DE` 29110-4-1.
 
 ### 3.4 `apartado`
 
@@ -209,6 +216,7 @@ erDiagram
 | `idx_norma_tipo` | `norma` | `tipo` | Filtro por tipo de documento (RF-01) |
 | `idx_apartado_norma` | `apartado` | `norma_id` | Árbol de apartados de una norma |
 | `idx_item_apartado` | `item_verificacion` | `apartado_id` | Carga de la lista de verificación |
+| `idx_relacion_norma_destino` | `relacion_norma` | `norma_destino_id` | Relaciones entrantes de una ficha (V4); la PK cubre las salientes |
 | `idx_evaluacion_historial` | `evaluacion` | `organizacion_id`, `norma_id`, `iniciada_en` | Historial y comparación (RF-14) |
 | `idx_respuesta_evaluacion` | `respuesta` | `evaluacion_id` | Respuestas de una evaluación |
 | `idx_respuesta_item` | `respuesta` | `item_id` | Integridad referencial y reportes |
@@ -235,6 +243,8 @@ Restricciones `CHECK` relevantes:
 
 - `norma.tipo` y `norma.tipo_acceso` limitados a los catálogos de REQ-01.
 - `norma.enlace_oficial` debe iniciar con `https://`.
+- `norma.estado_fuente` limitado a `VERIFICADO`, `PENDIENTE` y `NO_DISPONIBLE`; si no es `PENDIENTE`, exige `fuente_verificada_en` (V4).
+- `relacion_norma.tipo` limitado al catálogo cerrado de relaciones (V4).
 - `usuario.rol` limitado a `ADMINISTRADOR`, `EVALUADOR` y `CONSULTOR`.
 - `organizacion.num_personas > 0` y perfil dentro del catálogo.
 - `evaluacion.porcentaje` entre 0 y 100; contadores no negativos; `cerrada_en >= iniciada_en`.
@@ -258,13 +268,18 @@ cd backend
 
 La prueba forma parte de `./mvnw test`, que el CI ejecuta en cada pull request hacia `develop`. Requiere Docker disponible en el ejecutor.
 
+`V4` agrega dos pruebas sobre PostgreSQL 16:
+
+- `CatalogoFichasTest`: contenido principal, cita y verificación de las catorce fichas, código de familia, diecinueve relaciones y rechazo de tipos o estados fuera de catálogo.
+- `MigracionFichasActualizacionTest`: aplica `V4` sobre una base en `V3` que ya tiene familias y normas; la familia ISO recibe su código, otra familia uno provisional (`FAMILIA-<id>`) y una norma previa una cita provisional con estado `PENDIENTE`, sin perder datos.
+
 ## 7. Trazabilidad
 
 | Elemento | Referencia |
 |---|---|
 | Requisito del modelo | REQ-01 §6 (entidades, relaciones y reglas) |
 | Decisión de motor | Issue #36: PostgreSQL confirmado |
-| Issue de implementación | #8 |
+| Issue de implementación | #8 (V1); #15 (V4) |
 | Requisitos cubiertos | Modelo de RF-01 a RF-15; persistencia de RNF-02 |
 | Diagrama entidad-relación | REQ-01 §6.4 (los nombres físicos coinciden) |
 
