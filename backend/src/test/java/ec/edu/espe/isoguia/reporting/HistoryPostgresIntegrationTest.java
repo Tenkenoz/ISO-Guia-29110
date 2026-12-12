@@ -1,7 +1,9 @@
 package ec.edu.espe.isoguia.reporting;
 
 import static org.hamcrest.Matchers.closeTo;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import ec.edu.espe.isoguia.auth.model.Rol;
 import ec.edu.espe.isoguia.auth.security.AuthenticatedUser;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,6 +65,7 @@ class HistoryPostgresIntegrationTest {
 
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate db;
+    @Autowired ReportingService reporting;
 
     private long adminId, consultorId, evaluatorId, otherEvaluatorId;
     private long organizationId, standardId, otherStandardId, sectionId, item1, item2, otherItem;
@@ -190,25 +194,32 @@ class HistoryPostgresIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.percentage").value(75.0))
                 .andExpect(jsonPath("$.state").value("EN_PROGRESO"))
-                .andExpect(jsonPath("$.counts.totalItems").value(2));
+                .andExpect(jsonPath("$.counts.totalItems").value(2))
+                .andExpect(jsonPath("$.bySection[0].applicableItems").value(2))
+                .andExpect(jsonPath("$.bySection[0].percentage").value(75.0));
         mvc.perform(get("/api/v1/assessments/{id}/metrics", open).with(evaluator()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.percentage").value(closeTo(33.333, 0.01), Double.class))
-                .andExpect(jsonPath("$.counts.totalItems").value(3));
+                .andExpect(jsonPath("$.counts.totalItems").value(3))
+                .andExpect(jsonPath("$.bySection[0].applicableItems").value(3));
 
         mvc.perform(get("/api/v1/assessments/history").param("standardId", String.valueOf(standardId)).with(evaluator()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].id").value(open))
-                .andExpect(jsonPath("$[0].status").value("EN_PROGRESO"))
-                .andExpect(jsonPath("$[0].frozen").value(false))
-                .andExpect(jsonPath("$[0].counts.totalItems").value(3))
-                .andExpect(jsonPath("$[1].id").value(closed))
-                .andExpect(jsonPath("$[1].status").value("FINALIZADA"))
-                .andExpect(jsonPath("$[1].frozen").value(true))
-                .andExpect(jsonPath("$[1].percentage").value(75.0))
-                .andExpect(jsonPath("$[1].organization.name").value(ORGANIZATION))
-                .andExpect(jsonPath("$[1].standard.code").value(STANDARD));
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(20))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.totalPages").value(1))
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(open))
+                .andExpect(jsonPath("$.content[0].status").value("EN_PROGRESO"))
+                .andExpect(jsonPath("$.content[0].frozen").value(false))
+                .andExpect(jsonPath("$.content[0].counts.totalItems").value(3))
+                .andExpect(jsonPath("$.content[1].id").value(closed))
+                .andExpect(jsonPath("$.content[1].status").value("FINALIZADA"))
+                .andExpect(jsonPath("$.content[1].frozen").value(true))
+                .andExpect(jsonPath("$.content[1].percentage").value(75.0))
+                .andExpect(jsonPath("$.content[1].organization.name").value(ORGANIZATION))
+                .andExpect(jsonPath("$.content[1].standard.code").value(STANDARD));
 
         mvc.perform(get("/api/v1/dashboard").param("organizationId", String.valueOf(organizationId))
                         .param("standardId", String.valueOf(standardId)).with(admin()))
@@ -258,16 +269,16 @@ class HistoryPostgresIntegrationTest {
         answer(id, item2, "P");
         mvc.perform(get("/api/v1/assessments/history").with(evaluator()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].id").value(id))
-                .andExpect(jsonPath("$[0].status").value("EN_PROGRESO"))
-                .andExpect(jsonPath("$[0].frozen").value(false))
-                .andExpect(jsonPath("$[0].percentage").value(75.0))
-                .andExpect(jsonPath("$[0].reopenings.length()").value(1))
-                .andExpect(jsonPath("$[0].reopenings[0].reason").value("Corregir el ítem 2 tras la revisión"))
-                .andExpect(jsonPath("$[0].reopenings[0].reopenedById").value(evaluatorId))
-                .andExpect(jsonPath("$[0].reopenings[0].previousPercentage").value(100.0))
-                .andExpect(jsonPath("$[0].reopenings[0].previousState").value("CONFORME"))
-                .andExpect(jsonPath("$[0].reopenings[0].previousFinalizedAt").exists());
+                .andExpect(jsonPath("$.content[0].id").value(id))
+                .andExpect(jsonPath("$.content[0].status").value("EN_PROGRESO"))
+                .andExpect(jsonPath("$.content[0].frozen").value(false))
+                .andExpect(jsonPath("$.content[0].percentage").value(75.0))
+                .andExpect(jsonPath("$.content[0].reopenings.length()").value(1))
+                .andExpect(jsonPath("$.content[0].reopenings[0].reason").value("Corregir el ítem 2 tras la revisión"))
+                .andExpect(jsonPath("$.content[0].reopenings[0].reopenedById").value(evaluatorId))
+                .andExpect(jsonPath("$.content[0].reopenings[0].previousPercentage").value(100.0))
+                .andExpect(jsonPath("$.content[0].reopenings[0].previousState").value("CONFORME"))
+                .andExpect(jsonPath("$.content[0].reopenings[0].previousFinalizedAt").exists());
 
         mvc.perform(post("/api/v1/assessments/{id}/finalize", id).with(evaluator()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("FINALIZADA"));
@@ -276,10 +287,10 @@ class HistoryPostgresIntegrationTest {
                 .andExpect(status().isOk());
         mvc.perform(get("/api/v1/assessments/history").with(consultor()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].reopenings.length()").value(2))
-                .andExpect(jsonPath("$[0].reopenings[1].reopenedById").value(adminId))
-                .andExpect(jsonPath("$[0].reopenings[1].previousPercentage").value(75.0))
-                .andExpect(jsonPath("$[0].reopenings[1].previousState").value("EN_PROGRESO"));
+                .andExpect(jsonPath("$.content[0].reopenings.length()").value(2))
+                .andExpect(jsonPath("$.content[0].reopenings[1].reopenedById").value(adminId))
+                .andExpect(jsonPath("$.content[0].reopenings[1].previousPercentage").value(75.0))
+                .andExpect(jsonPath("$.content[0].reopenings[1].previousState").value("EN_PROGRESO"));
         assertEquals(2, db.queryForObject("SELECT COUNT(*) FROM evaluacion_reapertura WHERE evaluacion_id=?",
                 Integer.class, id));
     }
@@ -299,36 +310,36 @@ class HistoryPostgresIntegrationTest {
 
         mvc.perform(get("/api/v1/assessments/history").param("from", "2026-12-12").param("to", "2026-12-12").with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(lateEvening));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(lateEvening));
         mvc.perform(get("/api/v1/assessments/history").param("from", "2026-12-13").with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(nextDay));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(nextDay));
 
         mvc.perform(get("/api/v1/assessments/history").param("organizationId", String.valueOf(organizationId)).with(consultor()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
-                .andExpect(jsonPath("$[0].id").value(nextDay))
-                .andExpect(jsonPath("$[3].id").value(finalized));
+                .andExpect(jsonPath("$.content.length()").value(4))
+                .andExpect(jsonPath("$.content[0].id").value(nextDay))
+                .andExpect(jsonPath("$.content[3].id").value(finalized));
         mvc.perform(get("/api/v1/assessments/history").with(otherEvaluator()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(otherOwner))
-                .andExpect(jsonPath("$[0].evaluatorId").value(otherEvaluatorId));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(otherOwner))
+                .andExpect(jsonPath("$.content[0].evaluatorId").value(otherEvaluatorId));
 
         mvc.perform(get("/api/v1/assessments/history").param("status", "FINALIZADA").with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value(finalized))
-                .andExpect(jsonPath("$[0].frozen").value(true))
-                .andExpect(jsonPath("$[0].percentage").value(100.0))
-                .andExpect(jsonPath("$[0].state").value("CONFORME"))
-                .andExpect(jsonPath("$[0].counts.totalItems").value(1));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(finalized))
+                .andExpect(jsonPath("$.content[0].frozen").value(true))
+                .andExpect(jsonPath("$.content[0].percentage").value(100.0))
+                .andExpect(jsonPath("$.content[0].state").value("CONFORME"))
+                .andExpect(jsonPath("$.content[0].counts.totalItems").value(1));
         mvc.perform(get("/api/v1/assessments/history").param("standardId", String.valueOf(otherStandardId)).with(admin()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].standard.code").value(OTHER_STANDARD));
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].standard.code").value(OTHER_STANDARD));
 
         mvc.perform(get("/api/v1/assessments/history").param("from", "2026-12-13").param("to", "2026-12-12").with(admin()))
                 .andExpect(status().isBadRequest());
@@ -336,6 +347,170 @@ class HistoryPostgresIntegrationTest {
                 .andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/assessments/history"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void historialPaginaDeLaMasRecienteALaMasAntiguaYValidaPageYSize() throws Exception {
+        long oldest = insert(evaluatorId, standardId, "2026-11-01T15:00:00Z");
+        long middle = insert(evaluatorId, standardId, "2026-11-02T15:00:00Z");
+        long newest = insert(evaluatorId, standardId, "2026-11-03T15:00:00Z");
+        String history = "/api/v1/assessments/history";
+
+        mvc.perform(get(history).param("size", "2").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(newest))
+                .andExpect(jsonPath("$.content[1].id").value(middle));
+        mvc.perform(get(history).param("page", "1").param("size", "2").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(oldest));
+        mvc.perform(get(history).param("page", "2").param("size", "2").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.content.length()").value(0));
+
+        mvc.perform(get(history).param("size", "0").with(admin()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("size debe estar entre 1 y 100"));
+        mvc.perform(get(history).param("size", "101").with(admin()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(history).param("page", "-1").with(admin()))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("page debe ser 0 o mayor"));
+    }
+
+    @Test
+    void finalizarSinItemsAplicablesCongelaSinAplicablesYNoInventaDiferencias() throws Exception {
+        long allNa = create(evaluator(), standardId);
+        answer(allNa, item1, "NA");
+        answer(allNa, item2, "NA");
+        mvc.perform(post("/api/v1/assessments/{id}/finalize", allNa).with(evaluator()))
+                .andExpect(status().isOk());
+
+        Map<String, Object> stored = db.queryForMap("SELECT porcentaje,estado,no_aplica FROM evaluacion WHERE id=?", allNa);
+        assertNull(stored.get("porcentaje"));
+        assertEquals("SIN_APLICABLES", stored.get("estado"));
+        assertEquals(2, stored.get("no_aplica"));
+
+        long open = create(evaluator(), standardId);
+        answer(open, item1, "C");
+
+        mvc.perform(get("/api/v1/assessments/{id}/metrics", allNa).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentage").value(nullValue()))
+                .andExpect(jsonPath("$.state").value("SIN_ITEMS_APLICABLES"))
+                .andExpect(jsonPath("$.counts.na").value(2))
+                .andExpect(jsonPath("$.counts.applicableItems").value(0));
+        mvc.perform(get("/api/v1/assessments/history").param("status", "FINALIZADA").with(evaluator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(allNa))
+                .andExpect(jsonPath("$.content[0].frozen").value(true))
+                .andExpect(jsonPath("$.content[0].percentage").value(nullValue()))
+                .andExpect(jsonPath("$.content[0].state").value("SIN_ITEMS_APLICABLES"))
+                .andExpect(jsonPath("$.content[0].counts.na").value(2));
+        mvc.perform(get("/api/v1/assessments/compare").param("baseId", String.valueOf(allNa))
+                        .param("targetId", String.valueOf(open)).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentageDifference").value(nullValue()))
+                .andExpect(jsonPath("$.trend").value(nullValue()))
+                .andExpect(jsonPath("$.stateChanged").value(true));
+    }
+
+    @Test
+    void filasCerradasSinResultadoCompletoSeCalculanEnVivoYSePuedenReabrir() throws Exception {
+        // Cerrada antes de RF-14: tiene cerrada_en pero no guardó estado ni conteos.
+        long legacy = create(evaluator(), standardId);
+        answer(legacy, item1, "C");
+        answer(legacy, item2, "P");
+        db.update("UPDATE evaluacion SET cerrada_en=CURRENT_TIMESTAMP WHERE id=?", legacy);
+        // Columnas a medias (estado y porcentaje sin conteos): no se leen como resultado congelado.
+        long partial = create(evaluator(), standardId);
+        answer(partial, item1, "C");
+        answer(partial, item2, "C");
+        db.update("UPDATE evaluacion SET cerrada_en=CURRENT_TIMESTAMP,porcentaje=10,estado='EN_INICIO' WHERE id=?", partial);
+
+        mvc.perform(get("/api/v1/assessments/history").param("status", "FINALIZADA").with(admin()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].id").value(partial))
+                .andExpect(jsonPath("$.content[0].status").value("FINALIZADA"))
+                .andExpect(jsonPath("$.content[0].frozen").value(false))
+                .andExpect(jsonPath("$.content[0].percentage").value(100.0))
+                .andExpect(jsonPath("$.content[0].state").value("CONFORME"))
+                .andExpect(jsonPath("$.content[1].id").value(legacy))
+                .andExpect(jsonPath("$.content[1].frozen").value(false))
+                .andExpect(jsonPath("$.content[1].percentage").value(75.0))
+                .andExpect(jsonPath("$.content[1].counts.totalItems").value(2))
+                .andExpect(jsonPath("$.content[1].counts.c").value(1))
+                .andExpect(jsonPath("$.content[1].counts.p").value(1));
+        mvc.perform(get("/api/v1/assessments/{id}/metrics", legacy).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentage").value(75.0))
+                .andExpect(jsonPath("$.counts.totalItems").value(2))
+                .andExpect(jsonPath("$.bySection[0].applicableItems").value(2));
+
+        mvc.perform(post("/api/v1/assessments/{id}/reopen", legacy).with(evaluator()).contentType("application/json")
+                        .content("{\"reason\":\"Completar el resultado de una evaluación antigua\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("EN_PROGRESO"));
+        mvc.perform(get("/api/v1/assessments/history").param("status", "EN_PROGRESO").with(evaluator()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(legacy))
+                .andExpect(jsonPath("$.content[0].reopenings[0].previousFinalizedAt").exists())
+                .andExpect(jsonPath("$.content[0].reopenings[0].previousPercentage").value(nullValue()))
+                .andExpect(jsonPath("$.content[0].reopenings[0].previousState").value(nullValue()));
+    }
+
+    @Test
+    void finalizadaConservaDesgloseBrechasEInformeAunqueCambieElChecklist() throws Exception {
+        long id = create(evaluator(), standardId);
+        answer(id, item1, "C");
+        answer(id, item2, "P");
+        mvc.perform(post("/api/v1/assessments/{id}/finalize", id).with(evaluator()))
+                .andExpect(status().isOk());
+        // Después de finalizar se desactiva un ítem respondido y se agrega uno nuevo.
+        db.update("UPDATE item_verificacion SET activo=FALSE WHERE id=?", item2);
+        long item3 = item(sectionId, "HIST-A-3", 3);
+
+        mvc.perform(get("/api/v1/assessments/{id}/metrics", id).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentage").value(75.0))
+                .andExpect(jsonPath("$.counts.totalItems").value(2))
+                .andExpect(jsonPath("$.bySection.length()").value(1))
+                .andExpect(jsonPath("$.bySection[0].percentage").value(75.0))
+                .andExpect(jsonPath("$.bySection[0].applicableItems").value(2))
+                .andExpect(jsonPath("$.bySection[0].p").value(1))
+                .andExpect(jsonPath("$.gaps.length()").value(1))
+                .andExpect(jsonPath("$.gaps[0].itemId").value(item2));
+        mvc.perform(get("/api/v1/assessments/{id}/gaps", id).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gaps.length()").value(1))
+                .andExpect(jsonPath("$.gaps[0].itemId").value(item2));
+
+        AuthenticatedUser reader = new AuthenticatedUser(evaluatorId, "Usuario EVALUADOR", EMAILS[2], Rol.EVALUADOR, true);
+        ReportingService.ReportData report = reporting.report(id, reader);
+        assertEquals(List.of(item1, item2), report.items().stream().map(ReportingService.ReportItem::itemId).toList());
+        assertEquals(75.0, report.metrics().percentage());
+
+        // Al reabrir vuelve al checklist vigente: ítem 1 (C) e ítem 3 (sin responder).
+        mvc.perform(post("/api/v1/assessments/{id}/reopen", id).with(evaluator()).contentType("application/json")
+                        .content("{\"reason\":\"Revisar con el checklist actualizado\"}"))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/assessments/{id}/metrics", id).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentage").value(50.0))
+                .andExpect(jsonPath("$.counts.totalItems").value(2))
+                .andExpect(jsonPath("$.counts.answeredItems").value(1));
+        assertEquals(List.of(item1, item3), reporting.report(id, reader).items().stream()
+                .map(ReportingService.ReportItem::itemId).toList());
     }
 
     @Test

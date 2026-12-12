@@ -8,7 +8,7 @@ import type { TableroOptions } from '../dashboard/dashboardApi'
 import { estadoTexto, porcentajeTexto } from '../dashboard/cumplimiento'
 import { formatFechaHora } from '../fechas'
 import { compareAssessments, listHistory } from './historyApi'
-import type { Comparison, HistoryEntry, HistoryFilters, Trend } from './historyApi'
+import type { Comparison, HistoryEntry, HistoryFilters, HistoryResults, Trend } from './historyApi'
 import '../dashboard/dashboard.css'
 import './history.css'
 
@@ -28,6 +28,13 @@ function fecha(instante: string | null): string {
 
 function registroTexto(entrada: HistoryEntry): string {
   return entrada.status === 'FINALIZADA' ? 'Finalizada' : 'En curso'
+}
+
+function seleccionTexto(seleccion: HistoryEntry[]): string {
+  if (seleccion.length === 2) return `Seleccionadas: #${seleccion[0].id} y #${seleccion[1].id}.`
+  if (seleccion.length === 1)
+    return `Seleccionada: #${seleccion[0].id}. Marca otra de la misma organización y norma; puede estar en otra página.`
+  return 'Marca dos evaluaciones de la misma organización y norma para compararlas.'
 }
 
 function diferenciaTexto(diferencia: number | null): string {
@@ -146,11 +153,13 @@ export function HistoryPage() {
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [filtros, setFiltros] = useState<HistoryFilters>({})
-  const [entradas, setEntradas] = useState<HistoryEntry[]>([])
+  const [pagina, setPagina] = useState(0)
+  const [resultados, setResultados] = useState<HistoryResults | null>(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
-  const [seleccion, setSeleccion] = useState<number[]>([])
+  // Se guardan las entradas completas para poder comparar evaluaciones de páginas distintas.
+  const [seleccion, setSeleccion] = useState<HistoryEntry[]>([])
   const [comparacion, setComparacion] = useState<Comparison | null>(null)
   const [comparando, setComparando] = useState(false)
   const [reabriendo, setReabriendo] = useState<HistoryEntry | null>(null)
@@ -172,25 +181,42 @@ export function HistoryPage() {
     }
   }, [])
 
-  // Cada cambio de filtros o `recarga` vuelve a pedir el historial; `cargando` se activa en el evento.
+  // Cada cambio de filtros, página o `recarga` vuelve a pedir el historial; `cargando` se activa en el evento.
   useEffect(() => {
     let vigente = true
-    listHistory(filtros)
+    listHistory(filtros, pagina)
       .then((resultado) => {
-        if (vigente) setEntradas(resultado)
+        if (!vigente) return
+        // Si la página quedó fuera de rango (p. ej., tras reabrir con un filtro de registro), se pasa a la última.
+        if (resultado.content.length === 0 && resultado.totalPages > 0 && pagina >= resultado.totalPages) {
+          setPagina(resultado.totalPages - 1)
+          return
+        }
+        setResultados(resultado)
+        setCargando(false)
       })
       .catch((e: unknown) => {
         if (!vigente) return
-        setEntradas([])
+        setResultados(null)
         setError(mensajeError(e, 'No se pudo cargar el historial'))
-      })
-      .finally(() => {
-        if (vigente) setCargando(false)
+        setCargando(false)
       })
     return () => {
       vigente = false
     }
-  }, [filtros, recarga])
+  }, [filtros, pagina, recarga])
+
+  const entradas = resultados?.content ?? []
+  const totalPaginas = resultados?.totalPages ?? 0
+  const primera = resultados ? resultados.page * resultados.size + 1 : 0
+  const ultima = primera + entradas.length - 1
+
+  function irAPagina(nueva: number) {
+    if (cargando || nueva < 0 || nueva >= totalPaginas || nueva === pagina) return
+    setError('')
+    setCargando(true)
+    setPagina(nueva)
+  }
 
   function aplicarFiltros(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -199,6 +225,7 @@ export function HistoryPage() {
     setCargando(true)
     setSeleccion([])
     setComparacion(null)
+    setPagina(0)
     setFiltros({
       organizationId: organizationId ? Number(organizationId) : undefined,
       standardId: standardId ? Number(standardId) : undefined,
@@ -208,21 +235,20 @@ export function HistoryPage() {
     })
   }
 
-  function alternarSeleccion(id: number) {
+  function alternarSeleccion(entrada: HistoryEntry) {
     setComparacion(null)
     setSeleccion((actual) => {
-      if (actual.includes(id)) return actual.filter((valor) => valor !== id)
+      if (actual.some((elegida) => elegida.id === entrada.id))
+        return actual.filter((elegida) => elegida.id !== entrada.id)
       // Se conservan las dos últimas marcadas.
-      return [...actual, id].slice(-2)
+      return [...actual, entrada].slice(-2)
     })
   }
 
   async function comparar() {
     if (seleccion.length !== 2) return
-    const elegidas = entradas
-      .filter((entrada) => seleccion.includes(entrada.id))
-      .sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.id - b.id)
-    if (elegidas.length !== 2) return
+    // La más antigua es la base.
+    const elegidas = [...seleccion].sort((a, b) => a.startedAt.localeCompare(b.startedAt) || a.id - b.id)
     setComparando(true)
     setError('')
     try {
@@ -265,7 +291,7 @@ export function HistoryPage() {
           <p className="eyebrow">M5 · RF-14</p>
           <h1 className="display-lg">Historial de evaluaciones</h1>
           <p className="lead">
-            Consulta las evaluaciones por organización, norma y fecha, y compara dos de la misma organización
+            Consulta las evaluaciones por organización, norma y fecha de inicio, y compara dos de la misma organización
             y norma. Las finalizadas conservan el resultado con el que se cerraron; las que siguen en curso se
             calculan con el checklist actual.
           </p>
@@ -323,13 +349,13 @@ export function HistoryPage() {
           </div>
           <div className="field">
             <label className="field-label" htmlFor="historial-desde">
-              Desde
+              Inicio desde
             </label>
             <input id="historial-desde" type="date" value={desde} max={hasta || undefined} onChange={(e) => setDesde(e.target.value)} />
           </div>
           <div className="field">
             <label className="field-label" htmlFor="historial-hasta">
-              Hasta
+              Inicio hasta
             </label>
             <input id="historial-hasta" type="date" value={hasta} min={desde || undefined} onChange={(e) => setHasta(e.target.value)} />
           </div>
@@ -337,13 +363,17 @@ export function HistoryPage() {
             Aplicar filtros
           </button>
         </form>
-        <p className="tablero-muted">Las fechas se muestran y se filtran en hora de Ecuador.</p>
+        <p className="tablero-muted">
+          Las fechas se muestran en hora de Ecuador. «Inicio desde» e «Inicio hasta» filtran por el día en que
+          empezó cada evaluación.
+        </p>
 
-        {cargando ? (
-          <p role="status">Cargando historial…</p>
-        ) : entradas.length === 0 ? (
-          !error && <p className="tablero-empty">No hay evaluaciones que coincidan con los filtros.</p>
-        ) : (
+        {cargando && <p role="status">Cargando historial…</p>}
+        {!cargando && !error && entradas.length === 0 && (
+          <p className="tablero-empty">No hay evaluaciones que coincidan con los filtros.</p>
+        )}
+        {/* Mientras carga otra página se mantiene la tabla anterior para no perder el foco de la paginación. */}
+        {entradas.length > 0 && (
           <>
             <div className="tablero-actions">
               <button
@@ -354,11 +384,7 @@ export function HistoryPage() {
               >
                 Comparar seleccionadas
               </button>
-              <span className="tablero-muted">
-                {seleccion.length === 2
-                  ? 'Dos evaluaciones seleccionadas.'
-                  : 'Marca dos evaluaciones de la misma organización y norma para compararlas.'}
-              </span>
+              <span className="tablero-muted">{seleccionTexto(seleccion)}</span>
             </div>
             <div className="table-scroll">
               <table className="tablero-table" aria-label="Historial de evaluaciones">
@@ -381,8 +407,8 @@ export function HistoryPage() {
                         <input
                           type="checkbox"
                           aria-label={`Comparar evaluación #${entrada.id}`}
-                          checked={seleccion.includes(entrada.id)}
-                          onChange={() => alternarSeleccion(entrada.id)}
+                          checked={seleccion.some((elegida) => elegida.id === entrada.id)}
+                          onChange={() => alternarSeleccion(entrada)}
                         />
                       </td>
                       <td>
@@ -431,6 +457,28 @@ export function HistoryPage() {
                 </tbody>
               </table>
             </div>
+            <nav aria-label="Paginación del historial" className="pagination">
+              <button
+                type="button"
+                className="button button-outline-dark button-sm"
+                aria-disabled={cargando || pagina <= 0}
+                onClick={() => irAPagina(pagina - 1)}
+              >
+                Anterior
+              </button>
+              <span className="pagination-info">
+                Mostrando {primera}–{ultima} de {resultados?.totalElements ?? 0} · Página {(resultados?.page ?? 0) + 1} de{' '}
+                {Math.max(totalPaginas, 1)}
+              </span>
+              <button
+                type="button"
+                className="button button-outline-dark button-sm"
+                aria-disabled={cargando || pagina >= totalPaginas - 1}
+                onClick={() => irAPagina(pagina + 1)}
+              >
+                Siguiente
+              </button>
+            </nav>
           </>
         )}
 
