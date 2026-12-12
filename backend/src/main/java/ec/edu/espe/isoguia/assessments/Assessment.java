@@ -33,6 +33,9 @@ public class Assessment {
     private Instant createdAt;
     @Column(name = "actualizado_en", nullable = false)
     private Instant updatedAt;
+    // Solo lectura en JPA: la finalización escribe el resultado congelado con SQL (AssessmentService).
+    @Column(name = "cerrada_en", insertable = false, updatable = false)
+    private Instant finalizedAt;
 
     protected Assessment() {}
     public Assessment(Organization organization, Long standardId, Usuario evaluator) {
@@ -44,4 +47,5 @@ public class Assessment {
     public Long getId() { return id; }
     public Long getStandardId() { return standardId; }
     public Long getEvaluatorId() { return evaluator.getId(); }
+    public boolean isFinalized() { return finalizedAt != null; }
 }

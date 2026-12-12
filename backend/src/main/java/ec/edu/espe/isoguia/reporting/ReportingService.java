@@ -94,7 +94,60 @@ public class ReportingService {
                 r.getObject("fecha_respuesta", OffsetDateTime.class)), assessmentId, standardId);
     }
 
+    /**
+     * Resultado congelado al finalizar; {@code null} mientras la evaluación sigue en curso o si
+     * una fila cerrada antes de RF-14 no guardó el resultado (entonces se calcula en vivo).
+     */
+    public record Snapshot(OffsetDateTime finalizedAt, Double percentage, ComplianceState state,
+            MetricsCalculator.Tally tally) {}
+
+    /** Valor de {@code evaluacion.estado}: la restricción de V1 usa SIN_APLICABLES. */
+    public static String estadoPersistido(ComplianceState state) {
+        return state == ComplianceState.SIN_ITEMS_APLICABLES ? "SIN_APLICABLES" : state.name();
+    }
+
+    public static ComplianceState estadoDesdeBase(String value) {
+        return "SIN_APLICABLES".equals(value) ? ComplianceState.SIN_ITEMS_APLICABLES : ComplianceState.valueOf(value);
+    }
+
+    public Snapshot snapshot(long assessmentId) {
+        return db.query("""
+                SELECT cerrada_en,porcentaje,estado,total_items,cumple,parcial,no_cumple,no_aplica
+                FROM evaluacion WHERE id=? AND cerrada_en IS NOT NULL AND estado IS NOT NULL
+                """, (r, n) -> new Snapshot(r.getObject("cerrada_en", OffsetDateTime.class),
+                        r.getBigDecimal("porcentaje") == null ? null : r.getBigDecimal("porcentaje").doubleValue(),
+                        estadoDesdeBase(r.getString("estado")),
+                        new MetricsCalculator.Tally(r.getInt("total_items"), r.getInt("cumple"), r.getInt("parcial"),
+                                r.getInt("no_cumple"), r.getInt("no_aplica"))), assessmentId)
+                .stream().findFirst().orElse(null);
+    }
+
+    /** Cálculo sobre el checklist activo actual, sin aplicar el resultado congelado. */
+    public ReportingDtos.MetricsResponse liveMetrics(long assessmentId, long standardId) {
+        return liveMetrics(assessmentId, itemRows(assessmentId, standardId));
+    }
+
+    /**
+     * Métricas de una evaluación. Si está finalizada, el porcentaje, el estado y los conteos
+     * globales son los congelados al finalizar, aunque el checklist haya cambiado después; el
+     * desglose por apartado y las brechas se leen del checklist activo.
+     */
+    public ReportingDtos.MetricsResponse result(long assessmentId, long standardId) {
+        return buildMetrics(assessmentId, itemRows(assessmentId, standardId));
+    }
+
     private ReportingDtos.MetricsResponse buildMetrics(long assessmentId, List<ItemRow> rows) {
+        ReportingDtos.MetricsResponse live = liveMetrics(assessmentId, rows);
+        Snapshot frozen = snapshot(assessmentId);
+        if (frozen == null) return live;
+        MetricsCalculator.Tally t = frozen.tally();
+        ReportingDtos.Counts counts = new ReportingDtos.Counts(t.totalItems(), t.answered(), t.applicable(),
+                t.evaluatedApplicable(), t.c(), t.p(), t.nc(), t.na());
+        return new ReportingDtos.MetricsResponse(assessmentId, frozen.percentage(), frozen.state(), counts,
+                live.bySection(), live.gaps());
+    }
+
+    private ReportingDtos.MetricsResponse liveMetrics(long assessmentId, List<ItemRow> rows) {
         Map<Long, List<ItemRow>> grouped = new LinkedHashMap<>();
         for (ItemRow row : rows) grouped.computeIfAbsent(row.sectionId(), ignored -> new ArrayList<>()).add(row);
         List<ReportingDtos.SectionMetric> sections = new ArrayList<>();
@@ -171,7 +224,7 @@ public class ReportingService {
             List<ReportingDtos.TrendPoint> trend = new ArrayList<>();
             for (DashboardAssessment assessment : history) {
                 ReportingDtos.MetricsResponse metrics = buildMetrics(assessment.id(), itemRows(assessment.id(), standard.id()));
-                trend.add(new ReportingDtos.TrendPoint(assessment.id(), assessment.startedAt().toLocalDate().toString(),
+                trend.add(new ReportingDtos.TrendPoint(assessment.id(), FechasEcuador.dia(assessment.startedAt()).toString(),
                         metrics.percentage(), metrics.state()));
             }
             ReportingDtos.DashboardStandard dashboardStandard;

@@ -24,8 +24,10 @@ public class AssessmentController {
 
     public record CreateRequest(Long organizationId, Long standardId) {}
     public record AssessmentRecord(long id, long organizationId, String organizationName, long standardId,
-            String standardCode, String standardTitle, long evaluatorId, String evaluatorName, OffsetDateTime startedAt) {}
+            String standardCode, String standardTitle, long evaluatorId, String evaluatorName, OffsetDateTime startedAt,
+            String status, OffsetDateTime finalizedAt) {}
     public record AnswerRequest(String value, String observation) {}
+    public record ReopenRequest(String reason) {}
     public record AnswerRecord(long itemId, String value, String observation, Long responsibleId,
             String responsibleName, OffsetDateTime answeredAt) {}
     public record AssessmentDetail(AssessmentRecord assessment, List<AnswerRecord> answers) {}
@@ -45,6 +47,22 @@ public class AssessmentController {
     @GetMapping("/{id}/responses")
     public List<AnswerRecord> responses(@PathVariable long id, @AuthenticationPrincipal AuthenticatedUser user) {
         return service.get(id,user).answers();
+    }
+    /** Congela el resultado (RF-14): exige todos los ítems respondidos y deja la evaluación en solo lectura. */
+    @PostMapping("/{id}/finalize")
+    public AssessmentRecord finalizeAssessment(@PathVariable long id, @AuthenticationPrincipal AuthenticatedUser user) {
+        return service.finalizeAssessment(id, user);
+    }
+    /** Reapertura auditada (REQ-01 RN-08): el motivo es obligatorio y se conserva el resultado anterior. */
+    @PostMapping("/{id}/reopen")
+    public AssessmentRecord reopenAssessment(@PathVariable long id, @RequestBody(required = false) ReopenRequest body,
+            @AuthenticationPrincipal AuthenticatedUser user) {
+        String reason = body == null || body.reason() == null ? "" : body.reason().strip();
+        if (reason.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indique el motivo de la reapertura");
+        if (reason.length() > 500)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El motivo excede 500 caracteres");
+        return service.reopenAssessment(id, reason, user);
     }
     @PutMapping("/{id}/responses/{itemId}")
     public AssessmentDetail save(@PathVariable long id, @PathVariable long itemId, @RequestBody AnswerRequest body,

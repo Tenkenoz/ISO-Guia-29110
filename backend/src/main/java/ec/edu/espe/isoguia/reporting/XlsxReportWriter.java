@@ -33,8 +33,8 @@ public final class XlsxReportWriter {
             row = stringRow(summary, row, null, "Organización", a.organizationName());
             row = stringRow(summary, row, null, "Norma", a.standardCode() + " — " + a.standardTitle());
             row = stringRow(summary, row, null, "Evaluador", a.evaluatorName());
-            row = stringRow(summary, row, null, "Inicio", a.startedAt().toString());
-            row = stringRow(summary, row, null, "Finalización", a.finalizedAt() == null ? "No finalizada" : a.finalizedAt().toString());
+            row = stringRow(summary, row, null, "Inicio (hora de Ecuador)", FechasEcuador.fechaHora(a.startedAt()));
+            row = stringRow(summary, row, null, "Finalización", a.finalizedAt() == null ? "No finalizada" : FechasEcuador.fechaHora(a.finalizedAt()));
             row = stringRow(summary, row, null, "Porcentaje", display(metrics.percentage()));
             row = stringRow(summary, row, null, "Estado", metrics.state().name());
             ReportingDtos.Counts c = metrics.counts();
@@ -68,7 +68,7 @@ public final class XlsxReportWriter {
                         .orElse("");
                 row = stringRow(items, row, null, item.sectionCode(), item.itemCode(), item.statement(),
                         item.value() == null ? "SIN RESPONDER" : item.value(), blank(item.observation()),
-                        blank(item.responsibleName()), item.answeredAt() == null ? "—" : item.answeredAt().toString(),
+                        blank(item.responsibleName()), item.answeredAt() == null ? "—" : FechasEcuador.fechaHora(item.answeredAt()),
                         blank(item.actionText()), ("P".equals(item.value()) || "NC".equals(item.value())) ? "Sí" : "No",
                         evidence);
             }

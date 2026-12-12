@@ -38,8 +38,8 @@ public final class PdfReportWriter {
             canvas.line("Organización: " + a.organizationName(), BOLD, 12, 18);
             canvas.line("Norma: " + a.standardCode() + " — " + a.standardTitle(), REGULAR, 10, 15);
             canvas.line("Evaluador: " + a.evaluatorName(), REGULAR, 10, 15);
-            canvas.line("Fecha de inicio: " + a.startedAt(), REGULAR, 10, 15);
-            canvas.line("Fecha de finalización: " + (a.finalizedAt() == null ? "No finalizada" : a.finalizedAt()),
+            canvas.line("Fecha de inicio (hora de Ecuador): " + FechasEcuador.fechaHora(a.startedAt()), REGULAR, 10, 15);
+            canvas.line("Fecha de finalización: " + (a.finalizedAt() == null ? "No finalizada" : FechasEcuador.fechaHora(a.finalizedAt())),
                     REGULAR, 10, 15);
             canvas.line("Resultado: " + display(m.percentage()) + " · Estado: " + m.state(), BOLD, 12, 18);
 
@@ -79,7 +79,7 @@ public final class PdfReportWriter {
                 canvas.line(item.sectionCode() + " / " + item.itemCode() + " — " + item.statement(), BOLD, 10, 15);
                 canvas.line("Respuesta: " + (item.value() == null ? "SIN RESPONDER" : item.value())
                         + " · Responsable: " + blank(item.responsibleName())
-                        + " · Fecha: " + (item.answeredAt() == null ? "—" : item.answeredAt()), REGULAR, 9, 13);
+                        + " · Fecha: " + (item.answeredAt() == null ? "—" : FechasEcuador.fechaHora(item.answeredAt())), REGULAR, 9, 13);
                 canvas.line("Observación: " + blank(item.observation()), REGULAR, 9, 13);
                 canvas.line("Acción de mejora: " + blank(item.actionText()), REGULAR, 9, 13);
                 if (!item.evidences().isEmpty()) {

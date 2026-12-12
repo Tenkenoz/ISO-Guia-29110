@@ -58,5 +58,9 @@ class MigracionFichasActualizacionTest {
         assertEquals(15, jdbc.queryForObject("select count(*) from norma", Integer.class),
                 "Debe conservar la norma previa y cargar las catorce del catálogo");
         assertEquals(19, jdbc.queryForObject("select count(*) from relacion_norma", Integer.class));
+        // V5 (reapertura auditada, RF-14) también se aplica sobre una base existente.
+        assertEquals(1, jdbc.queryForObject(
+                "select count(*) from flyway_schema_history where version = '5' and success", Integer.class));
+        assertEquals(0, jdbc.queryForObject("select count(*) from evaluacion_reapertura", Integer.class));
     }
 }
