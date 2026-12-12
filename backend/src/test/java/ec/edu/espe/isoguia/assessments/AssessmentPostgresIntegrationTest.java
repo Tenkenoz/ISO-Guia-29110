@@ -101,10 +101,10 @@ class AssessmentPostgresIntegrationTest {
         Long familiaId=db.queryForObject("SELECT id FROM familia ORDER BY id LIMIT 1",Long.class);
         db.update("""
                 INSERT INTO norma(familia_id,codigo,titulo,edicion,tipo,audiencia,proposito,
-                                  introduccion,enlace_oficial,tipo_acceso,activo)
-                VALUES (?,?,?,?,?,?,?,?,?,?,TRUE)
+                                  introduccion,enlace_oficial,tipo_acceso,fuente_cita,activo)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,TRUE)
                 """,familiaId,EMPTY_STANDARD_CODE,"Norma sin ítems","2026","PERFIL","VSE",
-                "Propósito","Introducción","https://www.iso.org","VERIFICAR");
+                "Propósito","Introducción","https://www.iso.org","VERIFICAR","Fuente sintética de prueba");
         emptyStandardId=db.queryForObject("SELECT id FROM norma WHERE codigo=?",Long.class,EMPTY_STANDARD_CODE);
         db.update("INSERT INTO apartado(norma_id,codigo,nombre,orden,activo) VALUES (?,?,'Sección técnica de prueba',9871,TRUE)",standardId,SECTION_CODE);
         Long sectionId=db.queryForObject("SELECT id FROM apartado WHERE norma_id=? AND codigo=?",Long.class,standardId,SECTION_CODE);
