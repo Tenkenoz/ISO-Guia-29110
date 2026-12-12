@@ -39,12 +39,22 @@ test('muestra error sin recurrir al catálogo local', async () => {
   expect(screen.queryByText('29110-1-1')).not.toBeInTheDocument()
 })
 
-test('la ficha básica usa el mapa real y no inventa un enlace oficial', async () => {
-  vi.stubGlobal('fetch', vi.fn(async () => response(map)))
-  renderLibrary('/biblioteca/1')
-  expect(await screen.findByRole('heading', { name: 'Norma real' })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: /abrir en ISO/i })).not.toBeInTheDocument()
-  expect(screen.getByText(/COMPLEMENTA/)).toBeInTheDocument()
+test('abre la ficha desde la biblioteca con la API de detalle y no inventa un enlace oficial', async () => {
+  const detail = { ...one, officialUrl: null, audience: 'Audiencia', purpose: 'Propósito real', introduction: 'Introducción', contentSummary: 'Contenido', sourceCitation: 'Cita', relatedStandards: [{ id: 2, code: 'A-2', title: 'Otra norma', relationType: 'COMPLEMENTA', description: null }] }
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input)
+    if (url.endsWith('/standards/1')) return response(detail)
+    if (url.includes('/catalog/map')) return response(map)
+    if (url.includes('/families')) return response([family])
+    return response(page())
+  }))
+  renderLibrary()
+  const catalog = await screen.findByRole('region', { name: 'Catálogo' })
+  await userEvent.click(await within(catalog).findByRole('link', { name: /Norma real/ }))
+  expect(await screen.findByRole('heading', { level: 1, name: 'Norma real' })).toBeInTheDocument()
+  expect(screen.getByText('Propósito real')).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Abrir sitio oficial' })).not.toBeInTheDocument()
+  expect(screen.getByText(/Complementa a/)).toBeInTheDocument()
 })
 
 test('ignora resultados obsoletos de búsqueda y muestra vacío', async () => {

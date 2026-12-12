@@ -1,65 +1,198 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { formatFechaHora } from '../fechas'
 import { NoEncontradaPage } from '../pages/NoEncontradaPage'
-import { publicGet, type CatalogMap, type Standard, type StandardPage } from './libraryApi'
+import {
+  accessTypeHints,
+  accessTypeLabels,
+  documentTypeLabels,
+  etiqueta,
+  relationTypeLabels,
+  sourceStatusLabels,
+} from './catalogLabels'
+import { PublicApiError, publicGet, type StandardDetail, type StandardPage } from './libraryApi'
 
-function OfficialSource({ id, code }: { id: number; code: string }) {
-  const [source, setSource] = useState<Standard | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [retry, setRetry] = useState(0)
-  useEffect(() => {
-    const controller = new AbortController()
-    let current = true
-    setSource(null); setStatus('loading')
-    async function load() {
-      let page = 0
-      do {
-        const params = new URLSearchParams({ q: code, size: '100', page: String(page) })
-        const result = await publicGet<StandardPage>(`/standards?${params}`, controller.signal)
-        if (!Array.isArray(result.content) || !Number.isInteger(result.totalPages) || result.totalPages < 0) throw new Error('Respuesta inválida')
-        const found = result.content.find(item => item.id === id)
-        if (found) return found
-        page++
-        if (page >= result.totalPages) break
-      } while (true)
-      return null
-    }
-    load().then(result => { if (current) { setSource(result); setStatus('ready') } }).catch(() => { if (current) setStatus('error') })
-    return () => { current = false; controller.abort() }
-  }, [id, code, retry])
-  let url: URL | null = null
+type Estado = { state: 'loading' } | { state: 'error' } | { state: 'not-found' } | { state: 'ready'; data: StandardDetail }
+
+/** El enlace oficial solo se muestra si es una URL http(s) absoluta. */
+function urlSegura(valor: string | null | undefined): string | null {
+  if (!valor) return null
   try {
-    if (source?.officialUrl) {
-      const candidate = new URL(source.officialUrl)
-      if (candidate.protocol === 'http:' || candidate.protocol === 'https:') url = candidate
-    }
-  } catch { /* No mostrar URLs inválidas. */ }
-  return <div className="library-detail-card"><h2>Fuente oficial</h2>
-    {status === 'loading' ? <p role="status">Cargando fuente...</p> : status === 'error' ? <><p role="alert">No se pudo cargar la fuente.</p><button onClick={() => setRetry(n => n + 1)}>Reintentar fuente</button></> : !source ? <p>Fuente no disponible para esta norma.</p> : <>
-      <p>{source.sourceStatus === 'PENDIENTE' ? 'Fuente pendiente de verificación.' : source.sourceStatus ? `Estado de la fuente: ${source.sourceStatus}` : 'Estado de la fuente no disponible.'}</p>
-      {url ? <a href={url.href} target="_blank" rel="noopener noreferrer">Abrir fuente oficial</a> : <p>Enlace de la fuente no disponible.</p>}
-    </>}
-  </div>
+    const url = new URL(valor)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+/** La ruta acepta el id (enlaces de la biblioteca) o el código de la parte, p. ej. 29110-5-1-2. */
+async function cargarFicha(codigo: string, signal: AbortSignal): Promise<StandardDetail | null> {
+  let id = /^\d{1,18}$/.test(codigo) ? codigo : null
+  if (!id) {
+    const params = new URLSearchParams({ q: codigo, size: '100' })
+    const pagina = await publicGet<StandardPage>(`/standards?${params}`, signal)
+    const encontrada = pagina.content.find((norma) => norma.code === codigo)
+    if (!encontrada) return null
+    id = String(encontrada.id)
+  }
+  try {
+    return await publicGet<StandardDetail>(`/standards/${id}`, signal)
+  } catch (error) {
+    if (error instanceof PublicApiError && (error.status === 404 || error.status === 400)) return null
+    throw error
+  }
+}
+
+function Seccion({ titulo, texto }: { titulo: string; texto?: string | null }) {
+  const id = useId()
+  return (
+    <section className="library-detail-card" aria-labelledby={id}>
+      <h2 id={id}>{titulo}</h2>
+      <p>{texto?.trim() ? texto : 'Sin información registrada.'}</p>
+    </section>
+  )
+}
+
+function AccesoOficial({ norma }: { norma: StandardDetail }) {
+  const enlace = urlSegura(norma.officialUrl)
+  const verificada = formatFechaHora(norma.sourceVerifiedAt)
+  return (
+    <section className="library-detail-card" aria-labelledby="acceso-oficial">
+      <h2 id="acceso-oficial">Acceso oficial</h2>
+      <dl className="meta-list">
+        <div>
+          <dt>Tipo de acceso</dt>
+          <dd>{etiqueta(accessTypeLabels, norma.accessType)}</dd>
+        </div>
+        <div>
+          <dt>Estado de la fuente</dt>
+          <dd>{etiqueta(sourceStatusLabels, norma.sourceStatus)}</dd>
+        </div>
+        {verificada && (
+          <div>
+            <dt>Verificada el</dt>
+            <dd>{verificada}</dd>
+          </div>
+        )}
+      </dl>
+      {accessTypeHints[norma.accessType] && <p>{accessTypeHints[norma.accessType]}</p>}
+      {enlace ? (
+        <>
+          <a className="button button-primary" href={enlace} target="_blank" rel="noopener noreferrer">
+            Abrir sitio oficial
+          </a>
+          <p className="library-source-note">Se abre en una pestaña nueva, en el sitio de ISO.</p>
+        </>
+      ) : (
+        <p>Enlace oficial no disponible.</p>
+      )}
+    </section>
+  )
+}
+
+function NormasRelacionadas({ norma }: { norma: StandardDetail }) {
+  const relacionadas = norma.relatedStandards ?? []
+  return (
+    <section className="library-detail-card" aria-labelledby="normas-relacionadas">
+      <h2 id="normas-relacionadas">Normas relacionadas</h2>
+      {relacionadas.length === 0 ? (
+        <p>Sin normas relacionadas.</p>
+      ) : (
+        <ul>
+          {relacionadas.map((relacion) => (
+            <li key={`${relacion.id}-${relacion.relationType}`}>
+              {etiqueta(relationTypeLabels, relacion.relationType)}{' '}
+              <Link to={`/biblioteca/${relacion.id}`} aria-label={`${relacion.code}: ${relacion.title}`}>
+                {relacion.code}
+              </Link>
+              {' · '}
+              {relacion.title}
+              {relacion.description && <p>{relacion.description}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 }
 
 export function StandardPartPage() {
   const { codigo = '' } = useParams()
-  const [map, setMap] = useState<CatalogMap | null>(null)
-  const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
+  const clave = `${codigo}#${retry}`
+  const [resultado, setResultado] = useState<{ clave: string; estado: Estado } | null>(null)
+
   useEffect(() => {
     const controller = new AbortController()
-    let current = true
-    setMap(null); setError(false)
-    publicGet<CatalogMap>('/catalog/map', controller.signal).then(data => { if (current) setMap(data) }).catch(() => { if (current) setError(true) })
-    return () => { current = false; controller.abort() }
-  }, [codigo, retry])
-  if (error) return <div className="content-band"><p role="alert">No se pudo cargar la norma.</p><button className="button button-outline-dark button-sm" onClick={() => setRetry(n => n + 1)}>Reintentar</button></div>
-  if (!map) return <div className="content-band" role="status">Cargando norma...</div>
-  const group = map.families.find(g => g.standards.some(s => String(s.id) === codigo || s.code === codigo))
-  const standard = group?.standards.find(s => String(s.id) === codigo || s.code === codigo)
-  if (!standard || !group) return <NoEncontradaPage />
-  const all = map.families.flatMap(g => g.standards)
-  const relations = map.relations.filter(r => r.fromStandardId === standard.id || r.toStandardId === standard.id)
-  return <div className="page"><section className="page-head library-detail-head"><div className="page-head-inner"><nav className="breadcrumb" aria-label="Ruta de navegación"><Link to="/biblioteca">Biblioteca</Link><span aria-hidden="true">/</span><span>{group.family.name}</span></nav><span className="library-code library-code-lg">{standard.code}</span><p className="eyebrow">{group.family.name}</p><h1 className="display-lg">{standard.title}</h1><div className="tag-row"><span className="badge-chip">Edición {standard.edition}</span><span className="access-pill">{standard.accessType}</span></div></div></section><section className="content-band"><div className="library-detail-layout"><article className="library-detail-main"><div className="library-detail-card"><p className="eyebrow">Ficha básica</p><h2 className="display-sm">Datos de la norma</h2><dl className="meta-list"><div><dt>Tipo de documento</dt><dd>{standard.documentType}</dd></div><div><dt>Estado de la fuente</dt><dd>{standard.sourceStatus}</dd></div></dl></div><div className="library-detail-note"><p>La ficha ampliada estará disponible en una etapa posterior.</p><Link to="/biblioteca" className="button button-outline-dark button-sm">Volver a la biblioteca</Link></div></article><aside className="library-detail-aside"><OfficialSource key={standard.id} id={standard.id} code={standard.code} /><div className="library-detail-card"><h2>Relaciones</h2>{relations.length === 0 ? <p>Sin relaciones disponibles.</p> : <ul>{relations.map((r, i) => { const otherId = r.fromStandardId === standard.id ? r.toStandardId : r.fromStandardId; const other = all.find(s => s.id === otherId); return <li key={`${otherId}-${r.relationType}-${i}`}>{r.fromStandardId === standard.id ? 'Hacia' : 'Desde'} {other ? <Link to={`/biblioteca/${other.id}`}>{other.code}</Link> : `ID ${otherId}`} · {r.relationType}</li> })}</ul>}</div></aside></div></section></div>
+    let actual = true
+    cargarFicha(codigo, controller.signal)
+      .then((data) => {
+        if (actual) setResultado({ clave, estado: data ? { state: 'ready', data } : { state: 'not-found' } })
+      })
+      .catch(() => {
+        if (actual) setResultado({ clave, estado: { state: 'error' } })
+      })
+    return () => {
+      actual = false
+      controller.abort()
+    }
+  }, [codigo, clave])
+
+  const estado: Estado = resultado?.clave === clave ? resultado.estado : { state: 'loading' }
+
+  if (estado.state === 'loading') return <div className="content-band" role="status">Cargando ficha...</div>
+  if (estado.state === 'not-found') return <NoEncontradaPage />
+  if (estado.state === 'error') {
+    return (
+      <div className="content-band">
+        <p role="alert">No se pudo cargar la ficha de la norma.</p>
+        <button className="button button-outline-dark button-sm" onClick={() => setRetry((n) => n + 1)}>
+          Reintentar
+        </button>
+      </div>
+    )
+  }
+
+  const norma = estado.data
+  return (
+    <div className="page">
+      <section className="page-head library-detail-head">
+        <div className="page-head-inner">
+          <nav className="breadcrumb" aria-label="Ruta de navegación">
+            <Link to="/biblioteca">Biblioteca</Link>
+            <span aria-hidden="true">/</span>
+            <span>{norma.family?.name}</span>
+          </nav>
+          <span className="library-code library-code-lg">{norma.code}</span>
+          <p className="eyebrow">{etiqueta(documentTypeLabels, norma.documentType)}</p>
+          <h1 className="display-lg">{norma.title}</h1>
+          <div className="tag-row">
+            <span className="badge-chip">Edición {norma.edition}</span>
+            <span className="access-pill">{etiqueta(accessTypeLabels, norma.accessType)}</span>
+          </div>
+        </div>
+      </section>
+      <section className="content-band">
+        <div className="library-detail-layout">
+          <article className="library-detail-main">
+            <Seccion titulo="Propósito" texto={norma.purpose} />
+            <Seccion titulo="Audiencia y perfiles" texto={norma.audience} />
+            <Seccion titulo="Introducción" texto={norma.introduction} />
+            <Seccion titulo="Contenido principal" texto={norma.contentSummary} />
+            <Seccion titulo="Fuente citada" texto={norma.sourceCitation} />
+            <div className="library-detail-note">
+              <p>Esta ficha resume la norma con fines académicos y no reproduce su texto. El documento completo está en el sitio oficial.</p>
+              <Link to="/biblioteca" className="button button-outline-dark button-sm">
+                Volver a la biblioteca
+              </Link>
+            </div>
+          </article>
+          <aside className="library-detail-aside">
+            <AccesoOficial norma={norma} />
+            <NormasRelacionadas norma={norma} />
+          </aside>
+        </div>
+      </section>
+    </div>
+  )
 }
