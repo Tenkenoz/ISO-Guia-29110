@@ -4,7 +4,7 @@ Aplicación web para consultar la familia ISO/IEC 29110 y realizar autoevaluacio
 
 Proyecto académico del Grupo 1 para **Aseguramiento de la Calidad del Software**, Universidad de las Fuerzas Armadas ESPE.
 
-[Aplicación publicada](https://iso-guia-29110-web.onrender.com) · [Informe técnico](docs/informe-tecnico/informe-integracion-candidato.pdf) · [Manuales](#documentación-y-entregables) · [Entrega técnica](docs/entrega/README.md) · [Contribuir](CONTRIBUTING.md)
+[Aplicación publicada](https://iso-guia-29110-web.onrender.com) · [Informe técnico](docs/informe-tecnico/informe-integracion-candidato.pdf) · [Manuales](#documentación-y-entregables) · [Entrega técnica](docs/entrega/README.md) · [Entrega conjunta](EntregaProyecto/Entrega_conjunta.pdf) · [Contribuir](CONTRIBUTING.md)
 
 ## Qué permite hacer
 
