@@ -4,7 +4,12 @@
   "gitleaks": {
     "comando": "docker run --rm -v \"$PWD:/repo\" zricethezav/gitleaks:v8.24.0 dir /repo --config=/repo/.gitleaks.toml",
     "resultado": "Solo se detectó deploy/.env local, archivo ignorado por Git y no versionado. Los fixtures sintéticos de pruebas/documentación están en la lista de permitidos; el código de producción no se excluye.",
-    "nota": "La ejecución de CI usa 'detect' sobre la historia Git con fetch-depth: 0 y el mismo .gitleaks.toml."
+    "nota": "La ejecución de CI usa 'detect' sobre la historia Git con fetch-depth: 0 y el mismo .gitleaks.toml.",
+    "historia": {
+      "comando": "docker run --rm -v \"$PWD:/repo\" zricethezav/gitleaks:v8.24.0 detect --source=/repo --config=/repo/.gitleaks.toml --fetch-depth 0",
+      "resultado": "68 commits escaneados; no leaks found",
+      "nota": "Ejecutado después de los commits locales de la rama, con el mismo comando y configuración que CI."
+    }
   },
   "trivy": {
     "comando": "docker run --rm -v \"$PWD:/repo\" aquasec/trivy:0.59.1 fs /repo --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed",
