@@ -1,0 +1,342 @@
+/* Administración (RF-15 / M7). Se apoya en los tokens y componentes globales. */
+.admin-tabs {
+  margin-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.admin-tab {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.admin-tab:hover {
+  background: var(--color-canvas-soft);
+  color: var(--color-ink);
+}
+
+.admin-tab.is-active {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+.admin-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.admin-tabpanel:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 6px;
+}
+
+.admin-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.admin-toolbar {
+  margin-bottom: var(--space-sm);
+}
+
+.admin-toolbar form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-md);
+}
+
+.admin-search-field {
+  flex: 1 1 280px;
+  max-width: 480px;
+}
+
+.admin-filter-field {
+  flex: 0 1 180px;
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr);
+  gap: var(--space-2xl);
+  align-items: start;
+}
+
+.admin-layout--stack {
+  grid-template-columns: 1fr;
+}
+
+.admin-layout--items {
+  margin-top: var(--space-2xl);
+}
+
+.admin-list,
+.admin-form,
+.admin-selector {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas);
+}
+
+.admin-list {
+  padding: var(--space-xl);
+}
+
+.admin-list-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.admin-list-head h2,
+.admin-list-head h3 {
+  margin-top: 4px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+}
+
+.admin-form-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-form-head p:not(.eyebrow) {
+  color: var(--color-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+.admin-span-2 {
+  grid-column: 1 / -1;
+}
+
+/* Los formularios administrativos no usan iconos dentro del campo. */
+.admin-form .field input,
+.admin-toolbar .field input {
+  padding-left: 16px;
+}
+
+.admin-form textarea,
+.admin-form select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.admin-form textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.admin-form textarea:focus,
+.admin-form select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(230, 0, 0, 0.14);
+  outline: none;
+}
+
+.admin-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-top: var(--space-xs);
+}
+
+.admin-help {
+  color: var(--color-body);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.admin-cell-wrap {
+  min-width: 220px;
+  white-space: normal;
+}
+
+.admin-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
+  background: var(--color-canvas-soft);
+}
+
+.admin-selector p:not(.eyebrow) {
+  max-width: 620px;
+  margin-top: var(--space-sm);
+  color: var(--color-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-selector-field {
+  flex: 0 1 460px;
+}
+
+.admin-selector select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.admin-details {
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-details summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-details summary:hover {
+  color: var(--color-primary);
+}
+
+.admin-details[open] summary {
+  margin-bottom: var(--space-md);
+}
+
+.admin-details .field + .field {
+  margin-top: var(--space-lg);
+}
+
+.admin-empty {
+  margin-top: var(--space-sm);
+}
+
+.link-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover {
+  color: var(--color-primary-dark);
+}
+
+.link-button[aria-pressed='true'] {
+  color: var(--color-ink);
+  text-decoration-thickness: 3px;
+}
+
+.data-table tr.is-selected {
+  background: var(--color-canvas-soft);
+}
+
+@media (max-width: 1100px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-toolbar form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-search-field,
+  .admin-filter-field {
+    flex: none;
+    max-width: none;
+  }
+
+  .admin-toolbar .button {
+    width: 100%;
+  }
+
+  .admin-layout {
+    gap: var(--space-lg);
+  }
+
+  .admin-list,
+  .admin-form,
+  .admin-selector {
+    padding: var(--space-lg);
+  }
+
+  .admin-list-head {
+    flex-direction: column;
+  }
+
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-span-2 {
+    grid-column: auto;
+  }
+
+  .admin-selector {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-selector-field {
+    flex: none;
+  }
+
+  .admin-tab {
+    flex: 1 1 auto;
+  }
+}

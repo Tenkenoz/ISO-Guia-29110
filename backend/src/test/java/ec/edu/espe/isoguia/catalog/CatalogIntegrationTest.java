@@ -22,8 +22,8 @@ class CatalogIntegrationTest {
         db.update("INSERT INTO familia(id,codigo,nombre,descripcion) VALUES (1,'FAM-A','Familia A','Descripción')");
         db.update("INSERT INTO norma(id,familia_id,codigo,titulo,edicion,tipo,tipo_acceso,proposito,introduccion,enlace_oficial,activo) VALUES (1,1,'A-1','Primera','2024','GUIA','GRATUITO','Propósito singular','Introducción','https://example.org',TRUE),(2,1,'A-2','Segunda','2023','PERFIL','PAGO','Otro','Introducción','https://example.org',TRUE),(3,1,'A-3','Inactiva','2020','GUIA','PAGO','Otro','Introducción','https://example.org',FALSE)");
         db.update("UPDATE norma SET estado_fuente='VERIFICADO', fuente_verificada_en=TIMESTAMP WITH TIME ZONE '2026-12-09 18:24:00+00' WHERE id=1");
-        db.update("INSERT INTO relacion_norma VALUES (1,2,'COMPLEMENTA'),(1,3,'OCULTA')");
-        db.update("INSERT INTO apartado VALUES (10,1,'GP','Apartado demo',1,TRUE)");
+        db.update("INSERT INTO relacion_norma (norma_origen_id,norma_destino_id,tipo) VALUES (1,2,'COMPLEMENTA'),(1,3,'OCULTA')");
+        db.update("INSERT INTO apartado (id,norma_id,codigo,nombre,orden,activo) VALUES (10,1,'GP','Apartado demo',1,TRUE)");
         db.update("INSERT INTO item_verificacion(id,apartado_id,codigo,enunciado,producto_esperado,rol_responsable,orden,activo) VALUES (100,10,'TEST.1','Ítem sintético de prueba','Producto sintético','TEST',1,TRUE)");
     }
     @Test void busquedaIgnoraTildesYMayusculas() throws Exception {

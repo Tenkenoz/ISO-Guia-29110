@@ -50,7 +50,7 @@ public class CatalogController {
     }
     @GetMapping("/families")
     public List<Family> families() {
-        return db.query("SELECT f.id,f.codigo,f.nombre,f.descripcion,0 AS orden FROM familia f ORDER BY f.nombre,f.id",
+        return db.query("SELECT f.id,f.codigo,f.nombre,f.descripcion,COALESCE(f.orden,0) AS orden FROM familia f ORDER BY COALESCE(f.orden,0),f.nombre,f.id",
                 (r, n) -> new Family(r.getLong("id"), r.getString("codigo"), r.getString("nombre"), r.getString("descripcion"), r.getInt("orden")));
     }
     private List<Standard> queryStandards(String sql, Object... args) {

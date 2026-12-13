@@ -56,6 +56,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
+                        // Administración: solo rol ADMINISTRADOR. La protección del
+                        // servidor es la autoridad; la UI no sustituye este control.
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMINISTRADOR")
                         // Catálogo público de solo lectura acordado; las rutas futuras
                         // de escritura quedan denegadas hasta que exista su módulo.
                         .requestMatchers(HttpMethod.GET,

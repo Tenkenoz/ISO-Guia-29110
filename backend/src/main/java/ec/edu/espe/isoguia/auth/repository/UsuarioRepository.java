@@ -17,4 +17,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     @Query("select count(u) > 0 from Usuario u where lower(u.correo) = lower(:correo)")
     boolean existePorCorreoNormalizado(@Param("correo") String correo);
+
+    @Query("select count(u) > 0 from Usuario u where lower(u.correo) = lower(:correo) and u.id <> :id")
+    boolean existePorCorreoNormalizadoYIdDistinto(@Param("correo") String correo, @Param("id") Long id);
+
+    long countByRolAndActivoTrue(ec.edu.espe.isoguia.auth.model.Rol rol);
 }
