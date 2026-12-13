@@ -30,8 +30,13 @@ public class EvidenceService {
     private static final String SELECT = "SELECT e.id,e.tipo,e.nombre_original,e.enlace,e.mime,e.tamano_bytes,e.descripcion,e.observacion,e.responsable_id,u.nombre responsable,e.creado_en,e.actualizado_en FROM evidencia e JOIN respuesta r ON r.id=e.respuesta_id LEFT JOIN usuario u ON u.id=e.responsable_id";
     private final JdbcTemplate db;
     private final Path storage;
+    private final boolean databaseStorage;
 
-    public EvidenceService(JdbcTemplate db, @Value("${app.evidence-storage-path:./runtime/evidence}") String storagePath) {
+    public EvidenceService(JdbcTemplate db, @Value("${app.evidence-storage-path:./runtime/evidence}") String storagePath,
+            @Value("${app.evidence-storage-mode:filesystem}") String storageMode) {
+        if (!java.util.Set.of("filesystem", "database").contains(storageMode))
+            throw new IllegalArgumentException("Modo de almacenamiento de evidencia inválido");
+        this.databaseStorage = "database".equals(storageMode);
         this.db = db;
         this.storage = Path.of(storagePath).toAbsolutePath().normalize();
     }
@@ -100,6 +105,12 @@ public class EvidenceService {
         if (bytes.length > MAX_BYTES || !contentMatches(mime, bytes))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El contenido no coincide con el tipo declarado");
         String storageKey = UUID.randomUUID().toString();
+        if (databaseStorage) {
+            long id = insert(responseId, "ARCHIVO", name, storageKey, null, mime, (long) bytes.length,
+                    description.strip(), stripNullable(observation), user.getId());
+            db.update("UPDATE evidencia SET contenido=? WHERE id=?", bytes, id);
+            return db.queryForObject(SELECT + " WHERE e.id=?", this::record, id);
+        }
         Path target = storage.resolve(storageKey).normalize();
         if (!target.startsWith(storage)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ruta de almacenamiento inválida");
         try {
@@ -132,6 +143,9 @@ public class EvidenceService {
         var found = db.query("SELECT nombre_original,ruta,mime FROM evidencia WHERE id=? AND tipo='ARCHIVO'",
                 (rs, n) -> new String[]{rs.getString("nombre_original"), rs.getString("ruta"), rs.getString("mime")}, evidenceId);
         if (found.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Archivo de evidencia no encontrado");
+        // Leer archivos persistidos en PostgreSQL incluso si cambia el modo de nuevas cargas.
+        byte[] persisted = db.queryForObject("SELECT contenido FROM evidencia WHERE id=?", byte[].class, evidenceId);
+        if (persisted != null) return new Download(found.get(0)[0], found.get(0)[2], persisted);
         Path target = storage.resolve(found.get(0)[1]).normalize();
         if (!target.startsWith(storage)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Archivo de evidencia no encontrado");
         try { return new Download(found.get(0)[0], found.get(0)[2], Files.readAllBytes(target)); }
