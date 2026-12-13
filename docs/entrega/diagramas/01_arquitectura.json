@@ -1,0 +1,107 @@
+{
+  "title": "Arquitectura: capas, seguridad y persistencia",
+  "nodes": [
+    {
+      "key": "ui",
+      "x": 45,
+      "y": 170,
+      "w": 365,
+      "h": 125,
+      "title": "Presentación",
+      "body": "Navegador / React\nTypeScript + Router",
+      "color": "#087F8C"
+    },
+    {
+      "key": "api",
+      "x": 550,
+      "y": 170,
+      "w": 365,
+      "h": 125,
+      "title": "Aplicación",
+      "body": "Spring Boot · Java 21\nAPI, reglas y permisos",
+      "color": "#087F8C"
+    },
+    {
+      "key": "db",
+      "x": 1050,
+      "y": 170,
+      "w": 365,
+      "h": 125,
+      "title": "Datos",
+      "body": "PostgreSQL 16\nFlyway e integridad",
+      "color": "#087F8C"
+    },
+    {
+      "key": "policy",
+      "x": 45,
+      "y": 430,
+      "w": 365,
+      "h": 125,
+      "title": "Transversal",
+      "body": "JWT/RBAC · validación\nManejo de errores",
+      "color": "#087F8C"
+    },
+    {
+      "key": "logic",
+      "x": 550,
+      "y": 430,
+      "w": 365,
+      "h": 125,
+      "title": "Servicios internos",
+      "body": "Controlador → servicio\nJPA / JdbcTemplate",
+      "color": "#087F8C"
+    },
+    {
+      "key": "files",
+      "x": 1050,
+      "y": 430,
+      "w": 365,
+      "h": 125,
+      "title": "Evidencias",
+      "body": "V11: bytes en PostgreSQL\nDescarga autorizada",
+      "color": "#087F8C"
+    }
+  ],
+  "edges": [
+    {
+      "a": "ui",
+      "b": "api",
+      "label": "HTTP / JSON",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "api",
+      "b": "db",
+      "label": "SQL",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "api",
+      "b": "logic",
+      "label": "reglas",
+      "sidea": "bottom",
+      "sideb": "top",
+      "via": null
+    },
+    {
+      "a": "logic",
+      "b": "files",
+      "label": "persistencia",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "policy",
+      "b": "api",
+      "label": "protege",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    }
+  ]
+}
