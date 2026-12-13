@@ -19,7 +19,9 @@ endurecimiento, conforme a la replanificación de Erick.
 | Escáneres locales | Trivy 0.59.1 y Gitleaks 8.24.0 ejecutados; ver nota. |
 | Imagen frontend | Build nginx-unprivileged, healthz, SPA y cabeceras; ver nota. |
 | Revisión ajena | **Pendiente**: debe revisar Erick, o Carlos si Erick es coautor. |
-| PR / merge a develop | **Pendiente**: se registra el SHA al publicar el PR. |
+| PR | [#66](https://github.com/Tenkenoz/ISO-Guia-29110/pull/66) abierto hacia `develop`; **no fusionado**. |
+| CI del PR | Run `49067023713` sobre `86c7cb8`: backend, frontend, contrato y seguridad **pass**. |
+| Merge a develop | **Pendiente** de revisión ajena; el SHA de merge se registra al fusionar. |
 | QA integral de Sebastián | Se habilita cuando el gate J esté integrado en `develop`. |
 
 Este documento **no** declara completada la issue #23 ni la aceptación de #17.
@@ -34,9 +36,12 @@ La revisión de pares, el CI del PR y el merge son el gate real.
 | `7297035` | `chore(ci)`: pipeline, Gitleaks/Trivy, nginx no privilegiado y contrato admin. |
 | `52c9213` | `docs(architecture)`: manual PDF, ARQ-01, informe y evidencia. |
 | `fd3460c` | `docs(testing)`: Gitleaks sobre la historia (68 commits, sin hallazgos). |
+| `8421c70` | `fix(ci)`: aislamiento H2 de administración, Trivy v0.36.0 y ajuste de dependency-review. |
+| `86c7cb8` | `fix(ci)`: retiro de dependency-review no soportado; CI del PR en verde. |
 
-El PR, su revisión por Erick/Carlos y el SHA de merge a `develop` se registran
-cuando se publiquen; no se inventan en este documento.
+El PR #66 queda abierto para revisión de Erick/Carlos. No se autoaprueba ni se
+fusiona desde esta rama. Los commits posteriores a `86c7cb8` solo actualizan esta
+documentación.
 
 ## Alcance implementado
 
