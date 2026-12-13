@@ -17,6 +17,12 @@ Corrección mínima: leer/escribir `evidencia_esperada`, conservar `producto_esp
 
 Regresión y clase `AdminApiIntegrationTest`: cinco pruebas aprobadas, cero fallos/errores/omitidas. Backend completo corregido: `./mvnw -B verify`, 114 pruebas aprobadas, cero fallos/errores/omitidas; PostgreSQL/Testcontainers ejecutados. Esta corrección debe revisarla Carlos o Jonathan: Erick es autor de la corrección, por tanto no se autoaprueba el PR corregido. No se alteraron protecciones ni se usó merge administrativo.
 
+## Regresión responsive adicional
+
+La prueba real en Chromium a 390 px encontró que la pestaña Normas ensanchaba la página a 836 px. `grid-template-columns: 1fr` conservaba el ancho mínimo intrínseco de la tabla. Se usan `minmax(0, 1fr)` y `min-width: 0` en hijos del grid, conservando el desplazamiento local de la tabla, sin ocultar contenido.
+
+Después de corregir: `tests/e2e/admin_responsive.py` ejecutado sobre JAR/PostgreSQL 16 y Chromium reales, las cinco pestañas de administración pasan a 390 px. Evidencia: `docs/testing/evidence/pr66-responsive/`. Frontend reejecutado: 132 pruebas, lint sin errores (19 advertencias) y build correctos. El hallazgo RED se conserva además en la evidencia local de la integración final; no se confunde un error inicial del selector del harness («Nueva familia» es encabezado, no botón) con un defecto de la aplicación.
+
 ## Límites independientes de esta corrección
 
 El XLSX de la base omite la descripción de acciones estructuradas aunque incluye sus otros datos; corresponde a la integración final de #17, no fue introducido por este PR. También siguen en #17 el inventario normativo autorizado, instalación en otro equipo físico, validación por otra persona, RNF-04 de laboratorio y aceptación/publicación final. No equivalen a entregables aceptados por tener CI verde.
