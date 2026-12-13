@@ -25,6 +25,19 @@ endurecimiento, conforme a la replanificación de Erick.
 Este documento **no** declara completada la issue #23 ni la aceptación de #17.
 La revisión de pares, el CI del PR y el merge son el gate real.
 
+## Commits de la entrega (rama local)
+
+| Commit | Contenido |
+|---|---|
+| `7e9c924` | `feat(admin)`: API, RBAC, migración V9, UI y pruebas de administración. |
+| `f152a9e` | `fix(a11y)`: salto al contenido, foco por ruta y anclaje móvil. |
+| `7297035` | `chore(ci)`: pipeline, Gitleaks/Trivy, nginx no privilegiado y contrato admin. |
+| `52c9213` | `docs(architecture)`: manual PDF, ARQ-01, informe y evidencia. |
+| `fd3460c` | `docs(testing)`: Gitleaks sobre la historia (68 commits, sin hallazgos). |
+
+El PR, su revisión por Erick/Carlos y el SHA de merge a `develop` se registran
+cuando se publiquen; no se inventan en este documento.
+
 ## Alcance implementado
 
 ### RF-15 / M7 — administración de contenido y usuarios
