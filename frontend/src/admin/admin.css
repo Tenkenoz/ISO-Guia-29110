@@ -79,12 +79,7 @@
 }
 
 .admin-layout--stack {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* Las tablas pueden desplazarse dentro de su panel, nunca ensanchar la página. */
-.admin-layout > * {
-  min-width: 0;
+  grid-template-columns: 1fr;
 }
 
 .admin-layout--items {
@@ -290,7 +285,7 @@
 
 @media (max-width: 1100px) {
   .admin-layout {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 }
 
