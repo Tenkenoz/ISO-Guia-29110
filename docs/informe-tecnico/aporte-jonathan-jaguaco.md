@@ -67,7 +67,10 @@ El pipeline de GitHub Actions ejecuta:
 - Frontend: `npm ci`, `npm run lint`, `npm test`, `npm run build`.
 - Contrato: `python3 scripts/validar-contrato.py` sobre los tres documentos.
 - Seguridad: Gitleaks sobre contenido e historia, Trivy para vulnerabilidades,
-  secretos y misconfiguraciones, y `dependency-review` en pull requests.
+  secretos y misconfiguraciones; `npm audit` revisa el lockfile del frontend.
+  La revisión de cambios de dependencias de GitHub queda documentada como
+  mejora, pero no se ejecuta porque el gráfico de dependencias del repo no está
+  habilitado y la cuenta no tiene administración para activarlo.
 - Archivos: rechazo de `.env`, claves y certificados versionados.
 
 El antiguo control de secretos solo miraba nombres de archivo. La nueva

@@ -499,7 +499,10 @@ Esta sección documenta la entrega de Jonathan Jaguaco sobre
 
 - CI: pruebas backend con PostgreSQL real (Testcontainers), lint/pruebas/build
   frontend, validación de los tres contratos OpenAPI, Gitleaks sobre contenido e
-  historia, Trivy y revisión de cambios de dependencias.
+  historia y Trivy; npm audit cubre el lockfile del frontend. La revisión de
+  cambios de dependencias de GitHub no se ejecuta porque el gráfico de
+  dependencias del repositorio no está habilitado y la cuenta no tiene
+  administración para activarlo.
 - Nginx no privilegiado, cabeceras de seguridad, CSP y fallback SPA conservado;
   Spring mantiene `no-store` en las respuestas autenticadas.
 - Se excluyó `UserDetailsServiceAutoConfiguration` para no generar la contraseña

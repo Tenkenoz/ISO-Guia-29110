@@ -92,7 +92,9 @@ cuando se publiquen; no se inventan en este documento.
   - Frontend `npm ci`, lint, pruebas y build.
   - Validación OpenAPI con `scripts/validar-contrato.py`.
   - Gitleaks sobre contenido e historia (`fetch-depth: 0`), Trivy
-    (vulnerabilidades/secretos/misconfig) y `dependency-review` en PR.
+    (vulnerabilidades/secretos/misconfig); `npm audit` revisa el lockfile. La
+    revisión de cambios de dependencias de GitHub no se ejecuta porque el
+    gráfico de dependencias no está habilitado y la cuenta no es administradora.
   - Política de archivos prohibidos (`.env`, claves, certificados).
 - Se documenta que el antiguo `secret-scan` solo rechazaba nombres de archivo;
   ahora hay escaneo de contenido e historia. No se anuncia “cero
