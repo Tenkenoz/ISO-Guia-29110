@@ -514,6 +514,88 @@ class HistoryPostgresIntegrationTest {
     }
 
     @Test
+    void reabrirTrasDesactivarUnItemExcluyeSuRespuestaViejaDelDesgloseYDelInforme() throws Exception {
+        long id = create(evaluator(), standardId);
+        answer(id, item1, "C");
+        answer(id, item2, "NC");
+        mvc.perform(post("/api/v1/assessments/{id}/finalize", id).with(evaluator()))
+                .andExpect(status().isOk());
+
+        mvc.perform(post("/api/v1/assessments/{id}/reopen", id).with(evaluator()).contentType("application/json")
+                        .content("{\"reason\":\"Actualizar el checklist antes de volver a finalizar\"}"))
+                .andExpect(status().isOk());
+        // El ítem 2 conserva su respuesta vieja, pero deja de integrar el checklist activo.
+        db.update("UPDATE item_verificacion SET activo=FALSE WHERE id=?", item2);
+        mvc.perform(post("/api/v1/assessments/{id}/finalize", id).with(evaluator()))
+                .andExpect(status().isOk());
+
+        Map<String, Object> stored = db.queryForMap(
+                "SELECT total_items,cumple,no_cumple FROM evaluacion WHERE id=?", id);
+        assertEquals(1, stored.get("total_items"));
+        assertEquals(1, stored.get("cumple"));
+        assertEquals(0, stored.get("no_cumple"));
+
+        mvc.perform(get("/api/v1/assessments/{id}/metrics", id).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentage").value(100.0))
+                .andExpect(jsonPath("$.counts.totalItems").value(1))
+                .andExpect(jsonPath("$.counts.nc").value(0))
+                .andExpect(jsonPath("$.bySection.length()").value(1))
+                .andExpect(jsonPath("$.bySection[0].applicableItems").value(1))
+                .andExpect(jsonPath("$.bySection[0].c").value(1))
+                .andExpect(jsonPath("$.bySection[0].nc").value(0))
+                .andExpect(jsonPath("$.gaps.length()").value(0));
+
+        AuthenticatedUser reader = new AuthenticatedUser(evaluatorId, "Usuario EVALUADOR", EMAILS[2], Rol.EVALUADOR, true);
+        ReportingService.ReportData report = reporting.report(id, reader);
+        assertEquals(List.of(item1), report.items().stream().map(ReportingService.ReportItem::itemId).toList());
+        assertEquals(1, report.metrics().counts().totalItems());
+        assertEquals(0, report.metrics().counts().nc());
+    }
+
+    @Test
+    void desactivarTambienElItemRetenidoMantieneLaMembresiaCongeladaExacta() throws Exception {
+        // El ítem eliminado queda antes en el orden: un recorte por cantidad elegiría su respuesta vieja.
+        db.update("UPDATE item_verificacion SET orden=99 WHERE id=?", item1);
+        db.update("UPDATE item_verificacion SET orden=1 WHERE id=?", item2);
+        db.update("UPDATE item_verificacion SET orden=2 WHERE id=?", item1);
+
+        long id = create(evaluator(), standardId);
+        answer(id, item1, "C");
+        answer(id, item2, "NC");
+        mvc.perform(post("/api/v1/assessments/{id}/finalize", id).with(evaluator()))
+                .andExpect(status().isOk());
+
+        mvc.perform(post("/api/v1/assessments/{id}/reopen", id).with(evaluator()).contentType("application/json")
+                        .content("{\"reason\":\"Retirar el ítem 2 antes de volver a finalizar\"}"))
+                .andExpect(status().isOk());
+        db.update("UPDATE item_verificacion SET activo=FALSE WHERE id=?", item2);
+        mvc.perform(post("/api/v1/assessments/{id}/finalize", id).with(evaluator()))
+                .andExpect(status().isOk());
+        // El ítem 1 fue el único miembro del segundo cierre; desactivarlo después no lo reemplaza por el ítem 2.
+        db.update("UPDATE item_verificacion SET activo=FALSE WHERE id=?", item1);
+
+        mvc.perform(get("/api/v1/assessments/{id}/metrics", id).with(consultor()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.percentage").value(100.0))
+                .andExpect(jsonPath("$.counts.totalItems").value(1))
+                .andExpect(jsonPath("$.counts.c").value(1))
+                .andExpect(jsonPath("$.counts.nc").value(0))
+                .andExpect(jsonPath("$.bySection.length()").value(1))
+                .andExpect(jsonPath("$.bySection[0].applicableItems").value(1))
+                .andExpect(jsonPath("$.bySection[0].c").value(1))
+                .andExpect(jsonPath("$.bySection[0].nc").value(0))
+                .andExpect(jsonPath("$.gaps.length()").value(0));
+
+        AuthenticatedUser reader = new AuthenticatedUser(evaluatorId, "Usuario EVALUADOR", EMAILS[2], Rol.EVALUADOR, true);
+        ReportingService.ReportData report = reporting.report(id, reader);
+        assertEquals(List.of(item1), report.items().stream().map(ReportingService.ReportItem::itemId).toList());
+        assertEquals(1, report.metrics().counts().totalItems());
+        assertEquals(1, report.metrics().counts().c());
+        assertEquals(0, report.metrics().counts().nc());
+    }
+
+    @Test
     void compararExigeMismaOrganizacionYNormaYAccesoAAmbas() throws Exception {
         long own = insert(evaluatorId, standardId, "2026-11-01T15:00:00Z");
         long ownOtherStandard = insert(evaluatorId, otherStandardId, "2026-11-02T15:00:00Z");

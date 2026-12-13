@@ -1,0 +1,598 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  12pt,
+  a4paper,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{setspace}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{Times New Roman}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage{xcolor}
+\usepackage[margin=2.54cm]{geometry}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+% Parámetros tipográficos de MT-01; fuente seleccionada por Pandoc/fontspec.
+\usepackage{indentfirst}
+% Evitar que la expansión de microtype altere la matriz/tamaño de fuente del PDF.
+\microtypesetup{expansion=false}
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0.3cm}
+\setlength{\emergencystretch}{3em}
+\usepackage{float}
+\renewcommand{\figurename}{Figura}
+\floatplacement{figure}{H}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\IfFileExists{bookmark.sty}{\usepackage{bookmark}}{\usepackage{hyperref}}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\setstretch{1.5}
+\hypertarget{informe-tuxe9cnico-de-integraciuxf3n-iso-guuxeda-29110}{%
+\section{Informe técnico de integración --- ISO-Guía
+29110}\label{informe-tuxe9cnico-de-integraciuxf3n-iso-guuxeda-29110}}
+
+Erick Obando, Carlos Caiza, Sebastián Lasso y Jonathan Jaguaco
+
+Universidad de las Fuerzas Armadas ESPE --- Ingeniería de Software
+
+Aseguramiento de la Calidad del Software
+
+13 de diciembre de 2026
+
+Estado: candidata técnica; revisión independiente, contenido normativo y
+aceptación externa pendientes.
+
+\hypertarget{resumen}{%
+\subsection{Resumen}\label{resumen}}
+
+ISO-Guía 29110 implementa una biblioteca de normas, organizaciones,
+evaluaciones mediante respuestas C/P/NC/NA, evidencias, acciones de
+mejora, métricas, historial, reportes PDF/XLSX y administración por
+roles. La candidata combina las entregas funcionales del equipo y
+corrige defectos de integración reproducidos. La verificación central
+ejecutada comprende 120 pruebas backend, 140 frontend y 35
+comprobaciones HTTP/navegador con PostgreSQL real. Estos resultados no
+acreditan conformidad ISO ni sustituyen la validación por otra persona,
+la instalación en otro equipo físico y la revisión independiente de los
+PR.
+
+Palabras clave: ISO/IEC 29110, trazabilidad, pruebas de integración,
+control de acceso, evaluación de software.
+
+\hypertarget{introducciuxf3n-objetivo-y-alcance}{%
+\subsection{1. Introducción, objetivo y
+alcance}\label{introducciuxf3n-objetivo-y-alcance}}
+
+El objetivo técnico es conservar un flujo completo desde la consulta de
+una norma hasta un resultado verificable de evaluación y sus evidencias.
+El proyecto separa la ingeniería de la plataforma de la validez del
+contenido normativo. El catálogo contiene catorce fichas, pero el
+checklist disponible es una semilla sintética de cuatro ítems para
+pruebas. No se presenta ese conjunto como un inventario normativo
+completo ni como una certificación.
+
+El alcance vigente de Erick se registra en la issue \#17: además de
+métricas, tablero y reportes, concentra los pendientes transferidos de
+Carlos y Sebastián, la regresión transversal y la aceptación final. Las
+issues \#15 y \#16 fueron cerradas administrativamente por transferencia
+de alcance; ese cierre no prueba que todos sus requisitos hayan sido
+aceptados.
+
+\hypertarget{requisitos-y-criterios-de-aceptaciuxf3n}{%
+\subsection{2. Requisitos y criterios de
+aceptación}\label{requisitos-y-criterios-de-aceptaciuxf3n}}
+
+La línea base REQ-01 (Equipo ISO-Guía 29110, 2026) define RF-01 a RF-15
+y RNF-01 a RNF-07. Se sintetiza a continuación, conservando la
+diferencia entre implementación comprobada y aceptación pendiente. La
+matriz final de entrega vincula cada requisito con su evidencia; el
+aporte de Carlos Caiza fundamenta la ficha, el historial y la
+persistencia.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{RF-01 a RF-04, biblioteca, mapa, fichas y acceso:} consultar
+  las catorce partes, navegar sus relaciones y mostrar propósito,
+  audiencia, contenido, fuente y condición de acceso. La función está
+  integrada; siguen pendientes el muestreo independiente del contenido y
+  la disponibilidad directa de las fuentes oficiales. La corroboración
+  indexada no sustituye esa comprobación.
+\item
+  \textbf{RF-05, organizaciones:} crear, editar y consultar
+  organizaciones con nombre obligatorio, número de personas positivo y
+  perfil válido. Los casos de API y el recorrido integrado aportan
+  verificación local.
+\item
+  \textbf{RF-06 a RF-08, checklist y evidencias:} conservar la
+  jerarquía, una respuesta C/P/NC/NA por ítem y evaluación, observación,
+  responsable y archivos o enlaces autorizados. La mecánica se probó;
+  RF-06 sigue incompleto: faltan el Perfil Básico completo y al menos
+  cinco ítems autorizados de cada parte restante.
+\item
+  \textbf{RF-09 a RF-11, métricas y tablero:} aplicar una única fórmula
+  en el servidor, respetar límites de estado y mostrar desagregados y
+  filtros. Las pruebas cubren casos parciales, ausencia de respuestas y
+  ausencia de ítems aplicables.
+\item
+  \textbf{RF-12 a RF-14, brechas, reportes e historial:} consultar
+  acciones de P/NC, exportar PDF/XLSX y comparar evaluaciones. Se
+  verificaron permisos, conservación de acciones y membresía del cierre
+  V10; el contenido de prueba es sintético, no una evaluación normativa
+  aceptada.
+\item
+  \textbf{RF-15, administración:} reservar modificaciones de contenido y
+  usuarios al administrador y registrar auditoría. Se comprueban 401/403
+  y operaciones autorizadas.
+\item
+  \textbf{RNF-01, RNF-02 y RNF-03:} usabilidad, persistencia y
+  seguridad. Hay medición local de dos clics desde ficha con sesión y
+  organización previas, reinicio real con conservación de datos y
+  pruebas de rol/propietario; no equivalen a una auditoría completa ni a
+  la tarea de un usuario nuevo sin preparación.
+\item
+  \textbf{RNF-04 y RNF-06:} carga de ficha/checklist en menos de dos
+  segundos en laboratorio con el contenido exigido e instalación en otro
+  equipo físico. Ambos criterios externos permanecen pendientes.
+\item
+  \textbf{RNF-05 y RNF-07:} código y documentación versionados,
+  mantenibilidad, teclado, foco y contraste. Hay pruebas y revisión
+  local de componentes; no se declara certificación de accesibilidad ni
+  aceptación documental por otra persona.
+\end{itemize}
+
+\hypertarget{arquitectura-y-seguridad}{%
+\subsection{3. Arquitectura y
+seguridad}\label{arquitectura-y-seguridad}}
+
+El frontend utiliza React, TypeScript y Vite. El backend Spring Boot
+utiliza Java 21 y PostgreSQL 16; Flyway controla las migraciones. El
+despliegue define PostgreSQL, backend y Nginx sin privilegios. La SPA
+accede a \texttt{/api/v1} a través del proxy del mismo origen. Los
+archivos de evidencia se almacenan fuera del web root y se recuperan
+mediante operaciones autorizadas.
+
+Los roles administrador, evaluador y consultor se comprueban en el
+servidor. El evaluador opera sus evaluaciones; el administrador tiene
+funciones de mantenimiento; el consultor solo accede a la lectura
+autorizada y no exporta reportes. Los access tokens se mantienen en
+memoria y la sesión utiliza refresh cookie. Las contraseñas se almacenan
+con BCrypt; los secretos de ejecución no se versionan.
+
+La administración añade familias, normas, apartados, ítems,
+usuarios/roles y auditoría. El backend valida permisos con reglas de
+seguridad y anotaciones de método. La migración V9 incorpora metadatos
+administrativos y auditoría. La candidata de integración añade V10 para
+almacenar los ítems exactos que formaron parte de cada cierre de
+evaluación.
+
+\hypertarget{modelo-de-datos-y-evoluciuxf3n-hasta-v10}{%
+\subsection{4. Modelo de datos y evolución hasta
+V10}\label{modelo-de-datos-y-evoluciuxf3n-hasta-v10}}
+
+El esquema de aplicación contiene \textbf{16 tablas}, creadas o
+modificadas por \textbf{diez migraciones versionadas, V1--V10}; el
+conteo excluye la tabla interna de historial de Flyway. Se actualiza así
+el inventario V1--V5 del aporte de Carlos. REQ-01 §6.4 explica las
+relaciones de la línea base y DIS-01 el diccionario físico; las
+migraciones son la fuente ejecutable para las ampliaciones siguientes.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{V1:} \texttt{familia}, \texttt{norma},
+  \texttt{relacion\_norma}, \texttt{apartado},
+  \texttt{item\_verificacion}, \texttt{usuario}, \texttt{organizacion},
+  \texttt{evaluacion}, \texttt{respuesta} y \texttt{evidencia}:
+  catálogo, actores y evaluación.
+\item
+  \textbf{V2:} \texttt{token\_refresco}: renovación de autenticación.
+\item
+  \textbf{V3--V4:} sin tablas nuevas; ajustes de organización y
+  metadatos de ficha, citas y relaciones.
+\item
+  \textbf{V5:} \texttt{evaluacion\_reapertura}: motivo y resultado
+  anterior de una reapertura.
+\item
+  \textbf{V6:} sin tablas nuevas; metadatos de evidencia y responsable.
+\item
+  \textbf{V7:} \texttt{accion\_mejora} y
+  \texttt{accion\_mejora\_historial}: acción estructurada e historial de
+  eventos.
+\item
+  \textbf{V8:} sin tablas nuevas; trazabilidad de ítems hacia proceso,
+  actividad, tarea y fuente.
+\item
+  \textbf{V9:} \texttt{administracion\_auditoria}, además de orden y
+  descripción administrativos.
+\item
+  \textbf{V10:} \texttt{evaluacion\_item\_congelado}: clave primaria
+  compuesta por evaluación e ítem, ambas claves foráneas; conserva
+  exactamente los ítems que contaron en el cierre.
+\end{itemize}
+
+\hypertarget{relaciones-y-justificaciuxf3n-del-modelo}{%
+\subsubsection{Relaciones y justificación del
+modelo}\label{relaciones-y-justificaciuxf3n-del-modelo}}
+
+Una familia agrupa normas; cada norma contiene apartados y cada
+apartado, ítems. La relación entre normas se representa mediante una
+tabla asociativa con origen y destino. Una evaluación pertenece a una
+organización, una norma y un evaluador. \texttt{respuesta} vincula
+evaluación e ítem con unicidad de esa pareja y valores restringidos a
+C/P/NC/NA; cada respuesta admite varias evidencias y como máximo una
+acción estructurada, con varios eventos de historial.
+
+La separación entre catálogo y evaluación evita duplicar fichas por
+organización y permite ampliar el contenido sin recompilar. Las claves
+foráneas impiden respuestas huérfanas; las bajas lógicas conservan
+referencias históricas. El resultado congelado y la membresía V10 evitan
+recalcular un cierre usando el catálogo activo actual. No se congela
+todo el texto del catálogo y no se reconstruyen cierres históricos
+ambiguos.
+
+La Figura 1 adapta las relaciones de REQ-01 §6.4 al núcleo de evaluación
+V10. Las flechas van del padre al hijo y sus rótulos indican cuántos
+hijos admite cada padre; se omiten atributos para preservar legibilidad.
+Las tablas auxiliares se explican después de la figura.
+
+\begin{figure}
+\centering
+\includegraphics{modelo-er-v10.png}
+\caption{Modelo entidad-relación del núcleo de catálogo y evaluación,
+actualizado a V10. Elaboración de integración basada en REQ-01 y las
+migraciones SQL.}
+\end{figure}
+
+\texttt{usuario} se vincula además con tokens de refresco, responsables
+de respuesta/evidencia/acción y autores de eventos.
+\texttt{evaluacion\_reapertura} registra eventos por evaluación;
+\texttt{accion\_mejora\_historial}, eventos por acción.
+\texttt{administracion\_auditoria} conserva identificadores de actor y
+recurso sin clave foránea al actor, según V9; no se presenta esa
+referencia como una restricción SQL. Estas tablas completan el
+inventario de 16 tablas, sin confundir auditoría con contenido del
+checklist.
+
+\hypertarget{justificaciuxf3n-tecnoluxf3gica}{%
+\subsection{5. Justificación
+tecnológica}\label{justificaciuxf3n-tecnoluxf3gica}}
+
+La elección se fundamenta en la separación de responsabilidades de
+ARQ-01, las restricciones de REQ-01 y el material técnico de Carlos
+Caiza (2026). No se atribuyen comparativas de rendimiento ni
+evaluaciones de alternativas que el equipo no haya ejecutado.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{React y TypeScript:} separan ficha, evaluación, tablero y
+  administración en componentes y contratos tipados; Testing Library
+  permite comprobar estados y operaciones de pantalla. Vite produce los
+  recursos que sirve Nginx.
+\item
+  \textbf{Spring Boot y Java 21:} reúnen la API REST, validación,
+  transacciones y seguridad del servidor. La fórmula queda en
+  \texttt{MetricsCalculator} y no se duplica en el cliente; las pruebas
+  pueden verificar reglas sin depender de la interfaz.
+\item
+  \textbf{PostgreSQL 16:} el modelo relacional requiere claves foráneas,
+  unicidad y transacciones para conservar evaluaciones, respuestas y
+  evidencias. Testcontainers permite probar las migraciones y el
+  historial con el mismo motor, además de los casos H2.
+\item
+  \textbf{Flyway:} las migraciones versionadas hacen explícita la
+  evolución V1--V10 y permiten revisar cambios de esquema junto al
+  código. Las pruebas de migración verifican tanto creación como
+  actualización; no se editan migraciones ya aplicadas.
+\item
+  \textbf{JWT, cookie de renovación y BCrypt:} el token de acceso
+  acompaña las peticiones, la renovación usa cookie HttpOnly y las
+  contraseñas se almacenan como hash. El servidor recarga el usuario
+  para aplicar cambios de rol o baja; usar JWT no sustituye la
+  autorización por propietario.
+\item
+  \textbf{PDFBox y Apache POI:} generan PDF y XLSX dentro del backend
+  con el mismo resultado que consume el tablero, sin enviar la
+  evaluación a servicios externos.
+\item
+  \textbf{Docker Compose y Nginx:} separan base, backend y frontend,
+  mantienen volúmenes y un proxy de mismo origen. Esta configuración
+  facilita reproducir el entorno, pero no acredita la instalación
+  externa todavía pendiente de RNF-06.
+\end{itemize}
+
+Las fuentes de esta justificación son el código, los manifiestos y los
+documentos internos disponibles. Las referencias tecnológicas externas
+recopiladas por Carlos permanecen en su aporte; no se presentan como una
+nueva consulta realizada durante esta corrección documental.
+
+\hypertarget{reglas-de-muxe9tricas-y-conservaciuxf3n-de-resultados}{%
+\subsection{6. Reglas de métricas y conservación de
+resultados}\label{reglas-de-muxe9tricas-y-conservaciuxf3n-de-resultados}}
+
+El porcentaje se calcula en el servidor como ((C + 0,5 × P) / (T − NA))
+× 100. Una evaluación sin respuestas tiene porcentaje cero y estado No
+iniciado. Cuando todos los ítems son NA, el porcentaje es nulo y el
+estado distingue que no existen ítems aplicables. El frontend no
+implementa una fórmula alternativa.
+
+Al finalizar se exige responder los ítems activos y se conservan los
+conteos y el resultado. V10 registra además su membresía exacta. Así,
+desactivar un ítem, reabrir y volver a finalizar no permite que una
+respuesta antigua excluida reaparezca en el desglose. Una desactivación
+posterior al nuevo cierre tampoco selecciona arbitrariamente otra
+respuesta para completar los conteos.
+
+El relleno histórico de V10 solo se aplica cuando todas las respuestas y
+sus conteos C/P/NC/NA coinciden con el resultado congelado. Los
+registros anteriores con respuestas sobrantes no tienen membresía
+inferible; se conserva esa limitación y no se fabrica su historia. La
+membresía no constituye una copia inmutable de todo el texto del
+catálogo.
+
+\hypertarget{muxe9todo-y-resultados-de-verificaciuxf3n}{%
+\subsection{7. Método y resultados de
+verificación}\label{muxe9todo-y-resultados-de-verificaciuxf3n}}
+
+La ejecución central se realizó en el equipo local de desarrollo, con
+JDK 21 completo, Docker, PostgreSQL 16, JAR empaquetado y Chromium. No
+se presenta este entorno como un segundo equipo físico ni como el
+laboratorio externo exigido por RNF-04.
+
+\begin{itemize}
+\tightlist
+\item
+  Backend: \texttt{./mvnw\ -B\ clean\ verify}, 120 pruebas; cero fallos,
+  errores u omitidas, a partir de los XML Surefire. Incluye
+  PostgreSQL/Testcontainers y migraciones.
+\item
+  Frontend: 140 pruebas en 13 archivos; lint sin errores y con
+  advertencias; TypeScript y build de producción correctos.
+\item
+  Integración: 35 comprobaciones reales sobre API y navegador. Se
+  verificaron roles, C/P/NC/NA, métricas, creación de evidencias y
+  acciones por API, archivo UTF-8, conservación del responsable,
+  descarga, reinicio del backend, persistencia, PDF y XLSX mediante
+  parsers independientes, administración y navegación.
+\item
+  RNF-01 local: dos clics instrumentados desde una ficha hasta una
+  respuesta guardada por HTTP, partiendo de una sesión y una
+  organización existentes. No incluye registro ni autenticación.
+\item
+  Responsive: las cinco pestañas administrativas se probaron a 390 px
+  con desplazamiento local de tablas y sin ensanchar la página. La
+  prueba independiente de PR \#66 registra cinco comprobaciones.
+\item
+  Contratos: tres documentos OpenAPI validados; la validación
+  estructural no prueba por sí sola la semántica de todas las rutas.
+\item
+  Documentación: manual técnico fuente/PDF sincronizado y manual de
+  usuario con cuatro capturas reales; prueba automatizada de
+  incrustación de imágenes en PDF.
+\end{itemize}
+
+Los escáneres del CI y sus resultados deben consultarse en el SHA de
+cada PR. No se afirma cero vulnerabilidades. El XLSX continúa generando
+una advertencia de estilo predeterminado al abrirse con openpyxl, aunque
+el archivo se abre y su contenido se verifica.
+
+\hypertarget{defectos-reproducidos-y-correcciones}{%
+\subsection{8. Defectos reproducidos y
+correcciones}\label{defectos-reproducidos-y-correcciones}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Administración mezclaba el producto esperado con la evidencia
+  esperada. La regresión devolvió Plan del proyecto cuando esperaba Acta
+  de revisión. Se separaron los campos y se preserva el producto
+  existente.
+\item
+  La tabla administrativa de normas ensanchaba la página móvil. Se
+  corrigieron el mínimo intrínseco de las columnas grid y sus hijos,
+  manteniendo el desplazamiento local sin ocultar contenido.
+\item
+  El XLSX exportaba los metadatos de una acción estructurada, pero no su
+  descripción. Una regresión falló antes del cambio y pasó tras
+  priorizar la descripción estructurada sobre el texto legado.
+\item
+  El informe podía incluir respuestas antiguas excluidas tras
+  reabrir/finalizar y desactivar ítems. Se sustituyó una heurística
+  insuficiente por membresía persistida y se probaron tanto el caso
+  original como una segunda desactivación.
+\item
+  Una acción P/NC quedaba inaccesible al pasar la respuesta a C/NA. La
+  API conserva lectura e historial, pero rechaza su edición mientras no
+  exista una brecha vigente. La interfaz distingue errores de
+  permisos/servidor/red de ausencia legítima y solicita confirmación
+  antes de eliminar evidencia.
+\end{enumerate}
+
+Las regresiones RED y GREEN se ejecutaron realmente. Los resúmenes de
+trabajadores no se tomaron como prueba suficiente; la coordinación
+inspeccionó los cambios y repitió las pruebas centrales. Una hipótesis
+inicial del harness sobre \texttt{actionText} se corrigió al comprobar
+el contrato estructurado \texttt{improvementAction}; no se atribuye ese
+error de prueba a producción.
+
+\hypertarget{entrega-y-contribuciones}{%
+\subsection{9. Entrega y
+contribuciones}\label{entrega-y-contribuciones}}
+
+Erick implementó inicialmente métricas, tablero y reportes, y realizó
+las correcciones y verificación transversal de esta candidata. Carlos
+aportó fichas, historial, manual técnico, ARQ-01 v2, datos del catálogo
+(V4, citas y relaciones) y material de requisitos, modelo de datos y
+justificación para el informe; Sebastián aportó evidencias, acciones y
+el borrador del manual de usuario; Jonathan aportó administración,
+roles, accesibilidad y controles de CI/despliegue. Los commits y PR
+conservan la autoría real; esta síntesis no acredita que cada integrante
+haya ejecutado la aceptación final.
+
+El PR \#66 se fusionó a develop mediante \texttt{d40aaf9}, con CI
+aprobado. Por instrucción de Erick se integró el árbol funcional
+original de Jonathan y se trasladaron las correcciones administrativas a
+\#17. El PR \#67 usaba la misma rama hacia main y fue cerrado como
+publicación prematura/duplicada, no fusionado. El código de la candidata
+de Erick es \texttt{1b0b32f}; requiere revisión de otro integrante antes
+de integrar y no se autoaprueba ni modifica protecciones.
+
+\hypertarget{limitaciones-y-aceptaciuxf3n-pendiente}{%
+\subsection{10. Limitaciones y aceptación
+pendiente}\label{limitaciones-y-aceptaciuxf3n-pendiente}}
+
+No se puede declarar terminado el proyecto mientras falten las fuentes
+aprobadas y el inventario de checklists de las catorce partes;
+validación del manual con otra persona; instalación en otro equipo
+físico; RNF-04 en el laboratorio exigido; aceptación real y ensayo de
+demostración del equipo; revisión independiente, integración y
+publicación final. El intento automatizado de contrastar catorce enlaces
+oficiales recibió HTTP 403 en todos ellos, y un navegador también
+encontró un intersticial: el resultado directo es no concluyente, no
+evidencia de enlaces rotos. Un contraste independiente mediante índices
+de páginas oficiales corroboró 13 de los 14 enlaces; su registro
+distingue ese método de una respuesta HTTP exitosa. La referencia
+restante y la disponibilidad directa requieren comprobación adicional.
+
+Esta candidata prepara código probado, manuales y evidencia reproducible
+para revisión. No contiene actas firmadas, horas inventadas ni una
+aceptación académica que no haya ocurrido.
+
+\hypertarget{declaraciuxf3n-de-asistencia-de-ia}{%
+\subsection{Declaración de asistencia de
+IA}\label{declaraciuxf3n-de-asistencia-de-ia}}
+
+La declaración se consolida por integrante a partir de los registros
+disponibles, sin inferir herramientas por la autoría de un commit.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Erick Obando:} utilizó Hermes para coordinación, revisión,
+  ejecución y consolidación documental. Trabajadores OpenCode con
+  modelos publicados con precio cero apoyaron revisiones, regresiones y
+  un borrador documental; al agotarse la cuota gratuita no se habilitó
+  una alternativa de pago. La coordinación corrigió una propuesta
+  heurística insuficiente y completó/verificó los artefactos. Esta
+  corrección del informe y sus comprobaciones documentales también
+  fueron asistidas por Hermes.
+\item
+  \textbf{Carlos Caiza:} utilizó T3 Code con agentes de desarrollo con
+  IA (OpenCode, Claude Code y Antigravity) como apoyo para redactar
+  código, pruebas y documentación técnica, ejecutar verificaciones y
+  asistir en revisiones de PR. Las decisiones de alcance, validación y
+  aceptación son responsabilidad del integrante; las revisiones
+  asistidas no sustituyen la revisión de pares. Fuente: texto
+  proporcionado por Carlos en su revisión de \#68 del 13 de diciembre de
+  2026.
+\item
+  \textbf{Jonathan Jaguaco:} declaró OpenCode con un modelo de lenguaje
+  como apoyo para redactar código, pruebas y documentación y ejecutar
+  comandos de verificación. Las decisiones de alcance, revisión de
+  riesgos, aceptación y firma corresponden a las personas; los
+  resultados declarados provienen de ejecuciones reales de su entrega.
+  Fuente: \texttt{aporte-jonathan-jaguaco.md}, §6.
+\item
+  \textbf{Sebastián Lasso --- uso de Codex confirmado por Erick:} Erick
+  Obando confirmó expresamente el uso de Codex por Sebastián el 13 de
+  diciembre de 2026. Esta información procede de Erick, no de una
+  declaración directa de Sebastián. Siguen pendientes la confirmación
+  directa de Sebastián y el alcance detallado de la asistencia,
+  solicitados en \#68. No se conocen el modelo, los prompts ni las
+  partes asistidas; no se atribuye asistencia de Codex a todo su código
+  ni a entregables concretos.
+\end{itemize}
+
+La aceptación y revisión siguen siendo responsabilidad de los
+integrantes. La asistencia de IA y un CI aprobado no sustituyen la
+revisión de pares, las firmas ni la aceptación académica.
+
+\hypertarget{referencias}{%
+\subsection{Referencias}\label{referencias}}
+
+Caiza, C. (2026). \emph{Aporte de Carlos Caiza al informe técnico
+final}, §§1--4 {[}Documento interno:
+\texttt{docs/informe-tecnico/aporte-carlos-caiza.md}; inventario
+actualizado aquí a V10{]}.
+
+Caiza, C. (2026). \emph{Revisión del PR \#68}, 13 de diciembre
+{[}Declaración de herramientas de IA y observaciones del informe en
+GitHub{]}.
+
+Equipo ISO-Guía 29110. (2026). \emph{DIS-01: Modelo físico} y
+migraciones V1--V10 {[}Documentos y SQL del repositorio{]}.
+
+Jaguaco, J. (2026). \emph{Aporte de Jonathan Jaguaco al informe técnico
+final}, §6 {[}Declaración de IA:
+\texttt{docs/informe-tecnico/aporte-jonathan-jaguaco.md}{]}.
+
+Equipo ISO-Guía 29110. (2026). REQ-01: Especificación de requisitos
+{[}Documento interno del repositorio{]}.
+
+Equipo ISO-Guía 29110. (2026). ARQ-01: Arquitectura del sistema
+{[}Documento interno del repositorio{]}.
+
+Caiza, C. (2026). MT-01: Manual técnico de ISO-Guía 29110 {[}Manual y
+registro histórico de instalación; actualización de integración por E.
+Obando{]}.
+
+Jaguaco, J. (2026). Entrega de administración, roles, accesibilidad y
+CI: Sprint 3 {[}PR \#66 y documentación de pruebas{]}.
+
+Obando, E. (2026). IP-01: Regresión de integración final y evidencia
+ejecutable {[}tests/e2e/erick\_final\_integration.py;
+docs/testing/evidence/s3-final/{]}.
+
+La bibliografía identifica las fuentes realmente disponibles. No se cita
+como consultado el contenido protegido de normas ISO que el equipo
+todavía no ha aportado.
+
+\end{document}

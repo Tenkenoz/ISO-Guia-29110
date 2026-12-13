@@ -1,0 +1,198 @@
+{
+  "checkedAt": "2026-12-13T07:10:08.958137-05:00",
+  "scope": "Independent indexed source confirmation, not successful live HTTP or normative text validation",
+  "count": 14,
+  "verifiedInIndex": 13,
+  "rows": [
+    {
+      "code": "29110-1-1",
+      "catalogUrl": "https://www.iso.org/standard/85337.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/85337.html",
+          "title": "ISO/IEC 29110-1-1:2024 - Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1: Overview"
+        }
+      ],
+      "retryResults": [
+        {
+          "url": "https://www.iso.org/standard/85337.html",
+          "title": "ISO/IEC 29110-1-1:2024 - Systems and software engineering — Lifecycle profiles for very small entities (VSEs) — Part 1-1: Overview"
+        }
+      ]
+    },
+    {
+      "code": "29110-1-2",
+      "catalogUrl": "https://www.iso.org/standard/85338.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://iso.org/standard/85338.html",
+          "title": "ISO/IEC 29110-1-2:2024"
+        }
+      ]
+    },
+    {
+      "code": "29110-2-1",
+      "catalogUrl": "https://www.iso.org/standard/62712.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/62712.html",
+          "title": "ISO/IEC 29110-2-1:2015 - Software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 2-1: Framework and taxonomy"
+        }
+      ]
+    },
+    {
+      "code": "29110-3-1",
+      "catalogUrl": "https://www.iso.org/standard/71951.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/71951.html",
+          "title": " ISO/IEC TR 29110-3-1:2020 - Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-1: Process assessment guidelines"
+        }
+      ]
+    },
+    {
+      "code": "29110-3-2",
+      "catalogUrl": "https://www.iso.org/standard/62732.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/62732.html",
+          "title": " ISO/IEC 29110-3-2:2018 - Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-2: Conformity certification scheme"
+        }
+      ],
+      "retryResults": [
+        {
+          "url": "https://www.iso.org/standard/62732.html",
+          "title": " ISO/IEC 29110-3-2:2018 - Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 3-2: Conformity certification scheme"
+        }
+      ]
+    },
+    {
+      "code": "29110-4-1",
+      "catalogUrl": "https://www.iso.org/standard/67223.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://iso.org/standard/67223.html",
+          "title": "ISO/IEC 29110-4-1:2018"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-1-1",
+      "catalogUrl": "https://www.iso.org/standard/60389.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/60389.html",
+          "title": "ISO/IEC TR 29110-5-1-1:2012 - Software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-1: Management and engineering guide: Generic profile group: Entry profile"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-1-2",
+      "catalogUrl": "https://www.iso.org/standard/51153.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "http://www.iso.org/standard/51153.html",
+          "title": " ISO/IEC TR 29110-5-1-2:2011 - Software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-2: Management and engineering guide: Generic profile group: Basic profile"
+        },
+        {
+          "url": "https://committee.iso.org/standard/51153.html",
+          "title": " ISO/IEC TR 29110-5-1-2:2011 - Software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-1-2: Management and engineering guide: Generic profile group: Basic profile"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-1-3",
+      "catalogUrl": "https://www.iso.org/standard/69603.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": false,
+      "results": [],
+      "retryResults": []
+    },
+    {
+      "code": "29110-5-1-4",
+      "catalogUrl": "https://www.iso.org/standard/72898.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://iso.org/standard/72898.html",
+          "title": "ISO/IEC TR 29110-5-1-4:2018"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-3",
+      "catalogUrl": "https://www.iso.org/standard/69049.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/69049.html",
+          "title": "ISO/IEC TR 29110-5-3:2018 - Systems and software engineering — Lifecycle profiles for Very Small Entities (VSEs) — Part 5-3: Service delivery guidelines"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-4",
+      "catalogUrl": "https://www.iso.org/standard/82668.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://www.iso.org/standard/82668.html",
+          "title": " ISO/IEC 29110-5-4:2025 - Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-4: Agile software development guidelines"
+        },
+        {
+          "url": "https://committee.iso.org/standard/82668.html",
+          "title": " ISO/IEC 29110-5-4:2025 - Systems and software engineering — Life cycle profiles for very small entities (VSEs) — Part 5-4: Agile software development guidelines"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-6-1",
+      "catalogUrl": "https://www.iso.org/standard/66342.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/06/63/66342.html",
+          "title": "ISO/IEC TR 29110-5-6-1:2015"
+        }
+      ],
+      "retryResults": [
+        {
+          "url": "https://iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/06/63/66342.html",
+          "title": "ISO/IEC TR 29110-5-6-1:2015"
+        }
+      ]
+    },
+    {
+      "code": "29110-5-6-2",
+      "catalogUrl": "https://www.iso.org/standard/63371.html",
+      "method": "official-page search index; direct HTTP blocked403",
+      "verifiedInIndex": true,
+      "results": [
+        {
+          "url": "https://iso.org/standard/63371.html",
+          "title": "ISO/IEC TR 29110-5-6-2:2014"
+        }
+      ]
+    }
+  ]
+}

@@ -40,7 +40,7 @@ public class ImprovementActionService {
         Object[] row = rows.get(0);
         if (user.getRol() != Rol.ADMINISTRADOR && ((Long) row[0]).longValue() != user.getId().longValue())
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No puede acceder a esta brecha");
-        if (!Set.of("P", "NC").contains(row[3]))
+        if (write && !Set.of("P", "NC").contains(row[3]))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Solo las respuestas P o NC originan brechas");
         if (write && row[1] != null)
             throw new ResponseStatusException(HttpStatus.CONFLICT, "La evaluación está finalizada y es de solo lectura");

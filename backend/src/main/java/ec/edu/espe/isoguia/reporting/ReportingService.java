@@ -163,9 +163,8 @@ public class ReportingService {
     }
 
     /**
-     * Ítems de una evaluación finalizada: los que se respondieron, estén o no activos hoy. Al
-     * finalizar se exige responder todos los ítems activos, así que el desglose, las brechas y el
-     * informe coinciden con los totales congelados aunque después se agreguen o desactiven ítems.
+     * Todas las respuestas guardadas de la evaluación, con sus ítems y apartados actuales. Para un
+     * resultado con membresía congelada se filtra después por los ítems que contaron al finalizar.
      */
     private List<ItemRow> answeredRows(long assessmentId) {
         return db.query("""
@@ -191,12 +190,25 @@ public class ReportingService {
                 r.getObject("fecha_respuesta", OffsetDateTime.class), action(r)), assessmentId);
     }
 
+    /** Membresía exacta guardada al finalizar; vacía para cierres anteriores a V10 sin relleno inferible. */
+    private List<Long> frozenItemIds(long assessmentId) {
+        return db.queryForList("SELECT item_id FROM evaluacion_item_congelado WHERE evaluacion_id=? ORDER BY item_id",
+                Long.class, assessmentId);
+    }
+
     /** Filas y resultado congelado (o {@code null}) con los que se construyen métricas e informes. */
     private record Evaluated(List<ItemRow> rows, Snapshot frozen) {}
 
     private Evaluated evaluated(long assessmentId, long standardId) {
         Snapshot frozen = snapshot(assessmentId);
-        return new Evaluated(frozen == null ? itemRows(assessmentId, standardId) : answeredRows(assessmentId), frozen);
+        if (frozen == null) return new Evaluated(itemRows(assessmentId, standardId), null);
+        List<ItemRow> rows = answeredRows(assessmentId);
+        List<Long> frozenItemIds = frozenItemIds(assessmentId);
+        if (!frozenItemIds.isEmpty()) {
+            java.util.Set<Long> members = java.util.Set.copyOf(frozenItemIds);
+            rows = rows.stream().filter(row -> members.contains(row.itemId())).toList();
+        }
+        return new Evaluated(rows, frozen);
     }
 
     /** Cálculo sobre el checklist activo actual, sin aplicar el resultado congelado. */

@@ -506,7 +506,9 @@ paths:
       summary: Finalizar una evaluación y congelar su resultado
       description: |
         Exige todos los ítems activos respondidos. Guarda en la evaluación el porcentaje, el
-        estado y los conteos calculados en ese momento (REQ-01 RN-08). Desde entonces la
+        estado y los conteos calculados en ese momento (REQ-01 RN-08). V10 conserva además
+        los identificadores exactos de ítem del cierre; una reapertura/finalización reemplaza
+        esa membresía sin eliminar respuestas ni evidencias previas. Desde entonces la
         evaluación es de solo lectura (`PUT .../responses/{itemId}` responde 409) y métricas,
         tablero, informes e historial usan ese resultado aunque cambie el checklist.
         Administrador o evaluador propietario.
@@ -841,7 +843,8 @@ paths:
   /assessments/{assessmentId}/responses/{itemId}/improvement-action:
     get:
       tags: [Respuestas y evidencias]
-      summary: Consultar acción de una brecha P/NC
+      summary: Consultar una acción existente, incluida una brecha resuelta
+      description: Se conserva lectura al cambiar la respuesta a C/NA. Solo P/NC y evaluaciones abiertas permiten editar; se exige administrador o propietario.
       operationId: getImprovementAction
       parameters:
         - $ref: '#/components/parameters/AssessmentId'
