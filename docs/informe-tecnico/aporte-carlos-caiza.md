@@ -7,7 +7,7 @@
 | Destino | Informe técnico final en PDF (APA 7), consolidado por Erick Obando en [#17](https://github.com/Tenkenoz/ISO-Guia-29110/issues/17) |
 | Rama | `docs/carlos-s3-arquitectura-informe` |
 | Versión verificada | `develop` en `9e9a012` (12 de diciembre de 2026) |
-| Estado | Borrador para revisión. La declaración de uso de IA (§8) la completa el autor. |
+| Estado | Borrador para revisión. |
 
 Este documento reúne el material de Carlos para el informe técnico. La guía de la actividad (§8, entregable 3) pide que el informe contenga introducción, requisitos, arquitectura, modelo de datos, justificación tecnológica y pruebas. Cada sección de este aporte corresponde a una de ellas y está redactada para copiarse al informe. Las cifras salen del repositorio en la versión indicada y de los registros de verificación enlazados; no se incluyen horas ni aprobaciones que no constan.
 
@@ -20,8 +20,7 @@ Este documento reúne el material de Carlos para el informe técnico. La guía d
 5. [Pruebas y resultados propios](#5-pruebas-y-resultados-propios)
 6. [Limitaciones](#6-limitaciones)
 7. [Guion para la demostración](#7-guion-para-la-demostración)
-8. [Declaración de uso de inteligencia artificial](#8-declaración-de-uso-de-inteligencia-artificial)
-9. [Referencias](#9-referencias)
+8. [Referencias](#8-referencias)
 
 ---
 
@@ -157,11 +156,7 @@ Parte de Carlos en la exposición de diez minutos (fichas, acceso, historial e i
 4. **Reabrir** una evaluación con motivo y mostrar que la anterior queda registrada.
 5. **Instalación:** mostrar `docker compose ps` con los tres servicios saludables y mencionar el manual técnico.
 
-## 8. Declaración de uso de inteligencia artificial
-
-**Pendiente: la redacta Carlos Caiza.** La guía de la actividad (§10) exige declarar en el informe si se usaron herramientas de inteligencia artificial e indicar en qué partes se emplearon.
-
-## 9. Referencias
+## 8. Referencias
 
 Fuentes de las fichas (citas registradas en la columna `fuente_cita` del catálogo):
 
