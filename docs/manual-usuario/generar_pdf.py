@@ -17,6 +17,7 @@ from reportlab.platypus import (
     Spacer,
     PageBreak,
     KeepTogether,
+    Image as PdfImage,
 )
 
 
@@ -77,7 +78,7 @@ def decorate(canvas, doc):
     canvas.line(20 * mm, height - 15 * mm, width - 20 * mm, height - 15 * mm)
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(colors.HexColor("#657087"))
-    canvas.drawString(20 * mm, height - 12 * mm, "ISO-Guía 29110 · Manual de usuario · Borrador 0.1")
+    canvas.drawString(20 * mm, height - 12 * mm, "ISO-Guía 29110 · Manual de usuario · Candidata 0.2")
     canvas.line(20 * mm, 15 * mm, width - 20 * mm, 15 * mm)
     canvas.drawString(20 * mm, 10 * mm, "Datos de demostración: sintéticos y no normativos")
     canvas.drawRightString(width - 20 * mm, 10 * mm, f"Página {doc.page}")
@@ -88,7 +89,7 @@ doc = BaseDocTemplate(
     str(OUTPUT), pagesize=A4, leftMargin=22 * mm, rightMargin=22 * mm,
     topMargin=23 * mm, bottomMargin=21 * mm,
     title="Manual de usuario — ISO-Guía 29110",
-    author="Sebastián Lasso",
+    author="Sebastián Lasso; actualización de integración Erick Obando",
 )
 frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="body")
 doc.addPageTemplates([PageTemplate(id="manual", frames=[frame], onPage=decorate)])
@@ -118,6 +119,16 @@ for raw in lines:
         if line.startswith("## 4. ") or line.startswith("## 8. "):
             story.append(PageBreak())
         story.append(Paragraph(inline_markup(line[3:]), styles["ManualH1"]))
+    elif re.fullmatch(r"!\[([^\]]+)\]\(([^)]+)\)", line):
+        close_list()
+        match = re.fullmatch(r"!\[([^\]]+)\]\(([^)]+)\)", line)
+        assert match is not None
+        caption, relative = match.groups()
+        image = PdfImage(str(SOURCE.parent / relative))
+        scale = min(1, doc.width / image.drawWidth, (145 * mm) / image.drawHeight)
+        image.drawWidth *= scale
+        image.drawHeight *= scale
+        story.append(KeepTogether([image, Spacer(1, 2 * mm), Paragraph(inline_markup(caption), styles["ManualMeta"])]))
     elif line.startswith("> "):
         close_list()
         story.append(Paragraph(inline_markup(line[2:]), styles["ManualCallout"]))

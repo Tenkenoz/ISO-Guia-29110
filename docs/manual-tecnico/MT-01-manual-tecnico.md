@@ -1,5 +1,7 @@
 # MT-01 Manual técnico — ISO-Guía 29110
 
+> Actualización local de integración final (#17), 13/12/2026: sobre develop `d40aaf9` (Jonathan integrado), la candidata de Erick `1b0b32f` incorpora V10 (membresía exacta de ítems al finalizar), lectura de acciones conservadas tras pasar a C/NA y descripción estructurada en XLSX. Verificación central: 120 pruebas backend con PostgreSQL/Testcontainers y 140 frontend; lint sin errores (advertencias), build correcto. Esta evidencia no sustituye la instalación en otro equipo físico de §15.2 ni la aprobación independiente y merge pendientes. Los registros de `9e9a012` y `ede7d00` se conservan abajo como bases históricas, no como el SHA final publicado.
+
 | Campo | Detalle |
 |---|---|
 | Código | MT-01 |
@@ -8,19 +10,14 @@
 | Autor | Carlos Caiza |
 | Revisores | Sebastián Lasso (primera versión, PR #52); Erick Obando (actualización del Sprint 3) |
 | Sprint | 3 — Integración funcional y entrega |
-| Rama | `docs/carlos-s3-manual-tecnico` |
+| Rama | `fix/erick-s3-integracion-final` (conserva autoría documental de Carlos) |
 | Issue | [#15 — [S3 · 2/4] Carlos: fichas, enlaces, historial y manual técnico](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15), que absorbió a #27 |
-| Versión verificada | `develop` en `9e9a012` con el ajuste de Compose de esta rama (§15.1) |
-| Fecha | 12 de diciembre de 2026 |
-| Estado | Actualizado para el Sprint 3; falta la instalación en un equipo distinto (§15.2) |
+| Versión verificada (histórica) | `develop` en `9e9a012` para la ejecución de §15.1 |
+| Candidata de integración | `1b0b32f`, sobre develop `d40aaf9` (#66 integrado) |
+| Fecha | 13 de diciembre de 2026 (actualización de alcance) |
+| Estado | Candidata pendiente de integración y aceptación final; falta la instalación en un equipo distinto (§15.2) |
 
-> **Alcance de esta versión.** El manual describe y verifica lo integrado en `develop`
-> al 12 de diciembre de 2026: plataforma, autenticación, organizaciones, biblioteca y
-> fichas de normas, listas de verificación, evaluación con cierre y reapertura,
-> métricas, tablero, reportes PDF/XLSX e historial. Evidencias (#16) y administración
-> (#23) se incorporarán cuando se integren (§17). Los únicos ítems de verificación
-> disponibles son sintéticos y **no normativos** (perfil `demo`, §8.2). Ningún paso de
-> este manual da por disponible una funcionalidad que aún no está en `develop`.
+> **Alcance de esta versión.** Describe la candidata `1b0b32f` sobre develop `d40aaf9`, que ya integra evidencias, acciones y administración (V1–V9). La candidata incorpora V10, separa producto/evidencia y corrige historial, acciones y XLSX. IP-01 registra pruebas actuales con PostgreSQL y navegador; §15.1 conserva la medición histórica de `9e9a012`, no una instalación externa nueva. Los ítems demo son sintéticos y **no normativos**. Siguen pendientes revisión independiente, instalación en otro equipo (§15.2), validación humana, contenido normativo y despliegue/publicación finales.
 
 ## Contenido
 
@@ -61,7 +58,7 @@ interno del código (ARQ-01, DIS-01).
 ## 2. Arquitectura de despliegue
 
 ```text
-Navegador ──HTTP(S)──► frontend  (Nginx 1.27 + build de React)       puerto FRONTEND_PORT → 80
+Navegador ──HTTP(S)──► frontend  (nginx-unprivileged 1.27 + build de React)  puerto FRONTEND_PORT → 8080 (uid 101)
                           │  /api/*  proxy al mismo origen
                           ▼
                        backend   (Spring Boot 4.2, JRE 21, uid 10001)  puerto BACKEND_PORT → 8080
@@ -76,13 +73,21 @@ Navegador ──HTTP(S)──► frontend  (Nginx 1.27 + build de React)       p
 |---|---|---|---|---|
 | `db` | `postgres:16-alpine` | volumen `db_data` | `pg_isready` | El puerto 5432 **no** se publica en el host. |
 | `backend` | `backend/Dockerfile`: compila con JDK 21 y ejecuta con JRE 21 como usuario sin privilegios | volumen `evidence_data` | `GET /actuator/health` = `UP` | Aplica las migraciones Flyway al arrancar. |
-| `frontend` | `frontend/Dockerfile`: compila con Node 22 y sirve con Nginx 1.27 | — | — | Usa `deploy/nginx.conf`: proxy `/api/` y recarga de rutas SPA. |
+| `frontend` | `frontend/Dockerfile`: compila con Node 22 y sirve con `nginxinc/nginx-unprivileged:1.27-alpine`; ejecuta como uid 101 | — | `GET /healthz` = `ok` | Escucha en 8080 dentro del contenedor. Usa `deploy/nginx.conf`: proxy `/api/`, recarga de rutas SPA y `client_max_body_size 12m`. |
 
 Orden de arranque garantizado por Compose: `db` saludable → `backend` saludable →
 `frontend`. Los tres servicios usan `restart: unless-stopped`.
 
 El navegador solo habla con el frontend: Nginx reenvía `/api/v1` al backend en el mismo
 origen, por eso la cookie HttpOnly de refresh funciona sin depender de CORS.
+
+La SPA expone las rutas `/`, `/organizaciones`, `/biblioteca`, `/biblioteca/:codigo`,
+`/evaluaciones`, `/tablero`, `/historial` y `/administracion`; esta última solo para el rol
+`ADMINISTRADOR`. La API se sirve bajo `/api/v1` y agrupa autenticación (`/auth`), catálogo
+(`/families`, `/standards`, `/catalog`), organizaciones (`/organizations`), evaluaciones
+(`/assessments`, incluidas métricas, brechas, reportes, historial, comparación, evidencias
+y acciones de mejora), descarga de evidencias (`/evidences`) y administración (`/admin`,
+solo `ADMINISTRADOR`).
 
 Los reportes PDF y XLSX se generan dentro del backend con PDFBox y Apache POI, con las
 fuentes estándar de PDF: no requieren paquetes ni fuentes instalados en el sistema ni en
@@ -123,7 +128,7 @@ incluida la caché de construcción.
 
 | Puerto del host | Servicio | Variable | Uso |
 |---|---|---|---|
-| 5173 | frontend | `FRONTEND_PORT` | Acceso de los usuarios. |
+| 5173 | frontend | `FRONTEND_PORT` | Acceso de los usuarios; el contenedor escucha en 8080 (`FRONTEND_PORT` → 8080). |
 | 8080 | backend | `BACKEND_PORT` | Diagnóstico y `actuator/health`; en servidor, solo `127.0.0.1` (§11). |
 | — | db | — | No publicado; acceso con `psql` dentro del contenedor (§8.3). |
 
@@ -217,15 +222,15 @@ Reglas para los valores:
    isoguia config --quiet
    ```
 
-4. **Construir e iniciar.** `--wait` espera hasta que los servicios estén saludables. La
-   primera construcción tarda ≈ 2 a 3 minutos más la descarga de las imágenes base
+4. **Construir e iniciar.** `--wait` espera hasta que los tres servicios estén saludables.
+   La primera construcción tarda ≈ 2 a 3 minutos más la descarga de las imágenes base
    (§15.1); las siguientes usan la caché.
 
    ```bash
    isoguia up -d --build --wait
    ```
 
-5. **Comprobar el estado.** `db` y `backend` deben mostrar `(healthy)` y `frontend`, `Up`.
+5. **Comprobar el estado.** `db`, `backend` y `frontend` deben mostrar `(healthy)`.
 
    ```bash
    isoguia ps
@@ -245,15 +250,15 @@ Operación diaria:
 
 ## 7. Verificación posterior a la instalación
 
-Todas estas comprobaciones se ejecutaron en la verificación del autor (§15).
+Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1 conserva la ejecución histórica de `9e9a012`. La regresión actual de `1b0b32f` se registra en IP-01, con PostgreSQL real y35 comprobaciones HTTP/navegador; no sustituye una instalación externa ni afirma ejecutar todos los procedimientos de respaldo/restauración.
 
 | # | Comprobación | Cómo | Resultado esperado |
 |---|---|---|---|
-| V-01 | Contenedores | `isoguia ps` | `db` y `backend` `(healthy)`, `frontend` `Up` |
+| V-01 | Contenedores | `isoguia ps` | `db`, `backend` y `frontend` `(healthy)` |
 | V-02 | Salud del backend | `curl http://localhost:8080/actuator/health` | `{"groups":["liveness","readiness"],"status":"UP"}` |
 | V-03 | Frontend | Abrir <http://localhost:5173> | Pantalla de inicio de sesión |
-| V-04 | Recarga de ruta SPA | Abrir <http://localhost:5173/historial> y recargar | La aplicación carga; Nginx no devuelve 404 |
-| V-05 | Migraciones | Consulta 1 | Versiones 1 a 5 y cuatro repetibles (cinco con el perfil `demo`), todas con `success = t` |
+| V-04 | Recarga de ruta SPA | Abrir <http://localhost:5173/historial> y <http://localhost:5173/administracion> y recargar | La aplicación carga; Nginx no devuelve 404 (la ruta administrativa exige rol `ADMINISTRADOR`) |
+| V-05 | Migraciones | Consulta 1 | En develop `d40aaf9`: V1–V9; en la candidata `1b0b32f`: V1–V10. Cuatro repetibles (cinco con el perfil `demo`), todas con `success = t` |
 | V-06 | Catálogo inicial | Consulta 2 | 1 familia, 14 normas y 19 relaciones; con el perfil `demo`, además 1 apartado y 4 ítems |
 | V-07 | Inicio de sesión | Ingresar con una cuenta (§9) | Se muestra el panel; recargar la página conserva la sesión |
 | V-08 | Persistencia | Crear una organización, `isoguia down`, `isoguia up -d --wait` | La organización sigue registrada |
@@ -282,13 +287,18 @@ Flyway aplica las migraciones de `backend/src/main/resources/db/migration` cada 
 arranca el backend. Hibernate usa `ddl-auto=validate`: si una entidad no coincide con
 el esquema, el backend no inicia.
 
-| Archivo | Tipo | Contenido | Issue |
+| Archivo | Tipo | Contenido | Issue / integración |
 |---|---|---|---|
 | `V1__esquema_inicial.sql` | Versionada | Esquema del modelo REQ-01 / DIS-01 | #8 |
 | `V2__autenticacion_refresh.sql` | Versionada | Refresh tokens y último acceso | #46 |
 | `V3__organizaciones.sql` | Versionada | Ampliación de organización y bloqueo optimista | #10 |
 | `V4__fichas_normas.sql` | Versionada | Datos de ficha de norma, cita de la fuente y relaciones del catálogo | #15 |
 | `V5__reapertura_evaluacion.sql` | Versionada | Tabla `evaluacion_reapertura`: reaperturas auditadas con el resultado anterior | #15 |
+| `V6__evidence_metadata.sql` | Versionada | Metadatos de evidencia: observación, responsable y fecha de actualización | #16; integrada en `develop` `3302e51` |
+| `V7__structured_improvement_actions.sql` | Versionada | Tablas `accion_mejora` y `accion_mejora_historial` para acciones estructuradas | #16; integrada en `develop` `3302e51` |
+| `V8__checklist_traceability.sql` | Versionada | Trazabilidad del ítem (proceso, actividad, tarea, evidencia y fuentes) y estado de validación | #16; integrada en `develop` `3302e51` |
+| `V9__administracion_contenido_rbac.sql` | Versionada | Orden de familia y norma, descripción de apartado y tabla `administracion_auditoria` | #23; integrada en develop `d40aaf9` mediante #66 |
+| `V10__membresia_congelada_evaluacion.sql` | Versionada | Miembros exactos del checklist de cada cierre; relleno histórico solo si todas las respuestas y sus conteos coinciden con el resultado congelado | #17; checkout final probado, pendiente de revisión/merge |
 | `R__01_familia_iso29110.sql` | Repetible | Familia ISO/IEC 29110 | #11, #15 |
 | `R__02_catalogo_iso29110.sql` | Repetible | Catálogo de 14 normas, fichas, fuentes y tipo de acceso | #11, #15 |
 | `R__02z_mapa_relaciones.sql` | Repetible | Relaciones básicas del mapa del catálogo | #12 |
@@ -302,14 +312,18 @@ Reglas de mantenimiento:
 - Las migraciones `R__` se reaplican cuando cambia su contenido. Usan
   `INSERT … ON CONFLICT … DO UPDATE`, por lo que reaplicarlas no duplica filas.
 - No ejecutar DDL manual en ningún entorno: el esquema solo cambia mediante migraciones.
-- La siguiente migración versionada del equipo es `V6`.
+- V6–V9 son aditivas y no crean contenido normativo. V8 deja el contenido existente en
+  `PENDIENTE_VALIDACION` y los fixtures `demo` en `DEMO_NO_NORMATIVO`; la validación
+  humana del contenido sigue pendiente (#20).
+- Develop `d40aaf9` cierra en V9. La candidata `1b0b32f` incluye `V10__membresia_congelada_evaluacion.sql`, probada con PostgreSQL y pendiente de revisión/integración.
 
 ### 8.2 Semillas
 
-| Semilla | Estado en `9e9a012` |
+| Semilla | Estado en la candidata `1b0b32f` |
 |---|---|
 | Familia y catálogo de normas | Cargados automáticamente: 1 familia, 14 normas con su ficha y 19 relaciones. |
 | Apartados e ítems de verificación | Sin datos normativos (el checklist completo es #20). Con `SPRING_PROFILES_ACTIVE=demo` se cargan 1 apartado y 4 ítems sintéticos **no normativos** de 29110-5-1-2, suficientes para probar evaluación, métricas, reportes e historial. No sirven para evaluar conformidad. |
+| Evidencias y acciones de mejora | Sin datos iniciales; se crean desde la aplicación con las tablas de V6 y V7. |
 | Usuarios | Ninguno por migración; ver §9. |
 
 El perfil `demo` deja huella en la base: Flyway registra su migración. Una base que
@@ -347,11 +361,9 @@ su contraseña. Para regenerarlas en desarrollo, reiniciar la base (§8.3). En p
 
 ### 9.2 Primer administrador sin modo demostración (servidor)
 
-Hasta que se integre la administración de usuarios (#23) no existe una pantalla para
-crear cuentas. En un servidor sin cuentas de demostración, el primer administrador se
-crea con SQL. `pgcrypto` genera un hash bcrypt compatible con el `BCryptPasswordEncoder`
-del backend. La contraseña se lee sin eco y se pasa al contenedor como variable de
-entorno, no como argumento de la línea de comandos.
+Develop `d40aaf9` ya integra la pantalla de administración de usuarios y contenido (#23, PR #66). En un servidor vacío sin cuentas demo, el primer administrador se crea con SQL; la UI requiere una cuenta administrativa existente. Esta instrucción de arranque inicial no depende de que el PR esté pendiente. `pgcrypto` genera un hash bcrypt compatible con el
+`BCryptPasswordEncoder` del backend. La contraseña se lee sin eco y se pasa al
+contenedor como variable de entorno, no como argumento de la línea de comandos.
 
 ```bash
 read -rs -p "Contraseña del administrador (12+ caracteres): " ADMIN_PASSWORD; echo; export ADMIN_PASSWORD
@@ -367,8 +379,8 @@ unset ADMIN_PASSWORD
 
 Reemplazar el nombre y el correo antes de ejecutarlo. La salida esperada es
 `CREATE EXTENSION`, `INSERT 0 1` y `DROP EXTENSION`; después se puede iniciar sesión con
-ese correo. La extensión se elimina porque la aplicación no la usa. Para desactivar una
-cuenta mientras no exista #23:
+ese correo. La extensión se elimina porque la aplicación no la usa. Mientras la
+administración de la candidata no esté integrada, para desactivar una cuenta:
 
 ```bash
 isoguia exec db psql -U isoguia -d isoguia -c \
@@ -460,7 +472,7 @@ Lista de control del servidor:
 | Elemento | Contiene | Método |
 |---|---|---|
 | Base de datos (`isoguia_db_data`) | Usuarios, organizaciones, evaluaciones, respuestas, reaperturas, catálogo | `pg_dump` en formato personalizado |
-| Evidencias (`isoguia_evidence_data`) | Archivos adjuntos (cuando se integre #16) | Archivo `tar.gz` del volumen |
+| Evidencias (`isoguia_evidence_data`) | Archivos adjuntos de evidencias (#16, disponibles desde `develop` `3302e51`; revisión de seguridad pendiente) | Archivo `tar.gz` del volumen |
 | `deploy/.env` | Secretos y configuración | Copia cifrada fuera del repositorio |
 
 La carpeta `respaldos/` de la raíz está en `.gitignore`. Los respaldos contienen datos
@@ -567,7 +579,9 @@ respaldo es de la misma versión, o aplicar solo las migraciones nuevas si es an
 5. Ejecutar §7.
 
 Desde la versión del Sprint 2 (`main` en `8c57750`), el arranque aplica V4 y V5, vuelve
-a aplicar las repetibles que cambiaron y conserva los datos (verificado en §15.1).
+a aplicar las repetibles que cambiaron y conserva los datos (verificado en §15.1). La
+candidata incorpora además V6–V9; su aplicación sobre una instalación del Sprint 2 está
+pendiente de la verificación de integración y no se deduce de la ejecución histórica.
 
 **Reversión.** Volver al commit anterior no deshace las migraciones ya aplicadas. Para
 revertir: `git switch --detach <commit-anterior>`, restaurar el respaldo del paso 1
@@ -667,6 +681,9 @@ Observaciones de la verificación:
 | O-03 | Sin `-p`, el proyecto de Compose se llama `deploy`. | El manual y el README usan `-p isoguia` (§4). |
 | O-04 | Compose no pasaba `SPRING_PROFILES_ACTIVE` al backend: una instalación con Docker no podía cargar el checklist sintético y no había ítems que evaluar. | Corregido en esta rama: `deploy/docker-compose.yml` y `deploy/.env.example` incluyen la variable, vacía por defecto. |
 | O-05 | El perfil `demo` no se puede retirar de una base que ya arrancó con él (Flyway falla la validación). | Documentado en §8.2 y §14. Una corrección posible es permitir repetibles ausentes en Flyway (`ignore-migration-patterns`); queda a decisión del equipo. |
+
+Esta ejecución es **histórica** (`develop` `9e9a012`) y no cubre V6–V9 ni la candidata
+`ede7d00`. No se reutiliza como evidencia de la integración final ni de la administración.
 
 ### 15.2 Ejecución 2 — equipo distinto (criterio de aceptación de #27)
 

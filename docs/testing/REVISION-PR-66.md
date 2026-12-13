@@ -1,3 +1,5 @@
+> Estado vigente 13/12/2026: #66 integrado en develop (`d40aaf9`) con su árbol funcional original. Los fixes administrativos se retiraron del PR por reversión normal y se conservan en la candidata #17 de Erick; los resultados siguientes son históricos y no una aprobación de sus correcciones propias.
+
 # Revisión asistida de PR #66 y corrección de campos de ítem
 
 Fecha: 13/12/2026. Base revisada: `ede7d007f4f73ab2dc0d0f42ec67c892f9f66fcb`.

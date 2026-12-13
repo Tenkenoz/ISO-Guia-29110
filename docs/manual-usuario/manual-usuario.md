@@ -1,11 +1,11 @@
 # Manual de usuario — ISO-Guía 29110
 
-**Versión:** borrador 0.1, Sprint 3  
+**Versión:** candidata 0.2, integración final de Sprint 3 (13/12/2026)
 **Audiencia:** evaluadores y consultores  
 **Entorno:** aplicación web ISO-Guía 29110  
 **Datos de demostración:** sintéticos y no normativos
 
-> Este borrador explica el flujo que se probó en la rama de la Issue #16. Las capturas reales aún no se han incorporado al repositorio; el manual no las sustituye por maquetas. La cobertura completa de checklists está pendiente de una fuente aprobada.
+> Actualizado por Erick sobre develop `d40aaf9` (Jonathan integrado) y la candidata de correcciones `1b0b32f`. Incluye capturas reales y pruebas automatizadas con PostgreSQL/Chromium local y datos sintéticos. La revisión y ejecución de este manual por otra persona, la instalación en otro equipo y las fuentes normativas definitivas siguen pendientes; no se declaran aceptación final.
 
 ## 1. Acceso
 
@@ -28,7 +28,7 @@ Abra **Biblioteca** y busque la norma por código o título. La ficha muestra la
 
 ## 4. Crear o abrir una evaluación
 
-**Recorrido directo desde la ficha (RNF-01):** si inició sesión como evaluador y ya existe una organización predeterminada, abra la ficha de la norma y presione **Iniciar evaluación**. El sistema crea la evaluación y abre el checklist con norma y organización seleccionadas. El siguiente clic sobre una respuesta registra el primer ítem. En la prueba manual de este checkout fueron dos clics desde la ficha hasta guardar una respuesta (uno para iniciar, uno para responder).
+**Recorrido directo desde la ficha (RNF-01):** si inició sesión como evaluador y ya existe una organización predeterminada, abra la ficha de la norma y presione **Iniciar evaluación**. El sistema reutiliza una evaluación en progreso de la misma organización y norma, si existe; en otro caso crea una y abre el checklist con norma y organización seleccionadas. El siguiente clic sobre una respuesta registra el primer ítem. En la regresión automatizada real de 13/12/2026 se midieron dos clics desde la ficha hasta guardar una respuesta por HTTP (uno para iniciar, uno para responder). Se parte de sesión y organización existentes; no incluye el registro de estas.
 
 1. Abra **Listas de verificación**.
 2. En **Nueva evaluación**, elija la organización y norma.
@@ -37,11 +37,15 @@ Abra **Biblioteca** y busque la norma por código o título. La ficha muestra la
 
 El sistema guarda la evaluación y sus respuestas en el servidor. Al regresar a la pantalla puede volver a abrir un registro guardado.
 
+![Figura 1. Ficha real de la norma con acceso al flujo de evaluación; entorno local y datos sintéticos.](capturas/ficha.png)
+
 ## 5. Responder ítems
 
 Para cada ítem, marque **Cumple**, **Parcial**, **No cumple** o **No aplica**. Escriba una observación si corresponde. Al guardar, la aplicación asocia la identidad autenticada como responsable y registra la fecha. Los valores son datos de evaluación del usuario; no constituyen una certificación.
 
 En los datos de demo cada ítem se identifica visiblemente como **DEMO / NO NORMATIVO** y no se debe usar para evaluar conformidad.
+
+![Figura 2. Controles reales de respuesta y observación; ítem DEMO no normativo.](capturas/responder-item.png)
 
 ## 6. Adjuntar evidencia
 
@@ -50,13 +54,17 @@ En la respuesta guardada, use **Adjuntar evidencia**. Escriba una descripción y
 - **Registrar enlace:** use una URL HTTPS pública. No se aceptan direcciones locales ni enlaces con credenciales.
 - **Cargar archivo:** los formatos permitidos en esta versión son PDF, PNG, JPEG, TXT y CSV, con un máximo de 10 MiB. La aplicación valida el tipo declarado y la firma del archivo.
 
-Las evidencias existentes muestran descripción, observación, responsable y fecha. Puede actualizar los metadatos, abrir el enlace, descargar un archivo o eliminar la evidencia mientras la evaluación siga abierta y tenga permisos. El acceso a archivos se controla en el servidor.
+Las evidencias existentes muestran descripción, observación, responsable y fecha. Puede actualizar los metadatos, abrir el enlace, descargar un archivo o eliminar la evidencia mientras la evaluación siga abierta y tenga permisos. El acceso a archivos se controla en el servidor. El borrado solicita confirmación y no se ejecuta si la cancela. Editar los metadatos conserva a quien aportó originalmente la evidencia.
 
 ## 7. Registrar una brecha y una acción de mejora
 
 Las respuestas **Parcial** y **No cumple** muestran el formulario **Brecha y acción de mejora**. Complete hallazgo y acción, seleccione prioridad y estado, y si hace falta asigne un ID de usuario activo. Añada fecha objetivo u observaciones y presione **Guardar acción de mejora**. La acción queda vinculada a la respuesta; el sistema registra quién hizo el cambio y muestra el historial.
 
+Si cambia una respuesta P/NC a C/NA, una acción ya existente conserva su lectura y su historial; no se puede modificar mientras no vuelva a ser P/NC. Los errores de permisos, servidor o red al cargar una acción se muestran como alerta, no se presentan como ausencia de información.
+
 Consulte **Tablero y reportes** para ver la brecha y la acción en las salidas disponibles para su rol.
+
+![Figura 3. Evidencias reales y acción de mejora recuperadas del servidor, con historial y datos sintéticos.](capturas/evidencia-accion.png)
 
 ## 8. Guardar y finalizar
 
@@ -74,6 +82,16 @@ No suba archivos ejecutables, secretos, certificados privados ni datos personale
 
 El repositorio no contiene, y el responsable no dispone todavía, la fuente aprobada para completar las 14 partes de Tabla 6 ni el mínimo de otros ítems solicitado por Issue #16. Hasta contar con la referencia aprobada y validarla, ese contenido queda pendiente. Los fixtures que empiezan con `DEMO-` son sintéticos y no normativos.
 
-## 11. Capturas y revisión editorial pendientes
+## 11. Tablero, exportaciones e historial
 
-Las capturas de navegador deben tomarse de una instalación y conjunto de datos autorizados, ocultando identificadores y datos personales. La captura observada durante la prueba de la rama no pudo guardarse como archivo con las herramientas de esta sesión; por esa razón este borrador PDF no incluye imágenes y no presenta imágenes inventadas. Añadir los PNG aprobados antes de declarar terminado el entregable documental.
+Abra **Tablero y reportes**, seleccione organización y norma y use **Ver desglose** para revisar conteos y brechas. C/P/NC/NA se calculan en el servidor. Todos NA muestra un resultado sin porcentaje; no significa 0 % de conformidad. Administrador y evaluador pueden descargar PDF y XLSX según permisos; consultor no puede exportar. El XLSX de esta candidata conserva la descripción de la acción estructurada.
+
+![Figura 4. Tablero real con organización sintética, métricas y acceso al desglose.](capturas/tablero.png)
+
+En **Historial** consulte los registros autorizados de la organización/norma. Para corregir una evaluación finalizada, indique un motivo de reapertura y vuelva a finalizarla después de actualizarla. La candidata guarda los ítems exactos que integran cada nuevo cierre: desactivarlos posteriormente no añade respuestas antiguas al resultado. Los registros anteriores a V10 con respuestas sobrantes no tienen membresía histórica inferible; requieren revisión explícita y no se corrigen inventando datos.
+
+## 12. Evidencia y validación pendiente
+
+Las cuatro figuras son recortes de capturas reales de Chromium del 13/12/2026 sobre datos sintéticos; se conservan originales y resultados en `docs/testing/evidence/s3-final/`. Se ejecutaron 35 comprobaciones integradas con PostgreSQL real, archivos y acciones por API, reinicio del backend, lectura independiente de PDF/XLSX, roles y navegación. Las imágenes no son prueba de validación humana.
+
+La ejecución del procedimiento por otra persona y la aceptación académica siguen pendientes. No se inventan ejecutores, firmas ni resultados del laboratorio externo.

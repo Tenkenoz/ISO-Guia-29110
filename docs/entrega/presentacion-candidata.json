@@ -1,0 +1,180 @@
+{
+  "slide_size": "16:9",
+  "slides": [
+    {
+      "layout": "title_content",
+      "title": "ISO-Guía 29110",
+      "bullets": [
+        "Candidata de integración final · Grupo 1",
+        "Biblioteca → evaluación → evidencias → resultados",
+        "Erick Obando · Carlos Caiza · Sebastián Lasso · Jonathan Jaguaco",
+        "Datos de demostración sintéticos; no certificación ISO"
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:30 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true
+    },
+    {
+      "layout": "title_content",
+      "title": "Arquitectura y persistencia",
+      "bullets": [
+        "Carlos · 60 s",
+        "React/TypeScript + Spring Boot/Java21 + PostgreSQL16",
+        "Nginx sin privilegios; API del mismo origen",
+        "Migraciones Flyway y archivos fuera del web root"
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:60 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true
+    },
+    {
+      "layout": "title_content",
+      "title": "Biblioteca y ficha",
+      "bullets": [
+        {
+          "text": "Jonathan · 90 s",
+          "size": 18
+        },
+        {
+          "text": "Catálogo de14 partes y relaciones",
+          "size": 18
+        },
+        {
+          "text": "Ficha, fuente y condición de acceso",
+          "size": 18
+        },
+        {
+          "text": "Enlaces ISO: separar HTTP403 de corroboración indexada",
+          "size": 18
+        }
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:90 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true,
+      "images": [
+        {
+          "path": "docs/manual-usuario/capturas/ficha.png",
+          "left": 8.4,
+          "top": 1.7,
+          "width": 4.1,
+          "height": 4.3
+        }
+      ]
+    },
+    {
+      "layout": "title_content",
+      "title": "Evaluar y conservar evidencia",
+      "bullets": [
+        {
+          "text": "Sebastián · 150 s",
+          "size": 18
+        },
+        {
+          "text": "C/P/NC/NA, observación y responsable",
+          "size": 18
+        },
+        {
+          "text": "Archivo UTF8 y enlace por API real",
+          "size": 18
+        },
+        {
+          "text": "Acción estructurada, historial y conservación tras C/NA",
+          "size": 18
+        }
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:150 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true,
+      "images": [
+        {
+          "path": "docs/manual-usuario/capturas/evidencia-accion.png",
+          "left": 8.4,
+          "top": 1.7,
+          "width": 4.1,
+          "height": 4.3
+        }
+      ]
+    },
+    {
+      "layout": "title_content",
+      "title": "Métricas, tablero y reportes",
+      "bullets": [
+        {
+          "text": "Erick · 120 s",
+          "size": 18
+        },
+        {
+          "text": "((C + 0,5P) / (T − NA)) ×100",
+          "size": 18
+        },
+        {
+          "text": "Todos NA: porcentaje nulo, no cero",
+          "size": 18
+        },
+        {
+          "text": "PDF/XLSX leídos con parsers independientes",
+          "size": 18
+        }
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:120 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true,
+      "images": [
+        {
+          "path": "docs/manual-usuario/capturas/tablero.png",
+          "left": 8.4,
+          "top": 1.7,
+          "width": 4.1,
+          "height": 4.3
+        }
+      ]
+    },
+    {
+      "layout": "title_content",
+      "title": "Historial y reapertura",
+      "bullets": [
+        "Carlos · 60 s",
+        "Finalización congela conteos y resultado",
+        "V10 guarda los ítems exactos del cierre",
+        "Reapertura/refinalización no resucita respuestas excluidas"
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:60 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true
+    },
+    {
+      "layout": "title_content",
+      "title": "Administración y seguridad",
+      "bullets": [
+        "Jonathan · 60 s",
+        "CRUD, roles y auditoría real en servidor",
+        "401/403 y propietario; consultor sin exportación",
+        "Cinco pestañas comprobadas a390px"
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:60 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true
+    },
+    {
+      "layout": "title_content",
+      "title": "Verificación y cierre pendiente",
+      "bullets": [
+        "Erick · 30 s",
+        "120 pruebas backend ·140 frontend",
+        "35 comprobaciones integradas + capturas reales",
+        "Pendientes:fuentes normativas,validación externa,revisión/publicación"
+      ],
+      "background": "F7F8FA",
+      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo:30 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
+      "footer": "ISO-Guía29110 · candidata técnica ·13/12/2026",
+      "slide_number": true
+    }
+  ]
+}
