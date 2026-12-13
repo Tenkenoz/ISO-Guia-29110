@@ -209,7 +209,9 @@ public class EvidenceService {
                 if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
                         || address.isSiteLocalAddress() || address.isMulticastAddress()) throw new IllegalArgumentException();
             }
-            return uri.toASCIIString();
+            String normalized = uri.toASCIIString();
+            if (normalized.length() > 1000) throw new IllegalArgumentException();
+            return normalized;
         } catch (Exception ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Use una URL HTTPS pública sin credenciales ni dirección local");
         }

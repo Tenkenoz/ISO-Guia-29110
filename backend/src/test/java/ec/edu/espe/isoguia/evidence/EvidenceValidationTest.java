@@ -16,6 +16,8 @@ class EvidenceValidationTest {
         assertThrows(ResponseStatusException.class, () -> EvidenceService.validateLink("https://localhost/private"));
         assertThrows(ResponseStatusException.class, () -> EvidenceService.validateLink("https://127.0.0.1/private"));
         assertThrows(ResponseStatusException.class, () -> EvidenceService.validateLink("file:///etc/passwd"));
+        assertThrows(ResponseStatusException.class,
+                () -> EvidenceService.validateLink("https://example.com/" + "a".repeat(1000)));
     }
 
     @Test void checksFileSignaturesAndRejectsExecutableOrMismatchedContent() {

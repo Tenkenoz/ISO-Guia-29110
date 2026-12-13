@@ -156,6 +156,16 @@ with sync_playwright() as p:
         check('Historial: fechas de inicio y cierre en formato de Ecuador', len(FECHA_EC.findall(texto_cerrada)) == 2,
               str(FECHA_EC.findall(texto_cerrada)))
         check('Historial: muestra el responsable', 'Evaluador de demostración' in texto_cerrada)
+        despues = api('GET', f"/assessments/{cerrada['id']}/metrics", evaluador)
+        check('Finalizada: el desglose por apartado no cambia tras agregar un ítem',
+              despues['bySection'] == congelado['bySection'] and despues['counts'] == congelado['counts'],
+              f"{sum(s['applicableItems'] for s in despues['bySection'])} ítems aplicables en el desglose")
+        pagina = api('GET', f"/assessments/history?organizationId={org['id']}&size=1", consultor)
+        check('API: el historial pagina (size=1 → 1 de 2, 2 páginas)',
+              len(pagina['content']) == 1 and pagina['totalElements'] == 2 and pagina['totalPages'] == 2,
+              f"{len(pagina['content'])} en página, {pagina['totalElements']} en total, {pagina['totalPages']} páginas")
+        r = requests.get(f'{API}/assessments/history', headers=consultor, params={'size': 101}, timeout=15)
+        check('API: size fuera de 1..100 responde 400', r.status_code == 400, str(r.status_code))
 
         # Comparar (la más antigua es la base)
         page.get_by_label(f"Comparar evaluación #{cerrada['id']}").check()
@@ -173,13 +183,16 @@ with sync_playwright() as p:
 
         # Filtro por fechas (día de hoy en Ecuador) y por registro
         hoy = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-5))).date().isoformat()
-        page.get_by_label('Desde').fill(hoy)
-        page.get_by_label('Hasta').fill(hoy)
+        page.get_by_label('Inicio desde').fill(hoy)
+        page.get_by_label('Inicio hasta').fill(hoy)
         page.get_by_label('Registro').select_option('FINALIZADA')
         page.get_by_role('button', name='Aplicar filtros').click()
         page.wait_for_timeout(800)
         filas = page.get_by_role('table', name='Historial de evaluaciones').get_by_role('row').count() - 1
         check('Filtro por día de Ecuador y estado FINALIZADA', filas == 1 and fila(page, cerrada['id']).count() == 1, f'{filas} fila(s)')
+        paginacion = page.get_by_role('navigation', name='Paginación del historial').inner_text()
+        check('Historial: muestra el conteo y la página', 'Mostrando 1–1 de 1' in paginacion and 'Página 1 de 1' in paginacion,
+              paginacion.replace('\n', ' '))
         ctx.close()
 
         # ---------- Consultor: consulta y compara, sin reabrir ----------

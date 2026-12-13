@@ -65,21 +65,29 @@ public class ImprovementActionService {
         List<Long> ids = db.query("SELECT id FROM accion_mejora WHERE respuesta_id=?", (rs, n) -> rs.getLong(1), response);
         long id;
         String event;
+        String status = body.status();
         if (ids.isEmpty()) {
+            if (body.dueDate() != null && body.dueDate().isBefore(LocalDate.now(FechasEcuador.ZONA)))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha objetivo no puede ser anterior a hoy");
+            if (status == null) status = "ABIERTA";
             id = insert(response, body, responsible);
             event = "CREADA";
         } else {
             id = ids.get(0);
+            if (status == null) status = db.queryForObject("SELECT estado FROM accion_mejora WHERE id=?", String.class, id);
+            LocalDate identified = db.queryForObject("SELECT fecha_identificacion FROM accion_mejora WHERE id=?", LocalDate.class, id);
+            if (body.dueDate() != null && body.dueDate().isBefore(identified))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha objetivo no puede preceder la identificación");
             db.update("""
                     UPDATE accion_mejora SET descripcion=?,hallazgo=?,prioridad=?,estado=?,responsable_id=?,
                            fecha_objetivo=?,observaciones=?,actualizado_en=CURRENT_TIMESTAMP WHERE id=?
                     """, body.description().strip(), body.finding().strip(), body.priority(),
-                    body.status() == null ? "ABIERTA" : body.status(), responsible, body.dueDate(),
+                    status, responsible, body.dueDate(),
                     strip(body.observation()), id);
             event = "ACTUALIZADA";
         }
         String detail = "Hallazgo: " + body.finding().strip() + "; acción: " + body.description().strip()
-                + "; estado: " + (body.status() == null ? "ABIERTA" : body.status())
+                + "; estado: " + status
                 + "; prioridad: " + body.priority() + "; responsable: " + responsible
                 + (body.dueDate() == null ? "" : "; fecha objetivo: " + body.dueDate());
         db.update("INSERT INTO accion_mejora_historial(accion_id,usuario_id,evento,detalle) VALUES (?,?,?,?)",
@@ -130,8 +138,6 @@ public class ImprovementActionService {
                 || body.priority() == null || !Set.of("BAJA","MEDIA","ALTA","CRITICA").contains(body.priority())
                 || body.status() != null && !Set.of("ABIERTA","EN_CURSO","CERRADA","CANCELADA").contains(body.status()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Revise descripción, hallazgo, prioridad, estado y observación");
-        if (body.dueDate() != null && body.dueDate().isBefore(LocalDate.now(FechasEcuador.ZONA)))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La fecha objetivo no puede ser anterior a hoy");
     }
 
     private static String strip(String value) { return value == null || value.isBlank() ? null : value.strip(); }

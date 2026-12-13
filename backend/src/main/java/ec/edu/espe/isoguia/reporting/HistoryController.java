@@ -2,7 +2,6 @@ package ec.edu.espe.isoguia.reporting;
 
 import ec.edu.espe.isoguia.auth.security.AuthenticatedUser;
 import java.time.LocalDate;
-import java.util.List;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,13 +18,15 @@ public class HistoryController {
     public HistoryController(HistoryService service) { this.service = service; }
 
     @GetMapping("/history")
-    public List<HistoryService.HistoryEntry> history(@RequestParam(required = false) Long organizationId,
+    public HistoryService.HistoryPage history(@RequestParam(required = false) Long organizationId,
             @RequestParam(required = false) Long standardId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "" + HistoryService.DEFAULT_SIZE) int size,
             @AuthenticationPrincipal AuthenticatedUser user) {
-        return service.history(organizationId, standardId, status, from, to, user);
+        return service.history(organizationId, standardId, status, from, to, page, size, user);
     }
 
     @GetMapping("/compare")

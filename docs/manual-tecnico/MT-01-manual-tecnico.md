@@ -6,19 +6,21 @@
 | Producto | Manual técnico: instalación, despliegue y mantenimiento |
 | Proyecto | ISO-Guía 29110 (Grupo 1) |
 | Autor | Carlos Caiza |
-| Revisor | Sebastián Lasso |
+| Revisores | Sebastián Lasso (primera versión, PR #52); Erick Obando (actualización del Sprint 3) |
 | Sprint | 3 — Integración funcional y entrega |
-| Rama | `docs/carlos-manual-tecnico` |
-| Issue | [#27 — docs(manual): completar instalación despliegue y mantenimiento](https://github.com/Tenkenoz/ISO-Guia-29110/issues/27) |
-| Versión verificada | `develop` en `231f4e0` (autenticación #46/#49 y organizaciones #10) |
-| Fecha | 9 de diciembre de 2026 |
-| Estado | Borrador para revisión; falta la instalación en un equipo distinto (§15) |
+| Rama | `docs/carlos-s3-manual-tecnico` |
+| Issue | [#15 — [S3 · 2/4] Carlos: fichas, enlaces, historial y manual técnico](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15), que absorbió a #27 |
+| Versión verificada | `develop` en `9e9a012` con el ajuste de Compose de esta rama (§15.1) |
+| Fecha | 12 de diciembre de 2026 |
+| Estado | Actualizado para el Sprint 3; falta la instalación en un equipo distinto (§15.2) |
 
 > **Alcance de esta versión.** El manual describe y verifica lo integrado en `develop`
-> a la fecha: plataforma, autenticación, organizaciones, esquema y catálogo inicial.
-> Biblioteca (#12), evaluación (#13), evidencias (#16), métricas, reportes y
-> administración se incorporarán a este documento cuando se integren (§17). Ningún
-> paso de este manual da por disponible una funcionalidad que aún no está en `develop`.
+> al 12 de diciembre de 2026: plataforma, autenticación, organizaciones, biblioteca y
+> fichas de normas, listas de verificación, evaluación con cierre y reapertura,
+> métricas, tablero, reportes PDF/XLSX e historial. Evidencias (#16) y administración
+> (#23) se incorporarán cuando se integren (§17). Los únicos ítems de verificación
+> disponibles son sintéticos y **no normativos** (perfil `demo`, §8.2). Ningún paso de
+> este manual da por disponible una funcionalidad que aún no está en `develop`.
 
 ## Contenido
 
@@ -82,6 +84,10 @@ Orden de arranque garantizado por Compose: `db` saludable → `backend` saludabl
 El navegador solo habla con el frontend: Nginx reenvía `/api/v1` al backend en el mismo
 origen, por eso la cookie HttpOnly de refresh funciona sin depender de CORS.
 
+Los reportes PDF y XLSX se generan dentro del backend con PDFBox y Apache POI, con las
+fuentes estándar de PDF: no requieren paquetes ni fuentes instalados en el sistema ni en
+la imagen (verificado en §15.1).
+
 ## 3. Requisitos
 
 ### 3.1 Instalación con Docker (recomendada)
@@ -99,9 +105,9 @@ En Windows usar Docker Desktop con WSL 2. Si la cuenta Linux no pertenece al gru
 `docker`, agregarla (`sudo usermod -aG docker $USER` y volver a iniciar sesión) en lugar
 de ejecutar Compose con `sudo`.
 
-**Recursos medidos** (§15): imágenes de 572 MB (backend), 75 MB (frontend) y 421 MB
-(PostgreSQL); en reposo el backend usa ≈ 360 MiB de RAM, la base ≈ 46 MiB y Nginx
-≈ 11 MiB. Recomendación mínima: 2 núcleos, 4 GB de RAM libres y 5 GB de disco libres,
+**Recursos medidos** (§15.1): imágenes de 616 MB (backend), 76 MB (frontend) y 421 MB
+(PostgreSQL); en reposo el backend usa ≈ 390 MiB de RAM, la base ≈ 43 MiB y Nginx
+≈ 7 MiB. Recomendación mínima: 2 núcleos, 4 GB de RAM libres y 5 GB de disco libres,
 incluida la caché de construcción.
 
 ### 3.2 Ejecución nativa (solo desarrollo)
@@ -171,6 +177,7 @@ archivo `.env` está en `.gitignore` y la CI rechaza su presencia en el reposito
 | `AUTH_REFRESH_COOKIE_SECURE` | backend | No | `true` en Compose; `false` en la plantilla | `false` solo para HTTP local. En HTTPS, `true`. |
 | `AUTH_DEMO_ENABLED` | backend | No | `false` | Crea las cuentas de demostración (§9.1). Desactivar en producción. |
 | `AUTH_DEMO_PASSWORD` | backend | Si la demo está activa | — | Mínimo 12 caracteres. |
+| `SPRING_PROFILES_ACTIVE` | backend | No | vacío | `demo` carga el checklist sintético **no normativo** (§8.2). Una base que arrancó con `demo` debe seguir con `demo` (§14). Vacío en producción. |
 | `BACKEND_PORT` | Compose | No | `8080` | Puerto del host. Acepta `IP:puerto`, por ejemplo `127.0.0.1:8080`. |
 | `FRONTEND_PORT` | Compose | No | `5173` | Igual que el anterior. Si cambia, actualizar `CORS_ALLOWED_ORIGINS`. |
 | `SERVER_PORT` | backend nativo | No | `8080` | Solo ejecución nativa (§10). |
@@ -199,7 +206,9 @@ Reglas para los valores:
    `DB_PASSWORD` (el mismo valor), y el secreto en `AUTH_JWT_SECRET`. Para una
    instalación local por HTTP, conservar `AUTH_REFRESH_COOKIE_SECURE=false`. Para
    disponer de cuentas de prueba, poner `AUTH_DEMO_ENABLED=true` y una contraseña de 12
-   caracteres o más en `AUTH_DEMO_PASSWORD` (§9.1).
+   caracteres o más en `AUTH_DEMO_PASSWORD` (§9.1). Para probar evaluaciones, métricas,
+   reportes e historial, poner también `SPRING_PROFILES_ACTIVE=demo` (§8.2): sin él no
+   hay ítems que evaluar.
 
 3. **Validar la configuración.** Sin salida significa correcto; si falta una variable
    obligatoria, Compose indica cuál.
@@ -209,7 +218,8 @@ Reglas para los valores:
    ```
 
 4. **Construir e iniciar.** `--wait` espera hasta que los servicios estén saludables. La
-   primera construcción tardó ≈ 3 minutos (§15); las siguientes usan la caché.
+   primera construcción tarda ≈ 2 a 3 minutos más la descarga de las imágenes base
+   (§15.1); las siguientes usan la caché.
 
    ```bash
    isoguia up -d --build --wait
@@ -242,11 +252,14 @@ Todas estas comprobaciones se ejecutaron en la verificación del autor (§15).
 | V-01 | Contenedores | `isoguia ps` | `db` y `backend` `(healthy)`, `frontend` `Up` |
 | V-02 | Salud del backend | `curl http://localhost:8080/actuator/health` | `{"groups":["liveness","readiness"],"status":"UP"}` |
 | V-03 | Frontend | Abrir <http://localhost:5173> | Pantalla de inicio de sesión |
-| V-04 | Recarga de ruta SPA | Abrir <http://localhost:5173/organizaciones> y recargar | La aplicación carga; Nginx no devuelve 404 |
-| V-05 | Migraciones | Consulta 1 | Versiones 1, 2 y 3 y dos repetibles, todas con `success = t` |
-| V-06 | Catálogo inicial | Consulta 2 | `familia` = 1, `norma` = 14 |
+| V-04 | Recarga de ruta SPA | Abrir <http://localhost:5173/historial> y recargar | La aplicación carga; Nginx no devuelve 404 |
+| V-05 | Migraciones | Consulta 1 | Versiones 1 a 5 y cuatro repetibles (cinco con el perfil `demo`), todas con `success = t` |
+| V-06 | Catálogo inicial | Consulta 2 | 1 familia, 14 normas y 19 relaciones; con el perfil `demo`, además 1 apartado y 4 ítems |
 | V-07 | Inicio de sesión | Ingresar con una cuenta (§9) | Se muestra el panel; recargar la página conserva la sesión |
 | V-08 | Persistencia | Crear una organización, `isoguia down`, `isoguia up -d --wait` | La organización sigue registrada |
+| V-09 | Biblioteca y fichas | Abrir **Biblioteca** y la ficha de 29110-5-1-2 | 14 normas; la ficha muestra el enlace al sitio oficial y las normas relacionadas |
+| V-10 | Evaluación (perfil `demo`) | Como evaluador, crear una organización y, en **Listas de verificación**, una evaluación de 29110-5-1-2; responder los 4 ítems y finalizarla | Queda finalizada y en solo lectura; aparece en **Historial** y en **Tablero y reportes** |
+| V-11 | Reportes | En **Tablero y reportes**, como administrador o evaluador, «Descargar PDF» y «Descargar XLSX» | Ambos archivos se descargan y se abren |
 
 ```bash
 # Consulta 1
@@ -254,7 +267,9 @@ isoguia exec db psql -U isoguia -d isoguia -c \
   "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
 # Consulta 2
 isoguia exec db psql -U isoguia -d isoguia -c \
-  "SELECT (SELECT count(*) FROM familia) AS familias, (SELECT count(*) FROM norma) AS normas;"
+  "SELECT (SELECT count(*) FROM familia) AS familias, (SELECT count(*) FROM norma) AS normas,
+          (SELECT count(*) FROM relacion_norma) AS relaciones, (SELECT count(*) FROM apartado) AS apartados,
+          (SELECT count(*) FROM item_verificacion) AS items;"
 ```
 
 Si se cambió `POSTGRES_USER` o `POSTGRES_DB`, reemplazar `isoguia` en `-U` y `-d`.
@@ -272,8 +287,13 @@ el esquema, el backend no inicia.
 | `V1__esquema_inicial.sql` | Versionada | Esquema del modelo REQ-01 / DIS-01 | #8 |
 | `V2__autenticacion_refresh.sql` | Versionada | Refresh tokens y último acceso | #46 |
 | `V3__organizaciones.sql` | Versionada | Ampliación de organización y bloqueo optimista | #10 |
-| `R__01_familia_iso29110.sql` | Repetible | Familia ISO/IEC 29110 | #11 |
-| `R__02_catalogo_iso29110.sql` | Repetible | Catálogo de 14 normas, fuentes y tipo de acceso | #11 |
+| `V4__fichas_normas.sql` | Versionada | Datos de ficha de norma, cita de la fuente y relaciones del catálogo | #15 |
+| `V5__reapertura_evaluacion.sql` | Versionada | Tabla `evaluacion_reapertura`: reaperturas auditadas con el resultado anterior | #15 |
+| `R__01_familia_iso29110.sql` | Repetible | Familia ISO/IEC 29110 | #11, #15 |
+| `R__02_catalogo_iso29110.sql` | Repetible | Catálogo de 14 normas, fichas, fuentes y tipo de acceso | #11, #15 |
+| `R__02z_mapa_relaciones.sql` | Repetible | Relaciones básicas del mapa del catálogo | #12 |
+| `R__03_relaciones_iso29110.sql` | Repetible | 19 relaciones entre las partes de la familia | #15 |
+| `db/demo/R__03_checklist_demo.sql` | Repetible, solo perfil `demo` | Apartado e ítems sintéticos **no normativos** de 29110-5-1-2 | #13 |
 
 Reglas de mantenimiento:
 
@@ -282,14 +302,21 @@ Reglas de mantenimiento:
 - Las migraciones `R__` se reaplican cuando cambia su contenido. Usan
   `INSERT … ON CONFLICT … DO UPDATE`, por lo que reaplicarlas no duplica filas.
 - No ejecutar DDL manual en ningún entorno: el esquema solo cambia mediante migraciones.
+- La siguiente migración versionada del equipo es `V6`.
 
 ### 8.2 Semillas
 
-| Semilla | Estado en `231f4e0` |
+| Semilla | Estado en `9e9a012` |
 |---|---|
-| Familia y catálogo de normas | Cargados automáticamente (1 familia, 14 normas). |
-| Apartados e ítems de verificación | Aún sin datos (0 y 0). Carga mínima en #13 y completa en #20. |
+| Familia y catálogo de normas | Cargados automáticamente: 1 familia, 14 normas con su ficha y 19 relaciones. |
+| Apartados e ítems de verificación | Sin datos normativos (el checklist completo es #20). Con `SPRING_PROFILES_ACTIVE=demo` se cargan 1 apartado y 4 ítems sintéticos **no normativos** de 29110-5-1-2, suficientes para probar evaluación, métricas, reportes e historial. No sirven para evaluar conformidad. |
 | Usuarios | Ninguno por migración; ver §9. |
+
+El perfil `demo` deja huella en la base: Flyway registra su migración. Una base que
+arrancó con `demo` no arranca sin él (§14), y quitarlo tampoco borra los ítems
+sintéticos. Para dejar de usarlo, reiniciar la base en desarrollo (§8.3) o restaurar un
+respaldo tomado antes de activarlo (§12.4). No activar `demo` en una base con datos
+reales.
 
 ### 8.3 Acceso a la base
 
@@ -368,6 +395,7 @@ Una cuenta inactiva recibe 401 al iniciar sesión o renovar su sesión.
    export AUTH_JWT_SECRET=$(openssl rand -hex 32) AUTH_REFRESH_COOKIE_SECURE=false
    export CORS_ALLOWED_ORIGINS=http://localhost:5173
    export AUTH_DEMO_ENABLED=true AUTH_DEMO_PASSWORD=<12+ caracteres>   # opcional
+   export SPRING_PROFILES_ACTIVE=demo                                  # opcional: checklist sintético (§8.2)
    ./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
    ```
 
@@ -431,8 +459,8 @@ Lista de control del servidor:
 
 | Elemento | Contiene | Método |
 |---|---|---|
-| Base de datos (`isoguia_db_data`) | Usuarios, organizaciones, evaluaciones, respuestas, catálogo | `pg_dump` en formato personalizado |
-| Evidencias (`isoguia_evidence_data`) | Archivos adjuntos (desde #16) | Archivo `tar.gz` del volumen |
+| Base de datos (`isoguia_db_data`) | Usuarios, organizaciones, evaluaciones, respuestas, reaperturas, catálogo | `pg_dump` en formato personalizado |
+| Evidencias (`isoguia_evidence_data`) | Archivos adjuntos (cuando se integre #16) | Archivo `tar.gz` del volumen |
 | `deploy/.env` | Secretos y configuración | Copia cifrada fuera del repositorio |
 
 La carpeta `respaldos/` de la raíz está en `.gitignore`. Los respaldos contienen datos
@@ -522,7 +550,8 @@ respaldo es de la misma versión, o aplicar solo las migraciones nuevas si es an
    ```
 
 3. Comparar variables nuevas de la plantilla con la configuración local. Sin salida, no
-   faltan variables:
+   faltan variables. Al actualizar desde el Sprint 2 aparece `SPRING_PROFILES_ACTIVE`:
+   agregarla vacía, o con `demo` solo en una instalación de prueba (§8.2).
 
    ```bash
    diff <(grep -oE '^[A-Z_]+=' deploy/.env.example | sort) <(grep -oE '^[A-Z_]+=' deploy/.env | sort)
@@ -536,6 +565,9 @@ respaldo es de la misma versión, o aplicar solo las migraciones nuevas si es an
    ```
 
 5. Ejecutar §7.
+
+Desde la versión del Sprint 2 (`main` en `8c57750`), el arranque aplica V4 y V5, vuelve
+a aplicar las repetibles que cambiaron y conserva los datos (verificado en §15.1).
 
 **Reversión.** Volver al commit anterior no deshace las migraciones ya aplicadas. Para
 revertir: `git switch --detach <commit-anterior>`, restaurar el respaldo del paso 1
@@ -579,6 +611,8 @@ configurar la rotación del controlador de registros del daemon (`max-size`,
 | El backend no arranca y Compose lo reinicia en bucle; registro: `AUTH_DEMO_ENABLED=true exige AUTH_DEMO_PASSWORD con al menos 12 caracteres.` | Demo activa sin contraseña válida | Definir `AUTH_DEMO_PASSWORD` o poner `AUTH_DEMO_ENABLED=false`. |
 | Registro: `FATAL: password authentication failed for user "isoguia"` | `DB_PASSWORD` no coincide con la contraseña con que se **creó** el volumen | Igualar ambas variables. Si se cambió `POSTGRES_PASSWORD` después de crear el volumen, ese cambio no se aplicó: usar §13.2 o, en desarrollo, `isoguia down -v`. |
 | `frontend` no inicia y `backend` queda `unhealthy` | El backend no arrancó | `isoguia logs backend` y buscar la causa en esta tabla. |
+| El backend se reinicia en bucle (`isoguia ps`: `Restarting`); registro: `Detected applied migration not resolved locally: 03 checklist demo` y `Validate failed` | La base arrancó con `SPRING_PROFILES_ACTIVE=demo` y ahora arranca sin él | Volver a `SPRING_PROFILES_ACTIVE=demo` e `isoguia up -d --wait`. Para dejar de usar los datos sintéticos, ver §8.2. |
+| **Listas de verificación** no muestra ítems | No hay checklist cargado: el normativo es #20 y el sintético requiere el perfil `demo` | En una instalación de prueba, `SPRING_PROFILES_ACTIVE=demo` (§8.2). |
 | `failed to set up container networking … address already in use` / `port is already allocated` | Otro proceso ocupa 5173 u 8080 | Cambiar `FRONTEND_PORT` o `BACKEND_PORT`. Si cambia el del frontend, actualizar `CORS_ALLOWED_ORIGINS`. |
 | El inicio de sesión responde 403 | El origen del navegador no está en `CORS_ALLOWED_ORIGINS` (por ejemplo `127.0.0.1` frente a `localhost`, otro puerto o una barra final) | Agregar el origen exacto e `isoguia up -d --wait`. |
 | La sesión se pierde al recargar la página | `AUTH_REFRESH_COOKIE_SECURE=true` sobre HTTP: el navegador descarta la cookie | `false` en HTTP local; `true` solo con HTTPS. |
@@ -596,40 +630,48 @@ configurar la rotación del controlador de registros del daemon (`max-size`,
 
 | Campo | Valor |
 |---|---|
-| Fecha | 9 de diciembre de 2026 |
+| Fecha | 12 de diciembre de 2026 |
 | Ejecutor | Carlos Caiza |
 | Equipo | Arch Linux (kernel 7.3), 8 núcleos, 15 GiB de RAM |
-| Herramientas | Docker 29.10.1, Compose 5.8.1; ruta nativa: JDK 27.0.1, Node 26.13.1, npm 12.2.3 |
-| Código | Clon nuevo de `develop` en `231f4e0`, carpeta temporal y `.env` nuevo con secretos generados |
-| Tiempos | Primera construcción 3 min 10 s; `up` hasta servicios saludables 28 s; arranque del backend ≈ 8 s |
+| Herramientas | Docker 29.10.1, Compose 5.8.1, Git 2.56, Chromium (Playwright) para la parte de navegador |
+| Código | Clon nuevo desde GitHub en una carpeta temporal y `.env` nuevo con secretos generados. Primero `main` en `8c57750` (Sprint 2); después `develop` en `9e9a012` con el ajuste de Compose de esta rama |
+| Puertos | `FRONTEND_PORT=15173` y `BACKEND_PORT=127.0.0.1:18080`, porque 8080 estaba ocupado en el equipo; `CORS_ALLOWED_ORIGINS` ajustado al puerto del frontend |
+| Tiempos | Construcción sin caché de las imágenes del proyecto: 2 min 5 s, con las imágenes base ya descargadas; `up` de una instalación limpia hasta servicios saludables: 28 s; arranque del backend: 7 s |
 
 | Paso | Resultado |
 |---|---|
-| §6 instalación y V-01…V-04 | Aprobado |
-| V-05 migraciones | Aprobado: V1, V2, V3, R__01 y R__02 con `success = t` |
-| V-06 catálogo | Aprobado: 1 familia, 14 normas |
+| Instalación del Sprint 2 y actualización (§13.1) | Aprobado: respaldo previo, la comparación de variables muestra `SPRING_PROFILES_ACTIVE`; el arranque aplica V4 y V5, vuelve a aplicar R__01, R__02 y R__03 y conserva la organización y los usuarios. El backend arranca con `SPRING_PROFILES_ACTIVE` vacío. |
+| §6 instalación limpia con `demo` y V-01…V-04 | Aprobado: `db` y `backend` `(healthy)`; `/`, `/organizaciones`, `/biblioteca`, `/evaluaciones`, `/historial` y `/tablero` responden 200 con la aplicación |
+| V-05 migraciones | Aprobado: V1 a V5, R__01, R__02, R__02z, R__03 (relaciones) y R__03 (checklist demo), todas con `success = t` |
+| V-06 catálogo | Aprobado: 1 familia, 14 normas, 19 relaciones, 1 apartado y 4 ítems |
 | V-07 sesión | Aprobado vía API a través de Nginx: login 200, `/auth/me` 200, refresh con cookie 200; un `Origin` no permitido devuelve 403 |
-| V-08 persistencia | Aprobado: organización creada (201) conservada tras `down`/`up`; las cuentas demo no se duplican |
-| §9.2 primer administrador | Aprobado: hash `$2a$` aceptado por el backend, login 200 |
-| §11 enlace a `127.0.0.1` | Aprobado: `BACKEND_PORT=127.0.0.1:8080` escucha solo en loopback |
-| §12 respaldo y restauración | Aprobado: `down -v` seguido de restauración recupera organizaciones, usuarios y catálogo; archivo de evidencia sintético restaurado y escribible por el backend; el script de §12.3 genera ambos archivos y elimina los de más de 14 días |
-| §13.2 cambio de contraseña de la base | Aprobado: el backend se reconecta con la nueva contraseña y la anterior es rechazada |
-| §9.2 cuenta inactiva | Aprobado: inicio de sesión de una cuenta desactivada devuelve 401 |
-| §10 ejecución nativa | Aprobado: `spring-boot:run` contra PostgreSQL 16 aplica 5 migraciones; `npm run dev` y login a través del proxy de Vite (200) |
-| §14 mensajes | Reproducidos: variable faltante, secreto JWT corto, contraseña demo corta, contraseña de BD incorrecta y puerto ocupado |
+| V-08 persistencia | Aprobado: organizaciones, evaluaciones y usuarios conservados tras `down`/`up`; Flyway: `Schema "public" is up to date` |
+| V-09 biblioteca y fichas | Aprobado: API con 14 normas; prueba de navegador de la ficha 17/17 |
+| V-10 evaluación | Aprobado: finalizar con ítems pendientes devuelve 409; con todo respondido queda finalizada, editarla devuelve 409, y el historial y el tablero muestran el resultado congelado. Prueba de navegador del historial (finalizar, cambio de checklist, comparar, reabrir y volver a finalizar, vista móvil) 24/24 |
+| V-11 reportes | Aprobado dentro de la imagen Docker: PDF 1.6 y XLSX de 4 hojas, ambos 200; el consultor recibe 403 al exportar |
+| §11 enlace a `127.0.0.1` | Aprobado: `BACKEND_PORT=127.0.0.1:18080` escucha solo en loopback |
+| §12 respaldo y restauración | Aprobado con el esquema del Sprint 3: tras `down -v` y restauración coinciden organizaciones, evaluaciones, respuestas, reaperturas, usuarios e ítems; el archivo de evidencia sintético se restaura y el backend puede escribir en el volumen |
+| §14 perfil `demo` retirado | Reproducido: sin `demo`, una base que arrancó con él deja el backend en reinicio con `Detected applied migration not resolved locally: 03 checklist demo`; al volver a `demo` arranca de nuevo |
+
+La ejecución del 9 de diciembre (clon de `develop` en `231f4e0`) verificó además §9.2
+(primer administrador y cuenta inactiva), §10 (ejecución nativa), el cambio de
+contraseña de la base de §13.2 y los mensajes de §14. Esos procedimientos no cambiaron
+en el Sprint 3, salvo la variable opcional del perfil `demo` en §10, y no se repitieron.
 
 Observaciones de la verificación:
 
 | Código | Observación | Tratamiento |
 |---|---|---|
-| O-01 | El volumen `evidence_data` se creaba a nombre de `root` y el usuario del backend (uid 10001) no podía escribir evidencias; habría bloqueado la carga de archivos de #16 en Docker. | Corregido en esta rama: `backend/Dockerfile` crea el directorio con dueño `isoguia`. Verificado con un volumen nuevo. Un volumen creado antes de la corrección requiere `chown -R 10001` (§12.4). |
-| O-02 | Spring Boot registra `Using generated security password` al arrancar: configura un usuario en memoria que no se usa. | No explotable (sin HTTP Basic ni formulario), pero imprime una contraseña en los registros. Se propone excluir esa autoconfiguración en la tarea de seguridad (#29). No se cambia en esta rama. |
+| O-01 | El volumen `evidence_data` se creaba a nombre de `root` y el usuario del backend (uid 10001) no podía escribir evidencias. | Corregido en `backend/Dockerfile` (PR #52). Un volumen creado antes de la corrección requiere `chown -R 10001` (§12.4). |
+| O-02 | Spring Boot registra `Using generated security password` al arrancar: configura un usuario en memoria que no se usa. | Sigue presente el 12 de diciembre. No explotable (sin HTTP Basic ni formulario), pero imprime una contraseña en los registros. Se propone excluir esa autoconfiguración en la tarea de seguridad. |
 | O-03 | Sin `-p`, el proyecto de Compose se llama `deploy`. | El manual y el README usan `-p isoguia` (§4). |
+| O-04 | Compose no pasaba `SPRING_PROFILES_ACTIVE` al backend: una instalación con Docker no podía cargar el checklist sintético y no había ítems que evaluar. | Corregido en esta rama: `deploy/docker-compose.yml` y `deploy/.env.example` incluyen la variable, vacía por defecto. |
+| O-05 | El perfil `demo` no se puede retirar de una base que ya arrancó con él (Flyway falla la validación). | Documentado en §8.2 y §14. Una corrección posible es permitir repetibles ausentes en Flyway (`ignore-migration-patterns`); queda a decisión del equipo. |
 
 ### 15.2 Ejecución 2 — equipo distinto (criterio de aceptación de #27)
 
-**Pendiente.** Debe ejecutarla otro integrante en su propio equipo, siguiendo §6 y §7
-sin ayuda del autor, y registrar aquí el resultado.
+**Pendiente.** La ejecuta Erick Obando en su propio equipo como parte de #17, siguiendo
+§6 y §7 sin ayuda del autor, y registra aquí el resultado.
 
 | Campo | Valor |
 |---|---|
@@ -646,10 +688,12 @@ sin ayuda del autor, y registrar aquí el resultado.
 
 | Elemento | Relación con este manual | Estado |
 |---|---|---|
-| RNF-06 Portabilidad / CA-12 | Instalación limpia: §6, §7 y §15 | Ejecución del autor aprobada; falta la del equipo distinto (§15.2) |
-| RNF-05 Mantenibilidad / CA-13 | README e instrucciones de instalación y mantenimiento | Este documento y el README actualizados |
-| R-08 Instalación no reproducible (RSK-01) | Mitigación: procedimiento verificado desde un clon limpio | Mitigado parcialmente hasta §15.2 |
-| #27 | Rama `docs/carlos-manual-tecnico`, commit `docs(manual): completar instalación despliegue y mantenimiento` | En revisión |
+| RNF-06 Portabilidad / CA-12 | Instalación limpia: §6, §7 y §15 | Ejecución del autor aprobada el 12/12 sobre el Sprint 3; falta la del equipo distinto (§15.2) |
+| RNF-05 Mantenibilidad / CA-13 | README e instrucciones de instalación, actualización y mantenimiento | Este documento y el README actualizados |
+| R-08 Instalación no reproducible (RSK-01) | Mitigación: procedimiento verificado desde un clon limpio y actualización desde el Sprint 2 | Mitigado parcialmente hasta §15.2 |
+| #27 | Primera versión: PR #52 (integrada) | Cerrado; su seguimiento pasó a #15 |
+| #15 | Actualización del Sprint 3: rama `docs/carlos-s3-manual-tecnico` | En revisión |
+| #17 | Ejecución en un equipo distinto (§15.2) y revalidación final del manual | Pendiente, a cargo de Erick Obando |
 
 ## 17. Pendientes
 
@@ -657,13 +701,14 @@ Este manual se actualizará cuando cada entrega quede integrada en `develop`:
 
 | Entrega | Actualización necesaria |
 |---|---|
-| #12 Biblioteca y API del catálogo | Agregar la comprobación de `GET /api/v1/standards` a §7. |
-| #13 / #20 Checklists | Conteos de apartados e ítems en §8.2. |
+| #20 Checklist normativo | Conteos de apartados e ítems en §8.2 y V-06; aclarar si el perfil `demo` sigue siendo necesario. |
 | #16 Evidencias | Límite de tamaño de archivos: Nginx acepta 1 MB por petición por defecto (`client_max_body_size`) y Spring Boot también limita las cargas *multipart*. Ambos deben configurarse en #16 y documentarse aquí. Verificar §12 con archivos reales. |
-| #23 Administración | Sustituir el procedimiento SQL de §9.2 por la pantalla de usuarios. |
-| #25 Reportes | Dependencias de generación de PDF/XLSX, si las hay. |
-| #29 CI y seguridad | Controles nuevos del pipeline y observación O-02. |
-| Cierre | Ejecución 2 en equipo distinto (§15.2) y capturas de la instalación. |
+| #23 Administración | Sustituir el procedimiento SQL de §9.2 por la pantalla de usuarios. Con la administración de contenido, revisar §8.2. |
+| Seguridad | Observación O-02. |
+| Cierre (#17) | Ejecución 2 en equipo distinto (§15.2) y revalidación final del manual. |
+
+Ya incorporados en esta versión: biblioteca y fichas (#12, #15), listas de verificación
+(#13), métricas, tablero y reportes (#17, fase E), cierre, reapertura e historial (#15).
 
 ## 18. Referencias
 

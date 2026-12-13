@@ -83,6 +83,14 @@ class EvidenceAndActionIntegrationTest {
                 .contentType("application/json").content("{\"description\":\"Aprobar el procedimiento\",\"finding\":\"Falta aprobación\",\"priority\":\"ALTA\",\"status\":\"EN_CURSO\",\"dueDate\":\"" + due + "\",\"observation\":\"En ejecución\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("EN_CURSO"))
                 .andExpect(jsonPath("$.responsibleId").value(8));
+        // Una acción vencida conserva su fecha y estado si el cliente no envía status.
+        String overdue = LocalDate.now().minusDays(1).toString();
+        db.update("UPDATE accion_mejora SET fecha_identificacion=?,fecha_objetivo=? WHERE respuesta_id=(SELECT id FROM respuesta WHERE evaluacion_id=500 AND item_id=100)",
+                LocalDate.now().minusDays(5), LocalDate.now().minusDays(1));
+        mvc.perform(put("/api/v1/assessments/500/responses/100/improvement-action").with(evaluator())
+                .contentType("application/json").content("{\"description\":\"Aprobar el procedimiento\",\"finding\":\"Falta aprobación\",\"priority\":\"ALTA\",\"dueDate\":\"" + overdue + "\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("EN_CURSO"))
+                .andExpect(jsonPath("$.dueDate").value(overdue));
         mvc.perform(get("/api/v1/assessments/500/gaps").with(evaluator()))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.gaps[0].improvementAction.description").value("Aprobar el procedimiento"));
         mvc.perform(get("/api/v1/assessments/500/responses/100/improvement-action/history").with(evaluator()))

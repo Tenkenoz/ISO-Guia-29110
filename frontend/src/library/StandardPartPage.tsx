@@ -82,7 +82,7 @@ function AccesoOficial({ norma }: { norma: StandardDetail }) {
           <a className="button button-primary" href={enlace} target="_blank" rel="noopener noreferrer">
             Abrir sitio oficial
           </a>
-          <p className="library-source-note">Se abre en una pestaña nueva, en el sitio de ISO.</p>
+          <p className="library-source-note">Se abre en una pestaña nueva, en el sitio oficial.</p>
         </>
       ) : (
         <p>Enlace oficial no disponible.</p>
