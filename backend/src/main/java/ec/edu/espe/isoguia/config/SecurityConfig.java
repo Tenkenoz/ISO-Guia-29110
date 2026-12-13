@@ -87,6 +87,8 @@ public class SecurityConfig {
                         // Exportación: el consultor no puede exportar.
                         .requestMatchers(HttpMethod.GET, "/api/v1/assessments/*/report")
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
+                        .requestMatchers("/api/v1/evidences/**")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .requestMatchers(HttpMethod.GET, "/api/v1/dashboard")
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR", "CONSULTOR")
                         .requestMatchers("/api/v1/assessments", "/api/v1/assessments/**")

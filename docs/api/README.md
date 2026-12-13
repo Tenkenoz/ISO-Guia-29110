@@ -1,11 +1,11 @@
-# API — planificación e implementación real
+# API — planificación e implementación
 
-## Estado en `develop`
+## Integración de #16 con la base de `develop`
 
-S2 está publicado por PR #57. `develop` integra el catálogo/fuentes (#53), el avance de manual (#52), la fase E de Erick con métricas, tablero y reportes (#58), la ficha de norma (#59 API, #60 interfaz) y el historial con cierre y reapertura (#61). No confundir implementación probada en una rama con entrega ya integrada.
+S2 está publicado por PR #57. La base `develop` integra catálogo/fuentes (#53), manual inicial (#52), métricas y reportes (#58), fichas (#59/#60), historial (#61/#62), manual actualizado (#63) y arquitectura (#64). Esta rama añade evidencias y acciones de #16; no anunciar #65 como integrado hasta verificar su merge remoto.
 
-- `openapi.yaml`: conserva las 37 rutas de planificación del equipo. Que una ruta figure ahí no significa que exista: la edición de evidencias/acciones y la administración siguen pendientes.
-- `openapi-implemented.yaml`: subconjunto de 23 rutas implementadas, entre ellas las cuatro de métricas/tablero/reportes (#58), la ficha pública `GET /standards/{standardId}` (#59) y las cuatro de cierre, reapertura, historial y comparación (#61). Se preserva el resto del contrato planificado.
+- `openapi.yaml`: conserva las 37 rutas planificadas; su presencia no prueba implementación.
+- `openapi-implemented.yaml`: 29 rutas comprobadas en esta rama, incluidas evidencias, acciones y trazabilidad. La administración #23 y el inventario normativo completo siguen pendientes.
 - Spec Kit externo: `../specs/001-iso-guia-29110/contracts/openapi.yaml` respecto al workspace de planificación. No se modificó automáticamente; cualquier sincronización debe pasar por revisión. Esta rama aclara RN-04 (todos los ítems activos NA, no solo un subconjunto respondido) y documenta `Gap.actionText` aditivo.
 
 Base `/api/v1`. JWT real, no tokens simulados. Errores `application/problem+json`; ResponseStatusException 404 y organizaciones usan URI `/errors/not-found`.
@@ -21,9 +21,18 @@ Base `/api/v1`. JWT real, no tokens simulados. Errores `application/problem+json
 - GET/POST `/assessments`, GET `/assessments/{assessmentId}` y GET `/assessments/{assessmentId}/responses`: creación/consulta de evaluaciones y respuestas. Evaluador solo propias; administrador todas.
 - PUT `/assessments/{assessmentId}/responses/{itemId}`: C/P/NC/NA. Evaluador/responsable y fechas provienen de identidad/servidor.
 - GET `/assessments/{assessmentId}/metrics`: percentage/state, counts, bySection, gaps.
-- GET `/assessments/{assessmentId}/gaps`: proyección de P/NC; `improvementAction` sigue nulo cuando no hay gestión estructurada; `actionText` contiene texto persistido de `respuesta.accion_mejora`.
+- GET `/assessments/{assessmentId}/gaps`: proyección de P/NC; `improvementAction` contiene la acción estructurada si existe y es nulo en caso contrario; `actionText` conserva el texto legado de `respuesta.accion_mejora`.
 - GET `/dashboard?organizationId=...&standardId=...`: indicadores por norma y tendencia calculada con datos visibles; evaluador no ve evaluaciones ajenas. Sin evaluación: latestAssessmentId y métricas nulas.
-- GET `/assessments/{assessmentId}/report?format=pdf|xlsx`: archivo real con Content-Type y Content-Disposition. Administrador/evaluador propietario pueden exportar; consultor 403. Se leen acciones/evidencias ya persistidas; no se implementa su edición.
+- GET `/assessments/{assessmentId}/report?format=pdf|xlsx`: archivo real con Content-Type y Content-Disposition. Administrador/evaluador propietario pueden exportar; consultor 403. Se leen acciones/evidencias persistidas, incluida la acción estructurada aditiva.
+
+## Evidencias y acciones de mejora (Issue #16)
+
+- GET/POST `/assessments/{assessmentId}/responses/{itemId}/evidences`: lista o registra enlace HTTPS externo, descripción y observación.
+- POST `/assessments/{assessmentId}/responses/{itemId}/evidences/file`: carga multipart de PDF, PNG, JPEG, TXT o CSV, máximo 10 MiB; MIME y firma se comprueban. Los archivos se almacenan con UUID fuera del web root.
+- PUT/DELETE `/evidences/{evidenceId}` y GET `/evidences/{evidenceId}/download`: edición de metadatos, baja y descarga con autorización; la API no devuelve la ruta física.
+- GET/PUT `/assessments/{assessmentId}/responses/{itemId}/improvement-action` y GET `.../history`: una acción por respuesta P/NC, con hallazgo, descripción, prioridad, estado, responsable, fecha objetivo, observación e historial.
+- Administradores y evaluadores propietarios pueden operar sobre evaluaciones en curso. El consultor no tiene escritura; el propietario ajeno recibe 403. Una evaluación finalizada rechaza cambios. Los reportes de Erick proyectan acciones estructuradas existentes y mantienen `actionText` legado.
+- V6 añade metadatos de evidencia, V7 acciones e historial y V8 campos de trazabilidad de ítem. V8 inicia todo contenido actual en `PENDIENTE_VALIDACION`; los fixtures del perfil `demo` se rotulan `DEMO_NO_NORMATIVO`.
 
 Métricas/brechas/tablero permiten consulta al consultor según REQ-01; los permisos de creación/escritura no se amplían. La interfaz no sustituye la autorización del backend.
 
@@ -40,7 +49,7 @@ Decisión sobre la semántica histórica frente a cambios de checklist (REQ-01 R
 - **Fechas** — la API conserva instantes UTC; la interfaz (`/historial`, `/evaluaciones`, `/tablero`) y los informes PDF/XLSX muestran `dd/MM/yyyy HH:mm` en `America/Guayaquil`, y la tendencia del tablero usa el día de Ecuador. Regresión: 01:30 UTC del 13/12/2026 se muestra como 12/12/2026 20:30 (`FechasEcuadorTest`, `fechas.test.ts`).
 - **Impacto para otras tareas** — evidencias y acciones de mejora (#16) deben rechazar cambios en evaluaciones finalizadas con el mismo 409; la revisión de roles (#23) incluye estas cuatro rutas.
 
-Con estas cuatro rutas (finalize, reopen, history, compare), `openapi-implemented.yaml` documenta 23 rutas.
+Con las rutas de evidencias y acciones de #16, `openapi-implemented.yaml` documenta 29 rutas en esta rama.
 
 ## Fórmula y estados
 
@@ -58,4 +67,4 @@ Backend `./mvnw -B verify`; frontend `npm ci`, `npm test`, `npm run lint`, `npm 
 
 ## Pendientes explícitos
 
-Se congela el resultado de la evaluación al finalizar, no una copia del texto del checklist: el desglose y el informe de una evaluación finalizada usan sus respuestas guardadas, pero con el enunciado y el apartado actuales de cada ítem (si se edita el texto, se ve el nuevo). Caso límite: un ítem respondido y desactivado **antes** de finalizar aparece en el desglose pero no en los totales congelados, porque al finalizar solo cuentan los ítems activos. No se escribe todavía evidencia/acción estructurada. La jerarquía actual es norma → apartado → ítem; contenido completo, administración y validación final pertenecen a las tareas integrales del equipo. Los estados son una convención académica, no un dictamen de certificación ISO.
+El resultado global se congela al finalizar, pero no el texto del checklist: las evaluaciones finalizadas usan sus respuestas guardadas con el enunciado/apartado actuales. Con #62 queda un caso límite por corregir en #17: tras desactivar un ítem, reabrir y volver a finalizar, el desglose puede contener una respuesta que no integra los totales congelados. No hay fuente aprobada para cargar el inventario normativo de las 14 partes ni cinco ítems por norma restante: los fixtures son DEMO, no normativos. Véase [estado del contenido](../../content/checklists/README.md) y [avance de #16](../testing/ISSUE-16-IMPLEMENTATION.md). La QA integral global corresponde a Erick #17 tras integrar #23; no se sustituye con mocks. Los estados de la aplicación no son una certificación ISO.

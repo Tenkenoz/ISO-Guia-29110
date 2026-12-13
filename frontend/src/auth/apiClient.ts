@@ -121,7 +121,8 @@ async function peticion(
   const headers = aRegistro(init.headers)
   const tieneContentType = Object.keys(headers)
     .some((clave) => clave.toLowerCase() === 'content-type')
-  if (init.body !== undefined && !tieneContentType) {
+  const esFormulario = typeof FormData !== 'undefined' && init.body instanceof FormData
+  if (init.body !== undefined && !tieneContentType && !esFormulario) {
     headers['Content-Type'] = 'application/json'
   }
   if (token) {

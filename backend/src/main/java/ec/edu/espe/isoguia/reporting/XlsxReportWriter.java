@@ -61,7 +61,8 @@ public final class XlsxReportWriter {
             Sheet items = workbook.createSheet("Ítems");
             row = 0;
             row = stringRow(items, row, header, "Apartado", "Ítem", "Enunciado", "Respuesta", "Observación",
-                    "Responsable", "Fecha", "Acción de mejora", "Brecha", "Evidencias");
+                    "Responsable", "Fecha", "Acción de mejora", "Brecha", "Evidencias", "Hallazgo",
+                    "Prioridad", "Estado acción", "Responsable acción", "Fecha objetivo");
             for (ReportingService.ReportItem item : data.items()) {
                 String evidence = item.evidences().stream()
                         .map(e -> e.type() + ": " + e.description()).reduce((left, right) -> left + " | " + right)
@@ -70,18 +71,24 @@ public final class XlsxReportWriter {
                         item.value() == null ? "SIN RESPONDER" : item.value(), blank(item.observation()),
                         blank(item.responsibleName()), item.answeredAt() == null ? "—" : FechasEcuador.fechaHora(item.answeredAt()),
                         blank(item.actionText()), ("P".equals(item.value()) || "NC".equals(item.value())) ? "Sí" : "No",
-                        evidence);
+                        evidence, item.improvementAction() == null ? "" : item.improvementAction().finding(),
+                        item.improvementAction() == null ? "" : item.improvementAction().priority(),
+                        item.improvementAction() == null ? "" : item.improvementAction().status(),
+                        item.improvementAction() == null ? "" : item.improvementAction().responsible(),
+                        item.improvementAction() == null ? "" : blank(item.improvementAction().dueDate()));
             }
 
             Sheet evidences = workbook.createSheet("Evidencias");
             row = 0;
             row = stringRow(evidences, row, header, "Ítem", "Tipo", "Descripción", "Archivo original", "Enlace",
-                    "MIME", "Tamaño bytes");
+                    "MIME", "Tamaño bytes", "Observación", "Responsable", "Fecha");
             for (ReportingService.ReportItem item : data.items()) {
                 for (ReportingService.EvidenceSummary evidence : item.evidences()) {
                     row = stringRow(evidences, row, null, item.itemCode(), evidence.type(),
                             evidence.description(), blank(evidence.originalFilename()), blank(evidence.link()),
-                            blank(evidence.mimeType()), evidence.sizeBytes() == null ? "—" : evidence.sizeBytes().toString());
+                            blank(evidence.mimeType()), evidence.sizeBytes() == null ? "—" : evidence.sizeBytes().toString(),
+                            blank(evidence.observation()), blank(evidence.responsibleName()),
+                            evidence.createdAt() == null ? "—" : FechasEcuador.fechaHora(evidence.createdAt()));
                 }
             }
             for (int i = 0; i < 4; i++) workbook.getSheetAt(i).setColumnWidth(0, 28 * 256);

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import { StandardPartPage } from './StandardPartPage'
+import { AuthContext } from '../auth/auth-context'
 
 const family = { id: 1, code: 'ISO-IEC-29110', name: 'ISO/IEC 29110' }
 
@@ -57,12 +58,17 @@ const porId = (fichas: Record<number, unknown>) => (url: string) => {
 
 function renderFicha(ruta = '/biblioteca/7') {
   render(
-    <MemoryRouter initialEntries={[ruta]}>
-      <Routes>
-        <Route path="/biblioteca" element={<p>Biblioteca</p>} />
-        <Route path="/biblioteca/:codigo" element={<StandardPartPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <AuthContext.Provider value={{
+      sesion: { token: 'test-token', usuario: { nombre: 'Eva', correo: 'eva@example.test', rol: 'EVALUADOR' } },
+      cargando: false, avisoSesion: null, login: vi.fn(), logout: vi.fn(),
+    }}>
+      <MemoryRouter initialEntries={[ruta]}>
+        <Routes>
+          <Route path="/biblioteca" element={<p>Biblioteca</p>} />
+          <Route path="/biblioteca/:codigo" element={<StandardPartPage />} />
+        </Routes>
+      </MemoryRouter>
+    </AuthContext.Provider>,
   )
 }
 
@@ -84,6 +90,7 @@ test('muestra la ficha completa con una sola consulta a GET /standards/{id}', as
 
   expect(fetchMock).toHaveBeenCalledTimes(1)
   expect(String(fetchMock.mock.calls[0][0])).toBe('/api/v1/standards/7')
+  expect(screen.getByRole('link', { name: 'Iniciar evaluación' })).toHaveAttribute('href', '/evaluaciones?standardId=7&iniciar=1')
 })
 
 test('el botón oficial abre el sitio de forma segura y muestra el tipo de acceso y la verificación en hora de Ecuador', async () => {

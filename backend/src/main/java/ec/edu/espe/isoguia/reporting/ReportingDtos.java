@@ -9,7 +9,8 @@ public final class ReportingDtos {
     public record Counts(int totalItems, int answeredItems, int applicableItems, int evaluatedApplicableItems,
                          int c, int p, int nc, int na) {}
 
-    public record ImprovementAction(String description, String responsible, String dueDate, String status) {}
+    public record ImprovementAction(String description, String responsible, String dueDate, String status,
+                                    String finding, String priority, String identifiedAt, Long responsibleId) {}
 
     public record Gap(long itemId, String itemCode, String sectionCode, String statement, String value,
                       String observation, ImprovementAction improvementAction, String actionText) {}

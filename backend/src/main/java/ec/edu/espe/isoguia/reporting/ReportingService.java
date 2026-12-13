@@ -29,17 +29,18 @@ public class ReportingService {
 
     public record ReportItem(long itemId, String itemCode, String sectionCode, String sectionName, String statement,
             String value, String observation, String responsibleName, OffsetDateTime answeredAt,
-            String actionText, List<EvidenceSummary> evidences) {}
+            String actionText, ReportingDtos.ImprovementAction improvementAction, List<EvidenceSummary> evidences) {}
 
     public record EvidenceSummary(String type, String description, String originalFilename, String link,
-            String mimeType, Long sizeBytes) {}
+            String mimeType, Long sizeBytes, String observation, String responsibleName,
+            OffsetDateTime createdAt) {}
 
     public record ReportData(AssessmentContext assessment, ReportingDtos.MetricsResponse metrics,
             List<ReportItem> items) {}
 
     private record ItemRow(long sectionId, String sectionCode, String sectionName, long itemId, String itemCode,
             String statement, String value, String observation, String actionText, String responsibleName,
-            OffsetDateTime answeredAt) {}
+            OffsetDateTime answeredAt, ReportingDtos.ImprovementAction improvementAction) {}
 
     private record DashboardAssessment(long id, OffsetDateTime startedAt, OffsetDateTime finalizedAt) {}
 
@@ -79,11 +80,16 @@ public class ReportingService {
                 SELECT s.id section_id,s.codigo section_code,s.nombre section_name,
                        i.id item_id,i.codigo item_code,i.enunciado statement,
                        r.valor,r.observacion,r.accion_mejora,r.fecha_respuesta,
-                       u.nombre responsable
+                       u.nombre responsable,am.id action_id,am.descripcion action_description,am.hallazgo action_finding,
+                       am.prioridad action_priority,am.estado action_status,am.fecha_objetivo action_due_date,
+                       am.fecha_identificacion action_identified,am.responsable_id action_responsible_id,
+                       au.nombre action_responsible
                 FROM apartado s
                 JOIN item_verificacion i ON i.apartado_id=s.id
                 LEFT JOIN respuesta r ON r.evaluacion_id=? AND r.item_id=i.id
                 LEFT JOIN usuario u ON u.id=r.responsable_id
+                LEFT JOIN accion_mejora am ON am.respuesta_id=r.id
+                LEFT JOIN usuario au ON au.id=am.responsable_id
                 WHERE s.norma_id=? AND s.activo=TRUE AND i.activo=TRUE
                 ORDER BY s.orden,s.id,i.orden,i.id
                 """;
@@ -91,7 +97,17 @@ public class ReportingService {
                 r.getString("section_name"), r.getLong("item_id"), r.getString("item_code"),
                 r.getString("statement"), r.getString("valor"), r.getString("observacion"),
                 r.getString("accion_mejora"), r.getString("responsable"),
-                r.getObject("fecha_respuesta", OffsetDateTime.class)), assessmentId, standardId);
+                r.getObject("fecha_respuesta", OffsetDateTime.class), action(r)), assessmentId, standardId);
+    }
+
+    private static ReportingDtos.ImprovementAction action(ResultSet r) throws SQLException {
+        if (r.getObject("action_id") == null) return null;
+        return new ReportingDtos.ImprovementAction(r.getString("action_description"),r.getString("action_responsible"),
+                r.getObject("action_due_date", java.time.LocalDate.class) == null ? null
+                        : r.getObject("action_due_date", java.time.LocalDate.class).toString(),
+                r.getString("action_status"),r.getString("action_finding"),r.getString("action_priority"),
+                r.getObject("action_identified", java.time.LocalDate.class).toString(),
+                r.getObject("action_responsible_id", Long.class));
     }
 
     /**
@@ -156,18 +172,23 @@ public class ReportingService {
                 SELECT s.id section_id,s.codigo section_code,s.nombre section_name,
                        i.id item_id,i.codigo item_code,i.enunciado statement,
                        r.valor,r.observacion,r.accion_mejora,r.fecha_respuesta,
-                       u.nombre responsable
+                       u.nombre responsable,am.id action_id,am.descripcion action_description,am.hallazgo action_finding,
+                       am.prioridad action_priority,am.estado action_status,am.fecha_objetivo action_due_date,
+                       am.fecha_identificacion action_identified,am.responsable_id action_responsible_id,
+                       au.nombre action_responsible
                 FROM respuesta r
                 JOIN item_verificacion i ON i.id=r.item_id
                 JOIN apartado s ON s.id=i.apartado_id
                 LEFT JOIN usuario u ON u.id=r.responsable_id
+                LEFT JOIN accion_mejora am ON am.respuesta_id=r.id
+                LEFT JOIN usuario au ON au.id=am.responsable_id
                 WHERE r.evaluacion_id=?
                 ORDER BY s.orden,s.id,i.orden,i.id
                 """, (r, n) -> new ItemRow(r.getLong("section_id"), r.getString("section_code"),
                 r.getString("section_name"), r.getLong("item_id"), r.getString("item_code"),
                 r.getString("statement"), r.getString("valor"), r.getString("observacion"),
                 r.getString("accion_mejora"), r.getString("responsable"),
-                r.getObject("fecha_respuesta", OffsetDateTime.class)), assessmentId);
+                r.getObject("fecha_respuesta", OffsetDateTime.class), action(r)), assessmentId);
     }
 
     /** Filas y resultado congelado (o {@code null}) con los que se construyen métricas e informes. */
@@ -222,7 +243,7 @@ public class ReportingService {
         for (ItemRow row : rows) {
             if (!"P".equals(row.value()) && !"NC".equals(row.value())) continue;
             gaps.add(new ReportingDtos.Gap(row.itemId(), row.itemCode(), row.sectionCode(), row.statement(),
-                    row.value(), row.observation(), null, row.actionText()));
+                    row.value(), row.observation(), row.improvementAction(), row.actionText()));
         }
         return new ReportingDtos.MetricsResponse(assessmentId, result.percentage(), result.state(), counts,
                 List.copyOf(sections), List.copyOf(gaps));
@@ -309,20 +330,25 @@ public class ReportingService {
         ReportingDtos.MetricsResponse metrics = buildMetrics(assessmentId, evaluated);
         Map<Long, List<EvidenceSummary>> evidences = new LinkedHashMap<>();
         db.query("""
-                SELECT r.item_id,e.tipo,e.nombre_original,e.enlace,e.mime,e.tamano_bytes,e.descripcion
+                SELECT r.item_id,e.tipo,e.nombre_original,e.enlace,e.mime,e.tamano_bytes,e.descripcion,
+                       e.observacion,e.creado_en,ue.nombre responsable
                 FROM evidencia e JOIN respuesta r ON r.id=e.respuesta_id
+                LEFT JOIN usuario ue ON ue.id=e.responsable_id
                 WHERE r.evaluacion_id=? ORDER BY r.item_id,e.id
                 """, (r, n) -> {
                     long itemId = r.getLong("item_id");
                     evidences.computeIfAbsent(itemId, ignored -> new ArrayList<>()).add(new EvidenceSummary(
                             r.getString("tipo"), r.getString("descripcion"), r.getString("nombre_original"),
-                            r.getString("enlace"), r.getString("mime"), (Long) r.getObject("tamano_bytes")));
+                            r.getString("enlace"), r.getString("mime"), (Long) r.getObject("tamano_bytes"),
+                            r.getString("observacion"), r.getString("responsable"),
+                            r.getObject("creado_en",OffsetDateTime.class)));
                     return null;
                 }, assessmentId);
         List<ReportItem> items = new ArrayList<>();
         for (ItemRow row : rows) {
             items.add(new ReportItem(row.itemId(), row.itemCode(), row.sectionCode(), row.sectionName(), row.statement(),
                     row.value(), row.observation(), row.responsibleName(), row.answeredAt(), row.actionText(),
+                    row.improvementAction(),
                     List.copyOf(evidences.getOrDefault(row.itemId(), List.of()))));
         }
         return new ReportData(assessment, metrics, List.copyOf(items));

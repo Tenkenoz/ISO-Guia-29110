@@ -66,9 +66,12 @@ public final class PdfReportWriter {
                     canvas.line("[" + gap.value() + "] " + gap.sectionCode() + " / " + gap.itemCode()
                             + " — " + gap.statement(), BOLD, 10, 15);
                     canvas.line("Observación: " + blank(gap.observation()), REGULAR, 9, 13);
-                    canvas.line("Acción de mejora persistida: " + blank(gap.actionText()), REGULAR, 9, 13);
                     if (gap.improvementAction() == null) {
-                        canvas.line("Gestión estructurada de acciones: pendiente (módulo futuro).", REGULAR, 9, 13);
+                        canvas.line("Acción de mejora: " + blank(gap.actionText()) + " · gestión estructurada pendiente.", REGULAR, 9, 13);
+                    } else {
+                        canvas.line("Acción: " + blank(gap.improvementAction().description()) + " · "
+                                + blank(gap.improvementAction().status()) + " · responsable: "
+                                + blank(gap.improvementAction().responsible()), REGULAR, 9, 13);
                     }
                 }
             }
@@ -81,12 +84,23 @@ public final class PdfReportWriter {
                         + " · Responsable: " + blank(item.responsibleName())
                         + " · Fecha: " + (item.answeredAt() == null ? "—" : FechasEcuador.fechaHora(item.answeredAt())), REGULAR, 9, 13);
                 canvas.line("Observación: " + blank(item.observation()), REGULAR, 9, 13);
-                canvas.line("Acción de mejora: " + blank(item.actionText()), REGULAR, 9, 13);
+                if (item.improvementAction() == null) {
+                    canvas.line("Acción de mejora: " + blank(item.actionText()), REGULAR, 9, 13);
+                } else {
+                    canvas.line("Acción de mejora: " + blank(item.improvementAction().description()) + " · Responsable: "
+                            + blank(item.improvementAction().responsible()) + " · Fecha objetivo: "
+                            + blank(item.improvementAction().dueDate()), REGULAR, 9, 13);
+                    canvas.line("Hallazgo: " + blank(item.improvementAction().finding()) + " · Prioridad: "
+                            + blank(item.improvementAction().priority()) + " · Estado: "
+                            + blank(item.improvementAction().status()), REGULAR, 9, 13);
+                }
                 if (!item.evidences().isEmpty()) {
                     canvas.line("Evidencias:", BOLD, 9, 13);
                     for (ReportingService.EvidenceSummary evidence : item.evidences()) {
                         canvas.line("  · " + evidence.type() + " — " + blank(evidence.description())
-                                + " · archivo: " + blank(evidence.originalFilename()), REGULAR, 9, 13);
+                                + " · archivo: " + blank(evidence.originalFilename()) + " · responsable: "
+                                + blank(evidence.responsibleName()) + " · fecha: "
+                                + (evidence.createdAt() == null ? "—" : FechasEcuador.fechaHora(evidence.createdAt())), REGULAR, 9, 13);
                     }
                 }
             }

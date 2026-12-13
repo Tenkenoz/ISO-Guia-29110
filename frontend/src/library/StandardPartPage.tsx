@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 import { formatFechaHora } from '../fechas'
 import { NoEncontradaPage } from '../pages/NoEncontradaPage'
 import {
@@ -118,6 +119,7 @@ function NormasRelacionadas({ norma }: { norma: StandardDetail }) {
 
 export function StandardPartPage() {
   const { codigo = '' } = useParams()
+  const { sesion } = useAuth()
   const [retry, setRetry] = useState(0)
   const clave = `${codigo}#${retry}`
   const [resultado, setResultado] = useState<{ clave: string; estado: Estado } | null>(null)
@@ -175,6 +177,15 @@ export function StandardPartPage() {
       <section className="content-band">
         <div className="library-detail-layout">
           <article className="library-detail-main">
+            {sesion?.usuario.rol === 'EVALUADOR' && (
+              <section className="library-detail-card" aria-label="Evaluar esta norma">
+                <h2>¿Listo para evaluar?</h2>
+                <p>Inicia una evaluación para la organización predeterminada y responde el primer ítem.</p>
+                <Link className="button button-primary" to={`/evaluaciones?standardId=${norma.id}&iniciar=1`}>
+                  Iniciar evaluación
+                </Link>
+              </section>
+            )}
             <Seccion titulo="Propósito" texto={norma.purpose} />
             <Seccion titulo="Audiencia y perfiles" texto={norma.audience} />
             <Seccion titulo="Introducción" texto={norma.introduction} />
