@@ -110,16 +110,72 @@ public class ReportingService {
         return "SIN_APLICABLES".equals(value) ? ComplianceState.SIN_ITEMS_APLICABLES : ComplianceState.valueOf(value);
     }
 
+    /**
+     * Condición SQL de un resultado congelado completo para el alias de {@code evaluacion} dado.
+     * Una fila cerrada antes de RF-14, o con columnas a medias, no cuenta como congelada: se
+     * calcula en vivo en lugar de leer ceros.
+     */
+    public static String snapshotCompleto(String alias) {
+        String a = alias.isEmpty() ? "" : alias + ".";
+        return "(" + a + "cerrada_en IS NOT NULL AND " + a + "estado IS NOT NULL AND " + a + "total_items IS NOT NULL"
+                + " AND " + a + "cumple IS NOT NULL AND " + a + "parcial IS NOT NULL AND " + a + "no_cumple IS NOT NULL"
+                + " AND " + a + "no_aplica IS NOT NULL AND (" + a + "porcentaje IS NOT NULL OR " + a
+                + "estado='SIN_APLICABLES'))";
+    }
+
+    /** Lee las columnas congeladas de una fila que cumple {@link #snapshotCompleto(String)}. */
+    public static Snapshot snapshotDesde(java.sql.ResultSet r) throws java.sql.SQLException {
+        return new Snapshot(r.getObject("cerrada_en", OffsetDateTime.class),
+                r.getBigDecimal("porcentaje") == null ? null : r.getBigDecimal("porcentaje").doubleValue(),
+                estadoDesdeBase(r.getString("estado")),
+                new MetricsCalculator.Tally(r.getInt("total_items"), r.getInt("cumple"), r.getInt("parcial"),
+                        r.getInt("no_cumple"), r.getInt("no_aplica")));
+    }
+
     public Snapshot snapshot(long assessmentId) {
         return db.query("""
                 SELECT cerrada_en,porcentaje,estado,total_items,cumple,parcial,no_cumple,no_aplica
-                FROM evaluacion WHERE id=? AND cerrada_en IS NOT NULL AND estado IS NOT NULL
-                """, (r, n) -> new Snapshot(r.getObject("cerrada_en", OffsetDateTime.class),
-                        r.getBigDecimal("porcentaje") == null ? null : r.getBigDecimal("porcentaje").doubleValue(),
-                        estadoDesdeBase(r.getString("estado")),
-                        new MetricsCalculator.Tally(r.getInt("total_items"), r.getInt("cumple"), r.getInt("parcial"),
-                                r.getInt("no_cumple"), r.getInt("no_aplica"))), assessmentId)
+                FROM evaluacion WHERE id=? AND %s
+                """.formatted(snapshotCompleto("")), (r, n) -> snapshotDesde(r), assessmentId)
                 .stream().findFirst().orElse(null);
+    }
+
+    /** Conteos globales de la API a partir de un recuento C/P/NC/NA. */
+    public static ReportingDtos.Counts counts(MetricsCalculator.Tally t) {
+        return new ReportingDtos.Counts(t.totalItems(), t.answered(), t.applicable(), t.evaluatedApplicable(),
+                t.c(), t.p(), t.nc(), t.na());
+    }
+
+    /**
+     * Ítems de una evaluación finalizada: los que se respondieron, estén o no activos hoy. Al
+     * finalizar se exige responder todos los ítems activos, así que el desglose, las brechas y el
+     * informe coinciden con los totales congelados aunque después se agreguen o desactiven ítems.
+     */
+    private List<ItemRow> answeredRows(long assessmentId) {
+        return db.query("""
+                SELECT s.id section_id,s.codigo section_code,s.nombre section_name,
+                       i.id item_id,i.codigo item_code,i.enunciado statement,
+                       r.valor,r.observacion,r.accion_mejora,r.fecha_respuesta,
+                       u.nombre responsable
+                FROM respuesta r
+                JOIN item_verificacion i ON i.id=r.item_id
+                JOIN apartado s ON s.id=i.apartado_id
+                LEFT JOIN usuario u ON u.id=r.responsable_id
+                WHERE r.evaluacion_id=?
+                ORDER BY s.orden,s.id,i.orden,i.id
+                """, (r, n) -> new ItemRow(r.getLong("section_id"), r.getString("section_code"),
+                r.getString("section_name"), r.getLong("item_id"), r.getString("item_code"),
+                r.getString("statement"), r.getString("valor"), r.getString("observacion"),
+                r.getString("accion_mejora"), r.getString("responsable"),
+                r.getObject("fecha_respuesta", OffsetDateTime.class)), assessmentId);
+    }
+
+    /** Filas y resultado congelado (o {@code null}) con los que se construyen métricas e informes. */
+    private record Evaluated(List<ItemRow> rows, Snapshot frozen) {}
+
+    private Evaluated evaluated(long assessmentId, long standardId) {
+        Snapshot frozen = snapshot(assessmentId);
+        return new Evaluated(frozen == null ? itemRows(assessmentId, standardId) : answeredRows(assessmentId), frozen);
     }
 
     /** Cálculo sobre el checklist activo actual, sin aplicar el resultado congelado. */
@@ -128,23 +184,20 @@ public class ReportingService {
     }
 
     /**
-     * Métricas de una evaluación. Si está finalizada, el porcentaje, el estado y los conteos
-     * globales son los congelados al finalizar, aunque el checklist haya cambiado después; el
-     * desglose por apartado y las brechas se leen del checklist activo.
+     * Métricas de una evaluación. Si está finalizada, porcentaje, estado y conteos son los
+     * congelados al finalizar, y el desglose y las brechas salen de sus respuestas guardadas, de
+     * modo que no cambian aunque el checklist cambie después.
      */
     public ReportingDtos.MetricsResponse result(long assessmentId, long standardId) {
-        return buildMetrics(assessmentId, itemRows(assessmentId, standardId));
+        return buildMetrics(assessmentId, evaluated(assessmentId, standardId));
     }
 
-    private ReportingDtos.MetricsResponse buildMetrics(long assessmentId, List<ItemRow> rows) {
-        ReportingDtos.MetricsResponse live = liveMetrics(assessmentId, rows);
-        Snapshot frozen = snapshot(assessmentId);
+    private ReportingDtos.MetricsResponse buildMetrics(long assessmentId, Evaluated evaluated) {
+        ReportingDtos.MetricsResponse live = liveMetrics(assessmentId, evaluated.rows());
+        Snapshot frozen = evaluated.frozen();
         if (frozen == null) return live;
-        MetricsCalculator.Tally t = frozen.tally();
-        ReportingDtos.Counts counts = new ReportingDtos.Counts(t.totalItems(), t.answered(), t.applicable(),
-                t.evaluatedApplicable(), t.c(), t.p(), t.nc(), t.na());
-        return new ReportingDtos.MetricsResponse(assessmentId, frozen.percentage(), frozen.state(), counts,
-                live.bySection(), live.gaps());
+        return new ReportingDtos.MetricsResponse(assessmentId, frozen.percentage(), frozen.state(),
+                counts(frozen.tally()), live.bySection(), live.gaps());
     }
 
     private ReportingDtos.MetricsResponse liveMetrics(long assessmentId, List<ItemRow> rows) {
@@ -189,7 +242,7 @@ public class ReportingService {
     @Transactional(readOnly = true)
     public ReportingDtos.MetricsResponse metrics(long assessmentId, AuthenticatedUser user) {
         AssessmentContext assessment = requireAccess(assessmentId, user, false);
-        return buildMetrics(assessmentId, itemRows(assessmentId, assessment.standardId()));
+        return buildMetrics(assessmentId, evaluated(assessmentId, assessment.standardId()));
     }
 
     @Transactional(readOnly = true)
@@ -223,7 +276,7 @@ public class ReportingService {
                     organizationId, standard.id());
             List<ReportingDtos.TrendPoint> trend = new ArrayList<>();
             for (DashboardAssessment assessment : history) {
-                ReportingDtos.MetricsResponse metrics = buildMetrics(assessment.id(), itemRows(assessment.id(), standard.id()));
+                ReportingDtos.MetricsResponse metrics = buildMetrics(assessment.id(), evaluated(assessment.id(), standard.id()));
                 trend.add(new ReportingDtos.TrendPoint(assessment.id(), FechasEcuador.dia(assessment.startedAt()).toString(),
                         metrics.percentage(), metrics.state()));
             }
@@ -234,7 +287,7 @@ public class ReportingService {
                         null, null, null, null, null, List.of());
             } else {
                 DashboardAssessment latest = history.get(history.size() - 1);
-                ReportingDtos.MetricsResponse metrics = buildMetrics(latest.id(), itemRows(latest.id(), standard.id()));
+                ReportingDtos.MetricsResponse metrics = buildMetrics(latest.id(), evaluated(latest.id(), standard.id()));
                 dashboardStandard = new ReportingDtos.DashboardStandard(
                         new ReportingDtos.StandardRef(standard.id(), standard.code(), standard.title()),
                         latest.id(), metrics.percentage(), metrics.state(), metrics.counts(),
@@ -251,8 +304,9 @@ public class ReportingService {
     @Transactional(readOnly = true)
     public ReportData report(long assessmentId, AuthenticatedUser user) {
         AssessmentContext assessment = requireAccess(assessmentId, user, true);
-        List<ItemRow> rows = itemRows(assessmentId, assessment.standardId());
-        ReportingDtos.MetricsResponse metrics = buildMetrics(assessmentId, rows);
+        Evaluated evaluated = evaluated(assessmentId, assessment.standardId());
+        List<ItemRow> rows = evaluated.rows();
+        ReportingDtos.MetricsResponse metrics = buildMetrics(assessmentId, evaluated);
         Map<Long, List<EvidenceSummary>> evidences = new LinkedHashMap<>();
         db.query("""
                 SELECT r.item_id,e.tipo,e.nombre_original,e.enlace,e.mime,e.tamano_bytes,e.descripcion

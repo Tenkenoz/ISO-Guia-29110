@@ -251,7 +251,9 @@ button {
   width: 100%;
 }
 
-.button:disabled {
+/* aria-disabled conserva el foco del botón (p. ej., paginación mientras carga) con el mismo aspecto. */
+.button:disabled,
+.button[aria-disabled='true'] {
   cursor: not-allowed;
   opacity: 0.48;
   transform: none;

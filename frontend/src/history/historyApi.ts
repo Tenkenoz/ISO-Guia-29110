@@ -45,9 +45,20 @@ export interface HistoryFilters {
   organizationId?: number
   standardId?: number
   status?: AssessmentStatus
-  // Días `yyyy-MM-dd` en hora de Ecuador; ambos extremos incluidos.
+  // Día de inicio `yyyy-MM-dd` en hora de Ecuador; ambos extremos incluidos.
   from?: string
   to?: string
+}
+
+/** Tamaño de página del historial; el backend usa el mismo valor por defecto (máximo 100). */
+export const HISTORY_PAGE_SIZE = 20
+
+export interface HistoryResults {
+  content: HistoryEntry[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
 }
 
 async function json<T>(path: string, porDefecto: string): Promise<T> {
@@ -65,16 +76,18 @@ async function json<T>(path: string, porDefecto: string): Promise<T> {
   return (await respuesta.json()) as T
 }
 
-export function listHistory(filters: HistoryFilters = {}): Promise<HistoryEntry[]> {
+export function listHistory(
+  filters: HistoryFilters = {},
+  page = 0,
+  size = HISTORY_PAGE_SIZE,
+): Promise<HistoryResults> {
   const params = new URLSearchParams()
   for (const [clave, valor] of Object.entries(filters)) {
     if (valor !== undefined && valor !== '') params.set(clave, String(valor))
   }
-  const consulta = params.toString()
-  return json<HistoryEntry[]>(
-    `/assessments/history${consulta ? `?${consulta}` : ''}`,
-    'No se pudo cargar el historial',
-  )
+  params.set('page', String(page))
+  params.set('size', String(size))
+  return json<HistoryResults>(`/assessments/history?${params.toString()}`, 'No se pudo cargar el historial')
 }
 
 export function compareAssessments(baseId: number, targetId: number): Promise<Comparison> {
