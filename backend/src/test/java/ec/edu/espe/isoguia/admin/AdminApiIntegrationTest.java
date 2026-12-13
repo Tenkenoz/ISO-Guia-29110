@@ -32,6 +32,7 @@ import org.springframework.test.web.servlet.MvcResult;
  * rol, validaciones, baja lógica, hash de contraseña y auditoría.
  */
 @SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:isoguia-admin;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
         "app.security.jwt.secret=test-only-jwt-secret-0123456789abcdef",
         "app.security.jwt.issuer=iso-guia-test",
         "app.security.jwt.access-token-ttl=PT15M",

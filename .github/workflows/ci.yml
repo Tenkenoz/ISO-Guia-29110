@@ -71,7 +71,7 @@ jobs:
             detect --source=/repo --config=/repo/.gitleaks.toml --verbose --redact --no-banner
       # Trivy revisa dependencias del lockfile, secretos y configuraciones de nivel alto/crítico.
       - name: Trivy · vulnerabilidades y secretos
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -92,6 +92,10 @@ jobs:
     name: Revisión de cambios de dependencias
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    # Requiere que el gráfico de dependencias esté habilitado en el repositorio.
+    # Si no lo está, Trivy y npm audit siguen aportando el control de vulns y
+    # este job no bloquea el PR por una limitación de configuración del repo.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/dependency-review-action@v4
