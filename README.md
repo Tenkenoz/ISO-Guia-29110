@@ -66,7 +66,9 @@ en el manual técnico MT-01 ([PDF](docs/manual-tecnico/MT-01-manual-tecnico.pdf)
 Para probar cuentas sintéticas se puede activar explícitamente `AUTH_DEMO_ENABLED`
 y proporcionar `AUTH_DEMO_PASSWORD` según la guía del backend. En producción deben
 estar desactivadas. `AUTH_REFRESH_COOKIE_SECURE=false` se limita al desarrollo por
-HTTP; en despliegue HTTPS usar `true`.
+HTTP; en despliegue HTTPS usar `true`. Para probar evaluaciones, métricas, reportes e historial
+sin el checklist normativo, `SPRING_PROFILES_ACTIVE=demo` carga ítems sintéticos NO
+NORMATIVOS; una base que arrancó con `demo` debe seguir con `demo` (MT-01 §8.2).
 
 El frontend usa `/api/v1` a través de Nginx; las rutas SPA admiten recarga directa.
 El healthcheck del backend se publica en `http://localhost:8080/actuator/health`.
