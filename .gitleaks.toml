@@ -1,0 +1,20 @@
+# Configuración de Gitleaks para ISO-Guía 29110.
+# Se mantienen las reglas por defecto. La lista de permitidos cubre únicamente
+# valores sintéticos de pruebas y ejemplos de documentación; no excluye código
+# de producción, configuración real ni archivos `.env`.
+title = "ISO-Guía 29110"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fixtures sintéticos de pruebas y ejemplos documentales"
+paths = [
+  '''backend/src/test/.*''',
+  '''frontend/src/.*\.test\.tsx?''',
+  '''frontend/src/test/.*''',
+  '''docs/testing/.*''',
+  '''docs/manual-(usuario|tecnico|administrador)/.*''',
+  '''docs/api/.*\.ya?ml''',
+  '''deploy/\.env\.example''',
+]
