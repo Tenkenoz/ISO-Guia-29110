@@ -1,6 +1,6 @@
 # MT-01 Manual técnico — ISO-Guía 29110
 
-> Actualización local de integración final (#17), 13/12/2026: sobre develop `d40aaf9` (Jonathan integrado), la candidata de Erick `1b0b32f` incorpora V10 (membresía exacta de ítems al finalizar), lectura de acciones conservadas tras pasar a C/NA y descripción estructurada en XLSX. Verificación central: 120 pruebas backend con PostgreSQL/Testcontainers y 140 frontend; lint sin errores (advertencias), build correcto. Esta evidencia no sustituye la instalación en otro equipo físico de §15.2 ni la aprobación independiente y merge pendientes. Los registros de `9e9a012` y `ede7d00` se conservan abajo como bases históricas, no como el SHA final publicado.
+> Estado vigente de integración, 13/12/2026: main `b00a7b6` ya publica V11 y la persistencia de evidencias en PostgreSQL. La ampliación `9441b38` se revisa en PR #72: 78 ítems académicos en 14 partes, trece del ejemplo de Tabla 7 y cinco por otra parte; fixtures previos conservados inactivos. Verificación: 125 pruebas backend, 140 frontend y 36 comprobaciones PostgreSQL/HTTP/Chromium; 220 muestras locales de rendimiento. No se transforma el diagnóstico local en laboratorio, ni este manual en una instalación externa. Los registros antiguos se conservan como históricos.
 
 | Campo | Detalle |
 |---|---|
@@ -13,11 +13,11 @@
 | Rama | `fix/erick-s3-integracion-final` (conserva autoría documental de Carlos) |
 | Issue | [#15 — [S3 · 2/4] Carlos: fichas, enlaces, historial y manual técnico](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15), que absorbió a #27 |
 | Versión verificada (histórica) | `develop` en `9e9a012` para la ejecución de §15.1 |
-| Candidata de integración | `1b0b32f`, sobre develop `d40aaf9` (#66 integrado) |
+| Ampliación en revisión | `9441b38`, PR #72; base publicada main `b00a7b6` con V11 |
 | Fecha | 13 de diciembre de 2026 (actualización de alcance) |
 | Estado | Candidata pendiente de integración y aceptación final; falta la instalación en un equipo distinto (§15.2) |
 
-> **Alcance de esta versión.** Describe la candidata `1b0b32f` sobre develop `d40aaf9`, que ya integra evidencias, acciones y administración (V1–V9). La candidata incorpora V10, separa producto/evidencia y corrige historial, acciones y XLSX. IP-01 registra pruebas actuales con PostgreSQL y navegador; §15.1 conserva la medición histórica de `9e9a012`, no una instalación externa nueva. Los ítems demo son sintéticos y **no normativos**. Siguen pendientes revisión independiente, instalación en otro equipo (§15.2), validación humana, contenido normativo y despliegue/publicación finales.
+> **Alcance de esta versión.** Base publicada main `b00a7b6` con V1–V11. Este manual documenta además la ampliación de checklists de `9441b38`, PR #72 en revisión: 78 ítems académicos con procedencia explícita. IP-01 registra 36 comprobaciones reales y §15.1 conserva una instalación histórica distinta. No se afirman integración de #72, validación normativa completa, aceptación docente ni instalación externa que todavía no consten.
 
 ## Contenido
 
@@ -250,7 +250,7 @@ Operación diaria:
 
 ## 7. Verificación posterior a la instalación
 
-Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1 conserva la ejecución histórica de `9e9a012`. La regresión actual de `1b0b32f` se registra en IP-01, con PostgreSQL real y35 comprobaciones HTTP/navegador; no sustituye una instalación externa ni afirma ejecutar todos los procedimientos de respaldo/restauración.
+Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1 conserva la ejecución histórica de `9e9a012`. La regresión actual de `9441b38` se registra en IP-01, con PostgreSQL real y 36 comprobaciones HTTP/navegador; no sustituye una instalación externa ni afirma ejecutar todos los procedimientos de respaldo/restauración.
 
 | # | Comprobación | Cómo | Resultado esperado |
 |---|---|---|---|
@@ -258,12 +258,12 @@ Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1 conserva l
 | V-02 | Salud del backend | `curl http://localhost:8080/actuator/health` | `{"groups":["liveness","readiness"],"status":"UP"}` |
 | V-03 | Frontend | Abrir <http://localhost:5173> | Pantalla de inicio de sesión |
 | V-04 | Recarga de ruta SPA | Abrir <http://localhost:5173/historial> y <http://localhost:5173/administracion> y recargar | La aplicación carga; Nginx no devuelve 404 (la ruta administrativa exige rol `ADMINISTRADOR`) |
-| V-05 | Migraciones | Consulta 1 | En develop `d40aaf9`: V1–V9; en la candidata `1b0b32f`: V1–V10. Cuatro repetibles (cinco con el perfil `demo`), todas con `success = t` |
-| V-06 | Catálogo inicial | Consulta 2 | 1 familia, 14 normas y 19 relaciones; con el perfil `demo`, además 1 apartado y 4 ítems |
+| V-05 | Migraciones | Consulta 1 | Base y ampliación: V1–V11. Con la ampliación hay cinco repetibles (seis con perfil demo), todas con success = t; el dataset nuevo es R__04 |
+| V-06 | Catálogo inicial | Consulta 2 | 1 familia, 14 normas, 19 relaciones y 78 ítems académicos activos de R__04; fixtures demo conservados inactivos |
 | V-07 | Inicio de sesión | Ingresar con una cuenta (§9) | Se muestra el panel; recargar la página conserva la sesión |
 | V-08 | Persistencia | Crear una organización, `isoguia down`, `isoguia up -d --wait` | La organización sigue registrada |
 | V-09 | Biblioteca y fichas | Abrir **Biblioteca** y la ficha de 29110-5-1-2 | 14 normas; la ficha muestra el enlace al sitio oficial y las normas relacionadas |
-| V-10 | Evaluación (perfil `demo`) | Como evaluador, crear una organización y, en **Listas de verificación**, una evaluación de 29110-5-1-2; responder los 4 ítems y finalizarla | Queda finalizada y en solo lectura; aparece en **Historial** y en **Tablero y reportes** |
+| V-10 | Evaluación académica | Como evaluador, crear una organización y, en **Listas de verificación**, una evaluación de 29110-5-1-2; responder los 13 ítems académicos y finalizarla | Queda finalizada y en solo lectura; aparece en **Historial** y en **Tablero y reportes** |
 | V-11 | Reportes | En **Tablero y reportes**, como administrador o evaluador, «Descargar PDF» y «Descargar XLSX» | Ambos archivos se descargan y se abren |
 
 ```bash
@@ -298,7 +298,9 @@ el esquema, el backend no inicia.
 | `V7__structured_improvement_actions.sql` | Versionada | Tablas `accion_mejora` y `accion_mejora_historial` para acciones estructuradas | #16; integrada en `develop` `3302e51` |
 | `V8__checklist_traceability.sql` | Versionada | Trazabilidad del ítem (proceso, actividad, tarea, evidencia y fuentes) y estado de validación | #16; integrada en `develop` `3302e51` |
 | `V9__administracion_contenido_rbac.sql` | Versionada | Orden de familia y norma, descripción de apartado y tabla `administracion_auditoria` | #23; integrada en develop `d40aaf9` mediante #66 |
-| `V10__membresia_congelada_evaluacion.sql` | Versionada | Miembros exactos del checklist de cada cierre; relleno histórico solo si todas las respuestas y sus conteos coinciden con el resultado congelado | #17; checkout final probado, pendiente de revisión/merge |
+| `V10__membresia_congelada_evaluacion.sql` | Versionada | Miembros exactos del checklist de cada cierre; relleno histórico solo si todas las respuestas y sus conteos coinciden con el resultado congelado | #17; integrado mediante #68/#69 |
+| `V11__evidencia_persistente_en_base.sql` | Versionada | Contenido BYTEA de archivos, persistencia database para hosting | PR #70/#71 integrado en main b00a7b6 |
+| `R__04_checklists_normativos.sql` | Repetible | 78 ítems académicos en 14 partes; no autovalida fuentes ni reactiva bajas | PR #72 en revisión |
 | `R__01_familia_iso29110.sql` | Repetible | Familia ISO/IEC 29110 | #11, #15 |
 | `R__02_catalogo_iso29110.sql` | Repetible | Catálogo de 14 normas, fichas, fuentes y tipo de acceso | #11, #15 |
 | `R__02z_mapa_relaciones.sql` | Repetible | Relaciones básicas del mapa del catálogo | #12 |
@@ -315,14 +317,18 @@ Reglas de mantenimiento:
 - V6–V9 son aditivas y no crean contenido normativo. V8 deja el contenido existente en
   `PENDIENTE_VALIDACION` y los fixtures `demo` en `DEMO_NO_NORMATIVO`; la validación
   humana del contenido sigue pendiente (#20).
-- Develop `d40aaf9` cierra en V9. La candidata `1b0b32f` incluye `V10__membresia_congelada_evaluacion.sql`, probada con PostgreSQL y pendiente de revisión/integración.
+- Main `b00a7b6` incluye V1–V11. V11 añade contenido BYTEA para evidencia en modo database. La ampliación de datos R__04 se revisa en #72; no es una nueva migración versionada ni está desplegada por existir este documento.
+
+### Persistencia V11 para hosting gratuito
+
+Configurar `EVIDENCE_STORAGE_MODE=database` almacena los bytes de nuevos archivos en `evidencia.contenido`; el modo local por defecto sigue siendo filesystem. Mantener las credenciales de BD fuera de Git. Antes de cambiar de modo en una base existente, respaldar archivos/BD y comprobar la descarga de los archivos previos: V11 no importa automáticamente archivos antiguos al BYTEA. El despliegue gratuito usa PostgreSQL/Supabase para sobrevivir al filesystem efímero del contenedor.
 
 ### 8.2 Semillas
 
-| Semilla | Estado en la candidata `1b0b32f` |
+| Semilla | Estado en la ampliación `9441b38` |
 |---|---|
 | Familia y catálogo de normas | Cargados automáticamente: 1 familia, 14 normas con su ficha y 19 relaciones. |
-| Apartados e ítems de verificación | Sin datos normativos (el checklist completo es #20). Con `SPRING_PROFILES_ACTIVE=demo` se cargan 1 apartado y 4 ítems sintéticos **no normativos** de 29110-5-1-2, suficientes para probar evaluación, métricas, reportes e historial. No sirven para evaluar conformidad. |
+| Apartados e ítems de verificación | Ampliación PR #72: 78 ítems académicos para 14 partes (13 del ejemplo del Perfil Básico y cinco por otra parte). Se cargan sin perfil demo, con fuentes y revisión pendiente; no equivalen al texto íntegro ISO. Los fixtures previos se conservan inactivos. |
 | Evidencias y acciones de mejora | Sin datos iniciales; se crean desde la aplicación con las tablas de V6 y V7. |
 | Usuarios | Ninguno por migración; ver §9. |
 

@@ -1,22 +1,19 @@
-# CHK-01 — Checklists normativos trazables
+# CHK-01 — Checklists académicos trazables
 
-## Alcance
+## Inventario probado
 
-La carga `backend/src/main/resources/db/migration/R__04_checklists_normativos.sql` completa las 14 partes indicadas por la Tabla 6 de la guía de actividad:
+R__04_checklists_normativos.sql carga78 ítems para14 partes:13 filas del ejemplo obligatorio de Tabla7 de la guía docente y cinco controles de preparación por cada una de las otras13 partes. PostgreSQL y API verifican conteos, códigos GP.1–GP.4/IS.1–IS.6 y metadatos de fuente/evidencia. No se presenta esa cantidad como todas las tareas del texto íntegro ISO.
 
-- 13 ítems del Perfil Básico `29110-5-1-2`, correspondientes a todas las filas GP.1–GP.4 e IS.1–IS.6 de la Tabla 7.
-- Cinco ítems propios para cada una de las otras 13 partes.
-- Total: 78 ítems normativos y trazables.
+## Procedencia y límites
 
-## Trazabilidad
+Fuente efectivamente consultada:guía de actividad ESPE, §§5–6/tablas6–7. Los13 ítems del Perfil Básico son paráfrasis de las filas de Tabla7. Los65 restantes son controles académicos propios de preparación/conocimiento relacionados con la parte y su ficha oficial; las fichas no contienen por sí solas todo el texto de la norma. Las URL identifican los documentos, no acreditan acceso al texto protegido ni validación normativa independiente.
 
-Cada ítem incluye proceso, actividad, tarea, evidencia esperada, rol responsable, referencia a la guía de actividad, URL de la ficha oficial ISO y estado `VALIDADO`. El texto es una paráfrasis propia: no se distribuyen PDFs ni se copia contenido protegido de ISO.
+La carga inicial usa PENDIENTE_VALIDACION, no VALIDADO automático. La revisión posterior se registra en administración. Reaplicar el SQL conserva las bajas y el estado de validación existente. No se copian PDFs protegidos.
 
-La guía de actividad es la fuente que define el mínimo exigible para esta entrega. Las fichas oficiales ISO se usan para identificar la parte, edición, propósito y acceso de cada documento. Una revisión docente puede corregir una paráfrasis sin cambiar la estructura ni las evaluaciones guardadas.
+## Convivencia y migración
 
-## Verificación
+Los cuatro fixtures DEMO previos se conservan pero se desactivan junto a su apartado. No se mezclan con13 ítems académicos en una evaluación nueva. No se eliminan respuestas ni evidencias. Los cierres previos mantienen su membresía V10; una evaluación abierta o reabierta usa el catálogo activo ampliado y exige completar las respuestas correspondientes.
 
-1. Ejecutar las migraciones sobre una base limpia.
-2. Consultar el catálogo y abrir cada una de las 14 fichas.
-3. Comprobar que cada ficha muestra su apartado y que cada ítem conserva fuente, evidencia y rol.
-4. Iniciar una evaluación demo y responder C/P/NC/NA; los ítems `DEMO-*` siguen marcados como `DEMO_NO_NORMATIVO` y no se presentan como conformidad ISO.
+## Evidencia
+
+Tres regresiones nuevas en ChecklistsAcademicosPostgresTest (RED/GREEN real); backend125, frontend140 y36 comprobaciones API/navegador. Resultado y cobertura por parte en docs/testing/evidence/s3-checklists/. Base V11 conservada. Código9441b38; PR72 en revisión, sin afirmar despliegue previo.

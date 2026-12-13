@@ -1,0 +1,1421 @@
+{
+  "environment": {
+    "recordedAt": "2026-12-13T16:51:51.256531-05:00",
+    "os": "Linux-7.2.15-76070215-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpuModel": "13th Gen Intel(R) Core(TM) i7-13650HX",
+    "environment": "Equipo local de desarrollo, no laboratorio identificado",
+    "frontendMode": "Vite development server, no caché/CDN de Render",
+    "urls": {
+      "frontend": "http://127.0.0.1:57769",
+      "api": "http://127.0.0.1:52395"
+    },
+    "viewport": {
+      "width": 1440,
+      "height": 1050
+    },
+    "dataset": "14 partes, 78 ítems académicos trazables, 13 del Perfil Básico; respuestas sintéticas",
+    "laboratoryAcceptance": false,
+    "coldDefinition": "Contexto privado nuevo, caché HTTP deshabilitada; backend ya arrancado",
+    "timingDefinition": "Desde page.goto hasta contenido esperado visible, 13 ítems y dos frames; sesión preparada fuera del cronómetro",
+    "network": "Loopback local; incluye navegación y API pero no simula red del laboratorio",
+    "memoryTotal": "MemTotal:       15970128 kB",
+    "codeCommit": "80f0e2e2525a70e70e5a60d55c5118f89329f0e6",
+    "browser": "Chromium 160.0.8195.19"
+  },
+  "samples": [
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 1,
+      "milliseconds": 572.4349480005912
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 2,
+      "milliseconds": 472.2975519980537
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 3,
+      "milliseconds": 456.4852780022193
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 4,
+      "milliseconds": 468.22962300211657
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 5,
+      "milliseconds": 446.3456860030419
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 6,
+      "milliseconds": 473.6407780001173
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 7,
+      "milliseconds": 451.4659060005215
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 8,
+      "milliseconds": 437.32585200632457
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 9,
+      "milliseconds": 494.33848400076386
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_frio",
+      "sample": 10,
+      "milliseconds": 475.34765800082823
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 1,
+      "milliseconds": 444.1003429965349
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 2,
+      "milliseconds": 172.76641199714504
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 3,
+      "milliseconds": 150.58757299993886
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 4,
+      "milliseconds": 149.41058000113117
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 5,
+      "milliseconds": 150.00728599989088
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 6,
+      "milliseconds": 150.02279199688928
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 7,
+      "milliseconds": 133.07493300089845
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 8,
+      "milliseconds": 150.566759002686
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 9,
+      "milliseconds": 149.95418299804442
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 10,
+      "milliseconds": 150.11224799673073
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 11,
+      "milliseconds": 149.60549299576087
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 12,
+      "milliseconds": 166.9119420039351
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 13,
+      "milliseconds": 150.21375400101533
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 14,
+      "milliseconds": 132.78613199508982
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 15,
+      "milliseconds": 150.06896600243635
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 16,
+      "milliseconds": 150.37908399972366
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 17,
+      "milliseconds": 149.7250829997938
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 18,
+      "milliseconds": 149.94893899711315
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 19,
+      "milliseconds": 150.04169999883743
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 20,
+      "milliseconds": 150.00300200335914
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 21,
+      "milliseconds": 149.91230300074676
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 22,
+      "milliseconds": 150.19226699951105
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 23,
+      "milliseconds": 149.83970199682517
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 24,
+      "milliseconds": 150.07635399524588
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 25,
+      "milliseconds": 149.90848400339019
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 26,
+      "milliseconds": 149.7566239995649
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 27,
+      "milliseconds": 150.14552800130332
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 28,
+      "milliseconds": 150.02941100101452
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 29,
+      "milliseconds": 150.06461000302806
+    },
+    {
+      "cycle": 1,
+      "scenario": "ficha_caliente",
+      "sample": 30,
+      "milliseconds": 149.83166300226003
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 1,
+      "milliseconds": 660.0577810022514
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 2,
+      "milliseconds": 652.7972199983196
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 3,
+      "milliseconds": 628.938322995964
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 4,
+      "milliseconds": 641.8184029971599
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 5,
+      "milliseconds": 652.1646990004228
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 6,
+      "milliseconds": 616.5321730004507
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 7,
+      "milliseconds": 1479.654937000305
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 8,
+      "milliseconds": 666.5294539998285
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 9,
+      "milliseconds": 658.9796879998175
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_frio",
+      "sample": 10,
+      "milliseconds": 654.1789650000283
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 1,
+      "milliseconds": 628.6060749989701
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 2,
+      "milliseconds": 320.57203400472645
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 3,
+      "milliseconds": 266.64934099972015
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 4,
+      "milliseconds": 266.8780039966805
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 5,
+      "milliseconds": 266.38017399818636
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 6,
+      "milliseconds": 283.5793880003621
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 7,
+      "milliseconds": 250.1283920064452
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 8,
+      "milliseconds": 266.50099299877184
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 9,
+      "milliseconds": 268.511098001909
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 10,
+      "milliseconds": 264.7876000046381
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 11,
+      "milliseconds": 266.85060800082283
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 12,
+      "milliseconds": 249.7309770042193
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 13,
+      "milliseconds": 284.2778899939731
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 14,
+      "milliseconds": 282.579448998149
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 15,
+      "milliseconds": 283.23312399879796
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 16,
+      "milliseconds": 266.3736379981856
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 17,
+      "milliseconds": 266.8467840048834
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 18,
+      "milliseconds": 266.75204299681354
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 19,
+      "milliseconds": 250.00175099557964
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 20,
+      "milliseconds": 266.34032300353283
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 21,
+      "milliseconds": 283.78986699681263
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 22,
+      "milliseconds": 283.083763999457
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 23,
+      "milliseconds": 266.7105950022233
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 24,
+      "milliseconds": 266.83445800154004
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 25,
+      "milliseconds": 266.65926900022896
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 26,
+      "milliseconds": 266.6022019984666
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 27,
+      "milliseconds": 266.86845700169215
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 28,
+      "milliseconds": 262.7134650028893
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 29,
+      "milliseconds": 303.7621309995302
+    },
+    {
+      "cycle": 1,
+      "scenario": "checklist_caliente",
+      "sample": 30,
+      "milliseconds": 249.55634399520932
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 1,
+      "milliseconds": 537.9065119996085
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 2,
+      "milliseconds": 490.4025649957475
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 3,
+      "milliseconds": 460.220863998984
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 4,
+      "milliseconds": 475.503050001862
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 5,
+      "milliseconds": 455.3991249995306
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 6,
+      "milliseconds": 459.12962700094795
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 7,
+      "milliseconds": 460.3122100015753
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 8,
+      "milliseconds": 438.500052994641
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 9,
+      "milliseconds": 472.4942690008902
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_frio",
+      "sample": 10,
+      "milliseconds": 488.91899299633224
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 1,
+      "milliseconds": 492.8697950017522
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 2,
+      "milliseconds": 183.65430400444893
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 3,
+      "milliseconds": 149.5833520020824
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 4,
+      "milliseconds": 150.28845299821114
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 5,
+      "milliseconds": 149.89179099939065
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 6,
+      "milliseconds": 150.18371100450167
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 7,
+      "milliseconds": 149.69591699627927
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 8,
+      "milliseconds": 116.92276900430443
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 9,
+      "milliseconds": 149.59754399751546
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 10,
+      "milliseconds": 150.2736010006629
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 11,
+      "milliseconds": 116.5275239982293
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 12,
+      "milliseconds": 149.81647200329462
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 13,
+      "milliseconds": 100.04397900047479
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 14,
+      "milliseconds": 150.19479100010358
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 15,
+      "milliseconds": 150.01474499877077
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 16,
+      "milliseconds": 149.9637340020854
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 17,
+      "milliseconds": 116.89572100294754
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 18,
+      "milliseconds": 99.61418999591842
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 19,
+      "milliseconds": 116.68619699776173
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 20,
+      "milliseconds": 150.057127000764
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 21,
+      "milliseconds": 150.12755800125888
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 22,
+      "milliseconds": 149.99350099969888
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 23,
+      "milliseconds": 116.61862499749986
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 24,
+      "milliseconds": 149.85634399636183
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 25,
+      "milliseconds": 100.06997600430623
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 26,
+      "milliseconds": 99.63539300224511
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 27,
+      "milliseconds": 100.15869100607233
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 28,
+      "milliseconds": 150.18517799762776
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 29,
+      "milliseconds": 99.88191999582341
+    },
+    {
+      "cycle": 2,
+      "scenario": "ficha_caliente",
+      "sample": 30,
+      "milliseconds": 150.1402279973263
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 1,
+      "milliseconds": 620.8521649969043
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 2,
+      "milliseconds": 605.7042610045755
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 3,
+      "milliseconds": 638.2598860000144
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 4,
+      "milliseconds": 608.0123240026296
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 5,
+      "milliseconds": 605.5749779989128
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 6,
+      "milliseconds": 625.3476589990896
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 7,
+      "milliseconds": 622.8588270023465
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 8,
+      "milliseconds": 610.6435300025623
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 9,
+      "milliseconds": 605.6532169968705
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_frio",
+      "sample": 10,
+      "milliseconds": 598.1228949967772
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 1,
+      "milliseconds": 624.0957249974599
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 2,
+      "milliseconds": 283.3024739957182
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 3,
+      "milliseconds": 250.08485600119457
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 4,
+      "milliseconds": 249.88399800349725
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 5,
+      "milliseconds": 249.7955990038463
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 6,
+      "milliseconds": 266.6913450011634
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 7,
+      "milliseconds": 267.2569419955835
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 8,
+      "milliseconds": 266.11929499631515
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 9,
+      "milliseconds": 266.7808010010049
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 10,
+      "milliseconds": 249.55780799791683
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 11,
+      "milliseconds": 250.56586400023662
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 12,
+      "milliseconds": 249.6921170022688
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 13,
+      "milliseconds": 250.31845200282987
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 14,
+      "milliseconds": 253.23432100412901
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 15,
+      "milliseconds": 279.8678910039598
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 16,
+      "milliseconds": 249.5403749999241
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 17,
+      "milliseconds": 250.32047699642135
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 18,
+      "milliseconds": 266.7910100062727
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 19,
+      "milliseconds": 249.9019800015958
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 20,
+      "milliseconds": 250.06312200275715
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 21,
+      "milliseconds": 266.5829079996911
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 22,
+      "milliseconds": 249.84921999566723
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 23,
+      "milliseconds": 249.86350299877813
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 24,
+      "milliseconds": 267.19203300308436
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 25,
+      "milliseconds": 249.63439100247342
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 26,
+      "milliseconds": 249.8406060039997
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 27,
+      "milliseconds": 266.92129200091586
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 28,
+      "milliseconds": 250.02163799945265
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 29,
+      "milliseconds": 266.5636930032633
+    },
+    {
+      "cycle": 2,
+      "scenario": "checklist_caliente",
+      "sample": 30,
+      "milliseconds": 250.2089440022246
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 1,
+      "milliseconds": 7.231994000903796
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 2,
+      "milliseconds": 4.4272029990679584
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 3,
+      "milliseconds": 4.91621299443068
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 4,
+      "milliseconds": 5.1828289942932315
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 5,
+      "milliseconds": 4.889313000603579
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 6,
+      "milliseconds": 4.135771996516269
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 7,
+      "milliseconds": 3.9688719989499077
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 8,
+      "milliseconds": 4.137039999477565
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 9,
+      "milliseconds": 4.2396799981361255
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 10,
+      "milliseconds": 3.7208700014161877
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 11,
+      "milliseconds": 4.0148940024664626
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 12,
+      "milliseconds": 3.9835410061641596
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 13,
+      "milliseconds": 4.2338400016888045
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 14,
+      "milliseconds": 3.903477998392191
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 15,
+      "milliseconds": 4.3645979967550375
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 16,
+      "milliseconds": 4.134851005801465
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 17,
+      "milliseconds": 3.4672429974307306
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 18,
+      "milliseconds": 3.3843169949250296
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 19,
+      "milliseconds": 4.022995999548584
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 20,
+      "milliseconds": 3.2480009977007285
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 21,
+      "milliseconds": 4.146954001043923
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 22,
+      "milliseconds": 4.795667002326809
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 23,
+      "milliseconds": 3.623664000770077
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 24,
+      "milliseconds": 5.32478500099387
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 25,
+      "milliseconds": 4.71231800474925
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 26,
+      "milliseconds": 3.6836419967585243
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 27,
+      "milliseconds": 3.466839996690396
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 28,
+      "milliseconds": 3.7808950000908226
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 29,
+      "milliseconds": 3.557940995960962
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_ficha",
+      "sample": 30,
+      "milliseconds": 2.7016449967049994
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 1,
+      "milliseconds": 1.854897003795486
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 2,
+      "milliseconds": 2.0426749979378656
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 3,
+      "milliseconds": 1.7820200009737164
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 4,
+      "milliseconds": 2.0547620006254874
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 5,
+      "milliseconds": 2.587904004030861
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 6,
+      "milliseconds": 1.8931590020656586
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 7,
+      "milliseconds": 2.1043200031272136
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 8,
+      "milliseconds": 1.8379339962848462
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 9,
+      "milliseconds": 1.6695499944034964
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 10,
+      "milliseconds": 1.6286679965560324
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 11,
+      "milliseconds": 1.6627120057819411
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 12,
+      "milliseconds": 1.8713969984673895
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 13,
+      "milliseconds": 1.7483519986853935
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 14,
+      "milliseconds": 1.8775900025502779
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 15,
+      "milliseconds": 1.8485580003471114
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 16,
+      "milliseconds": 1.7094270006055012
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 17,
+      "milliseconds": 2.3247889985213988
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 18,
+      "milliseconds": 1.7196269982377999
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 19,
+      "milliseconds": 1.5723069955129176
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 20,
+      "milliseconds": 1.5251349977916107
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 21,
+      "milliseconds": 1.7654920011409558
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 22,
+      "milliseconds": 1.7504690040368587
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 23,
+      "milliseconds": 1.879682000435423
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 24,
+      "milliseconds": 1.9915689990739338
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 25,
+      "milliseconds": 2.26982899766881
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 26,
+      "milliseconds": 2.043986001808662
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 27,
+      "milliseconds": 1.9509379999362864
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 28,
+      "milliseconds": 1.808695997169707
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 29,
+      "milliseconds": 1.9371599992155097
+    },
+    {
+      "cycle": 1,
+      "scenario": "api_checklist",
+      "sample": 30,
+      "milliseconds": 1.5812669953447767
+    }
+  ],
+  "summary": {
+    "ciclo1/ficha_frio": {
+      "n": 10,
+      "min_ms": 437.32585200632457,
+      "p50_ms": 470.2635875000851,
+      "p95_ms": 572.4349480005912,
+      "max_ms": 572.4349480005912
+    },
+    "ciclo1/ficha_caliente": {
+      "n": 30,
+      "min_ms": 132.78613199508982,
+      "p50_ms": 150.0261014989519,
+      "p95_ms": 172.76641199714504,
+      "max_ms": 444.1003429965349
+    },
+    "ciclo1/checklist_frio": {
+      "n": 10,
+      "min_ms": 616.5321730004507,
+      "p50_ms": 653.488092499174,
+      "p95_ms": 1479.654937000305,
+      "max_ms": 1479.654937000305
+    },
+    "ciclo1/checklist_caliente": {
+      "n": 30,
+      "min_ms": 249.55634399520932,
+      "p50_ms": 266.7932504991768,
+      "p95_ms": 320.57203400472645,
+      "max_ms": 628.6060749989701
+    },
+    "ciclo2/ficha_frio": {
+      "n": 10,
+      "min_ms": 438.500052994641,
+      "p50_ms": 466.40323950123275,
+      "p95_ms": 537.9065119996085,
+      "max_ms": 537.9065119996085
+    },
+    "ciclo2/ficha_caliente": {
+      "n": 30,
+      "min_ms": 99.61418999591842,
+      "p50_ms": 149.83640799982823,
+      "p95_ms": 183.65430400444893,
+      "max_ms": 492.8697950017522
+    },
+    "ciclo2/checklist_frio": {
+      "n": 10,
+      "min_ms": 598.1228949967772,
+      "p50_ms": 609.327927002596,
+      "p95_ms": 638.2598860000144,
+      "max_ms": 638.2598860000144
+    },
+    "ciclo2/checklist_caliente": {
+      "n": 30,
+      "min_ms": 249.5403749999241,
+      "p50_ms": 250.3194644996256,
+      "p95_ms": 283.3024739957182,
+      "max_ms": 624.0957249974599
+    },
+    "ciclo1/api_ficha": {
+      "n": 30,
+      "min_ms": 2.7016449967049994,
+      "p50_ms": 4.078923502675025,
+      "p95_ms": 5.32478500099387,
+      "max_ms": 7.231994000903796
+    },
+    "ciclo1/api_checklist": {
+      "n": 30,
+      "min_ms": 1.5251349977916107,
+      "p50_ms": 1.8517275020712987,
+      "p95_ms": 2.3247889985213988,
+      "max_ms": 2.587904004030861
+    }
+  },
+  "verdict": "DIAGNOSTICO_LOCAL; RNF04 de laboratorio no acreditado"
+}

@@ -1,15 +1,7 @@
-# Estado del contenido de checklists
+# Inventario de checklists
 
-## Inventario trazable
+R__04_checklists_normativos.sql contiene78 ítems académicos trazables:13 del ejemplo de Tabla7 y cinco por otra parte, cubriendo14 fichas. No equivale al inventario completo del texto normativo ISO. Ver CHK-01 para fuente y límites.
 
-El inventario normativo se carga en `R__04_checklists_normativos.sql` con paráfrasis propias, sin reproducir documentos ISO/IEC. Incluye las 14 partes de la Tabla 6, todas las filas del Perfil Básico (`GP.1`–`GP.4` e `IS.1`–`IS.6`) y cinco ítems de preparación/verificación para cada una de las demás partes.
+Cada ítem incluye proceso, actividad, tarea, evidencia y referencia. Se carga PENDIENTE_VALIDACION; VALIDADO requiere revisión suficiente, no una asignación automática del importador. Las revisiones y bajas administrativas se conservan al reaplicar la semilla.
 
-Cada ítem conserva `proceso`, `actividad`, `tarea`, `evidencia_esperada`, `fuente_documental`, `referencia_documental`, `fuente_url` y estado de validación. La fuente primaria enlazada es la ficha oficial de ISO; la guía de actividad ESPE1 define el alcance mínimo, la estructura de la evidencia y la regla de paráfrasis.
-
-Los estados de trazabilidad son:
-
-- `PENDIENTE_VALIDACION`: reservado para una fila que aún no tenga fuente o revisión suficiente.
-- `VALIDADO`: reservado para datos revisados con fuente verificable.
-- `DEMO_NO_NORMATIVO`: fixture sintético exclusivo del perfil `demo`, no se debe utilizar para determinar conformidad.
-
-No se cargan PDFs protegidos ni se copia texto de ISO. La revisión del equipo/docente puede ajustar una paráfrasis o evidencia sin alterar la estructura norma → apartado → ítem ni las evaluaciones históricas.
+Los fixtures DEMO_NO_NORMATIVO se guardan inactivos para conservar historia sin contaminar nuevas evaluaciones académicas. No se redistribuye texto protegido.

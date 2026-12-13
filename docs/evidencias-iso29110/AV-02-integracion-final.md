@@ -1,5 +1,9 @@
 # AV-02 — Seguimiento de integración final de Sprint3
 
+> Estado vigente:base publicada b00a7b6/V11; ampliación78 ítems/14 partes en PR72. Ver IP-01 y evidence/s3-checklists para125 pruebas backend/140 frontend/36 integradas y220 muestras locales. El contenido inferior registra una ejecución anterior; no es el estado pendiente de los PR ya integrados.
+
+## Registro histórico conservado
+
 Fecha:13/12/2026. Responsable:Erick Obando. Estado:candidata de entrega, no cierre académico.
 
 ## Avance observado

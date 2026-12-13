@@ -68,3 +68,27 @@ se etiqueta como diagnóstico y no como validación de laboratorio.
 Actualmente el repositorio conserva mediciones locales diagnósticas, pero no una
 ejecución RNF-04 con equipo de laboratorio identificado. No se inventan tiempos,
 repeticiones ni aceptación externa.
+
+
+## Diagnóstico local ejecutado — no sustituye el laboratorio
+
+Código80f0e2e, 2026-12-13T16:51:51.256531-05:00. Entorno:Linux-7.2.15-76070215-generic-x86_64-with-glibc2.39; CPU 13th Gen Intel(R) Core(TM) i7-13650HX; MemTotal:       15970128 kB; Chromium 160.0.8195.19. Vite, PostgreSQL16 y loopback local. Dataset:14 partes/78 ítems académicos,13 del Perfil Básico, respuestas sintéticas.
+
+220 muestras:dos ciclos independientes de diez cargas frías y treinta calientes por pantalla, más treinta llamadas por API. Frío:contexto nuevo y caché HTTP deshabilitada; backend ya arrancado. Sesión preparada antes del cronómetro. Fin:contenido visible/13 ítems y dos frames. No es cold start de Render ni medición del texto completo ISO.
+
+| Ciclo/escenario | n | mínimo ms | p50 ms | p95 ms | máximo ms |
+|---|---:|---:|---:|---:|---:|
+| ciclo1/ficha_frio | 10 | 437.33 | 470.26 | 572.43 | 572.43 |
+| ciclo1/ficha_caliente | 30 | 132.79 | 150.03 | 172.77 | 444.10 |
+| ciclo1/checklist_frio | 10 | 616.53 | 653.49 | 1479.65 | 1479.65 |
+| ciclo1/checklist_caliente | 30 | 249.56 | 266.79 | 320.57 | 628.61 |
+| ciclo2/ficha_frio | 10 | 438.50 | 466.40 | 537.91 | 537.91 |
+| ciclo2/ficha_caliente | 30 | 99.61 | 149.84 | 183.65 | 492.87 |
+| ciclo2/checklist_frio | 10 | 598.12 | 609.33 | 638.26 | 638.26 |
+| ciclo2/checklist_caliente | 30 | 249.54 | 250.32 | 283.30 | 624.10 |
+| ciclo1/api_ficha | 30 | 2.70 | 4.08 | 5.32 | 7.23 |
+| ciclo1/api_checklist | 30 | 1.53 | 1.85 | 2.32 | 2.59 |
+
+Datos brutos y capturas:docs/testing/evidence/s3-checklists/rnf04-muestras.csv y rnf04-diagnostico.json. Precisión metodológica:la primera muestra de cada grupo caliente abre un contexto sin navegación de precalentamiento excluida; puede incluir la carga inicial de recursos de ese contexto. No se elimina retrospectivamente esa muestra ni se presenta como caché plenamente precalentada.
+
+Resultado:DIAGNÓSTICO LOCAL. Las casillas de laboratorio superiores no se rellenan con valores de este equipo.
