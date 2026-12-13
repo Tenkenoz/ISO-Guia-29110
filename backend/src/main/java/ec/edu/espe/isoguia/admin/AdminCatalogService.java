@@ -353,7 +353,7 @@ public class AdminCatalogService {
                     rol_responsable, orden, activo, proceso, actividad, tarea, evidencia_esperada,
                     fuente_documental, referencia_documental, fuente_url, estado_validacion)
                 values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, apartadoId, codigo, request.statement().trim(), texto(request.expectedEvidence()),
+                """, apartadoId, codigo, request.statement().trim(), "",
                 textoNulo(request.responsibleRole()), request.sortOrder(),
                 request.active() == null || request.active(), textoNulo(request.process()),
                 textoNulo(request.activity()), textoNulo(request.task()), textoNulo(request.expectedEvidence()),
@@ -370,12 +370,12 @@ public class AdminCatalogService {
         String codigo = normalizarCodigo(request.code());
         String estado = validarEstadoItem(request.validationStatus());
         conConflicto(() -> db.update("""
-                update item_verificacion set codigo = ?, enunciado = ?, producto_esperado = ?,
+                update item_verificacion set codigo = ?, enunciado = ?,
                     rol_responsable = ?, orden = ?, activo = ?, proceso = ?, actividad = ?,
                     tarea = ?, evidencia_esperada = ?, fuente_documental = ?,
                     referencia_documental = ?, fuente_url = ?, estado_validacion = ?
                 where id = ?
-                """, codigo, request.statement().trim(), texto(request.expectedEvidence()),
+                """, codigo, request.statement().trim(),
                 textoNulo(request.responsibleRole()), request.sortOrder(),
                 request.active() == null || request.active(), textoNulo(request.process()),
                 textoNulo(request.activity()), textoNulo(request.task()), textoNulo(request.expectedEvidence()),
@@ -408,7 +408,7 @@ public class AdminCatalogService {
 
     private ItemDto mapearItem(java.sql.ResultSet rs, int fila) throws java.sql.SQLException {
         return new ItemDto(rs.getLong("id"), rs.getLong("apartado_id"), rs.getString("codigo"),
-                rs.getString("enunciado"), rs.getString("producto_esperado"),
+                rs.getString("enunciado"), rs.getString("evidencia_esperada"),
                 rs.getString("rol_responsable"), rs.getInt("orden"), rs.getBoolean("activo"),
                 rs.getString("proceso"), rs.getString("actividad"), rs.getString("tarea"),
                 rs.getString("fuente_documental"), rs.getString("referencia_documental"),

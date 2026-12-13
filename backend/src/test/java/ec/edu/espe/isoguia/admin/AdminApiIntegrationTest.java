@@ -277,6 +277,24 @@ class AdminApiIntegrationTest {
                 .andExpect(jsonPath("$.active").value(false));
     }
 
+    @Test
+    void editarEvidenciaEsperadaNoSobrescribeProductoEsperado() throws Exception {
+        long familia = idDe(crearFamilia("ADM-EP-" + sufijo(), "Familia evidencia"), "$.id");
+        long norma = idDe(crearNorma(familia, "ADM-EN-" + sufijo(), "Norma evidencia"), "$.id");
+        db.update("INSERT INTO apartado(norma_id,codigo,nombre,orden,activo) VALUES (?, 'EP', 'Apartado', 1, TRUE)", norma);
+        Long apartado = db.queryForObject("select id from apartado where norma_id=? and codigo='EP'", Long.class, norma);
+        // Los dos campos del dominio contienen información distinta y deben conservarse.
+        db.update("INSERT INTO item_verificacion(apartado_id,codigo,enunciado,producto_esperado,evidencia_esperada,orden,activo) VALUES (?, 'EP-1', 'Ítem', 'Plan del proyecto', 'Acta de revisión', 1, TRUE)", apartado);
+        Long item = db.queryForObject("select id from item_verificacion where apartado_id=? and codigo='EP-1'", Long.class, apartado);
+        mockMvc.perform(get("/api/v1/admin/sections/" + apartado + "/items").header("Authorization", "Bearer " + tokenAdmin))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].expectedEvidence").value("Acta de revisión"));
+        mockMvc.perform(put("/api/v1/admin/items/" + item).header("Authorization", "Bearer " + tokenAdmin)
+                        .contentType(JSON).content("{\"code\":\"EP-1\",\"statement\":\"Ítem editado\",\"sortOrder\":1,\"expectedEvidence\":\"Acta aprobada\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.expectedEvidence").value("Acta aprobada"));
+        org.junit.jupiter.api.Assertions.assertEquals("Plan del proyecto", db.queryForObject("select producto_esperado from item_verificacion where id=?", String.class, item));
+        org.junit.jupiter.api.Assertions.assertEquals("Acta aprobada", db.queryForObject("select evidencia_esperada from item_verificacion where id=?", String.class, item));
+    }
+
     private MvcResult crearFamilia(String codigo, String nombre) throws Exception {
         return mockMvc.perform(post("/api/v1/admin/families")
                         .header("Authorization", "Bearer " + tokenAdmin)
