@@ -23,6 +23,7 @@ services:
       DB_USERNAME: ${DB_USERNAME:-isoguia}
       DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD en deploy/.env}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      EVIDENCE_STORAGE_MODE: ${EVIDENCE_STORAGE_MODE:-filesystem}
       EVIDENCE_STORAGE_PATH: ${EVIDENCE_STORAGE_PATH:-/var/lib/isoguia/evidence}
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:?genere AUTH_JWT_SECRET localmente; no lo versione}
       AUTH_JWT_ISSUER: ${AUTH_JWT_ISSUER:-iso-guia}
