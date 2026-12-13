@@ -99,7 +99,8 @@ class OrganizationPostgresIntegrationTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].code").value("ISO-IEC-29110"));
         mockMvc.perform(get("/api/v1/standards").param("q", "29110-5-1-2"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].sourceStatus").value("PENDIENTE"));
+                .andExpect(jsonPath("$.content[0].sourceStatus").value("VERIFICADO"))
+                .andExpect(jsonPath("$.content[0].sourceVerifiedAt").value("2026-12-09T18:24:00Z"));
         mockMvc.perform(get("/api/v1/catalog/map"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.families[0].standards.length()").value(14))
                 .andExpect(jsonPath("$.relations.length()").value(org.hamcrest.Matchers.greaterThan(0)));
@@ -221,16 +222,16 @@ class OrganizationPostgresIntegrationTest {
 
         Long evaluatorId = jdbcTemplate.queryForObject(
                 "select id from usuario where correo = ?", Long.class, "admin@demo.local");
-        jdbcTemplate.update("insert into familia (nombre, descripcion) values (?, ?)",
-                "Familia historial", "Familia de prueba de historial");
+        jdbcTemplate.update("insert into familia (codigo, nombre, descripcion) values (?, ?, ?)",
+                "FAMILIA-HISTORIAL", "Familia historial", "Familia de prueba de historial");
         Long familiaId = jdbcTemplate.queryForObject(
                 "select id from familia where nombre = ?", Long.class, "Familia historial");
         jdbcTemplate.update("""
                 insert into norma (familia_id, codigo, titulo, edicion, tipo, audiencia, proposito,
-                                   introduccion, enlace_oficial, tipo_acceso)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                   introduccion, enlace_oficial, tipo_acceso, fuente_cita)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, familiaId, "TEST-HIST-1", "Norma de prueba", "2026", "PERFIL", "VSE",
-                "Propósito", "Introducción", "https://www.iso.org", "VERIFICAR");
+                "Propósito", "Introducción", "https://www.iso.org", "VERIFICAR", "Cita de prueba");
         Long normaId = jdbcTemplate.queryForObject(
                 "select id from norma where codigo = ?", Long.class, "TEST-HIST-1");
         jdbcTemplate.update(

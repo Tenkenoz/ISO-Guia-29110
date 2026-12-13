@@ -114,3 +114,19 @@ están verificadas localmente; su aceptación remota y merge siguen pendientes.
 Responsable de las correcciones: Erick Obando, con asistencia técnica de Hermes/OpenCode.
 Revisión de otro integrante y aceptación en `develop`: pendientes. La prioridad de
 entrega es resolver los bloqueos de Sprint 2 antes de iniciar Sprint 3.
+
+## Candidata final de Erick — 13/12/2026
+
+Código `1b0b32f`, base `d40aaf9`; todas las correcciones siguientes tienen regresión local aprobada, pero requieren revisión e integración. No se marcan cerradas por mero resultado local.
+
+| ID | Hallazgo | Corrección y evidencia | Estado |
+|---|---|---|---|
+| S3F-01 | Administración sobrescribe producto con evidencia | Mapeo/SQL independientes; AdminApiIntegrationTest | Corregido en candidata |
+| S3F-02 | Normas móvil390px ensancha a836px | minmax(0,1fr) y mínimos de hijos; admin_responsive.py, cinco pestañas | Corregido en candidata |
+| S3F-03 | XLSX omite descripción estructurada | XlsxReportWriter y regresión ReportingIntegrationTest; lectura openpyxl | Corregido en candidata |
+| S3F-04 | Historial recupera respuesta excluida al refinalizar | V10 membresía exacta; HistoryPostgresIntegrationTest y migración PostgreSQL | Corregido en candidata |
+| S3F-05 | Acción existente inaccesible tras pasar a C/NA | Lectura conservada, edición solo P/NC; lifecycle backend/frontend | Corregido en candidata |
+| S3F-06 | Error de acción oculto y eliminación sin confirmar | Diferencia404/403/5xx/red y confirmación UI;140 pruebas frontend | Corregido en candidata |
+| S3F-07 | Manual PDF no incrusta capturas | Generador ReportLab y test de imagen/pie; PDF regenerado | Corregido en candidata |
+
+Límites activos: fuentes normativas, instalación externa, validación humana, RNF04 de laboratorio y aprobación independiente. IP01/AV02 y checklist de entrega mantienen esos controles abiertos.

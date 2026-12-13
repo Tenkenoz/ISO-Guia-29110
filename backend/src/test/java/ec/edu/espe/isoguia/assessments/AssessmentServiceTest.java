@@ -12,6 +12,7 @@ import ec.edu.espe.isoguia.auth.repository.UsuarioRepository;
 import ec.edu.espe.isoguia.auth.security.AuthenticatedUser;
 import ec.edu.espe.isoguia.organizations.Organization;
 import ec.edu.espe.isoguia.organizations.OrganizationRepository;
+import ec.edu.espe.isoguia.reporting.ReportingService;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -24,7 +25,8 @@ class AssessmentServiceTest {
     private final AssessmentAnswerRepository answers = mock(AssessmentAnswerRepository.class);
     private final OrganizationRepository organizations = mock(OrganizationRepository.class);
     private final UsuarioRepository users = mock(UsuarioRepository.class);
-    private final AssessmentService service = new AssessmentService(db,assessments,answers,organizations,users);
+    private final ReportingService reporting = mock(ReportingService.class);
+    private final AssessmentService service = new AssessmentService(db,assessments,answers,organizations,users,reporting);
     private final AuthenticatedUser evaluator = new AuthenticatedUser(8L,"Evaluadora","eva@example.test",Rol.EVALUADOR,true);
 
     @Test

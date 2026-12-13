@@ -33,11 +33,12 @@ public class CatalogController {
     public record Relation(long fromStandardId, long toStandardId, String relationType) {}
     public record CatalogMap(List<MapFamily> families, List<Relation> relations) {}
     public record Page(List<Standard> content, int page, int size, long totalElements, long totalPages) {}
-    public record ChecklistItem(long id, String code, String statement, String expectedProduct, String responsibleRole, int order) {}
+    public record ChecklistItem(long id, String code, String statement, String expectedProduct, String responsibleRole,
+            int order, String process, String activity, String task, String expectedEvidence, String sourceDocument,
+            String sourceReference, String sourceUrl, String validationStatus) {}
     public record ChecklistSection(long id, String code, String name, int order, List<ChecklistItem> items) {}
-    private static final String FAMILY_CODE = "CASE WHEN f.nombre = 'ISO/IEC 29110' THEN 'ISO-IEC-29110' ELSE 'FAMILIA-' || f.id END";
     private static final String BASE = " FROM norma n JOIN familia f ON f.id=n.familia_id WHERE n.activo=TRUE";
-    private static final String SELECT = "SELECT n.id,n.codigo,n.titulo,n.edicion,n.tipo,n.tipo_acceso,'PENDIENTE' AS estado_fuente,n.enlace_oficial,CAST(NULL AS TIMESTAMP WITH TIME ZONE) AS fuente_verificada_en,n.activo,f.id AS fid," + FAMILY_CODE + " AS fcode,f.nombre AS fname";
+    private static final String SELECT = "SELECT n.id,n.codigo,n.titulo,n.edicion,n.tipo,n.tipo_acceso,n.estado_fuente,n.enlace_oficial,n.fuente_verificada_en,n.activo,f.id AS fid,f.codigo AS fcode,f.nombre AS fname";
 
     private static String fold(String column) {
         String expression = "LOWER(" + column + ")";
@@ -49,7 +50,7 @@ public class CatalogController {
     }
     @GetMapping("/families")
     public List<Family> families() {
-        return db.query("SELECT f.id," + FAMILY_CODE + " AS codigo,f.nombre,f.descripcion,0 AS orden FROM familia f ORDER BY f.nombre,f.id",
+        return db.query("SELECT f.id,f.codigo,f.nombre,f.descripcion,COALESCE(f.orden,0) AS orden FROM familia f ORDER BY COALESCE(f.orden,0),f.nombre,f.id",
                 (r, n) -> new Family(r.getLong("id"), r.getString("codigo"), r.getString("nombre"), r.getString("descripcion"), r.getInt("orden")));
     }
     private List<Standard> queryStandards(String sql, Object... args) {
@@ -67,7 +68,7 @@ public class CatalogController {
                 || (documentType != null && !Set.of("VISION_GENERAL", "PERFIL", "EVALUACION_CERTIFICACION", "GUIA").contains(documentType))
                 || (accessType != null && !Set.of("GRATUITO", "PAGO", "INSTITUCIONAL", "VERIFICAR").contains(accessType))) throw new IllegalArgumentException("Parámetros de catálogo inválidos");
         String[] order = sort.split(",", -1);
-        Map<String,String> fields = Map.of("id", "n.id", "code", "n.codigo", "title", "n.titulo", "edition", "n.edicion", "documentType", "n.tipo", "accessType", "n.tipo_acceso", "sourceStatus", "n.id");
+        Map<String,String> fields = Map.of("id", "n.id", "code", "n.codigo", "title", "n.titulo", "edition", "n.edicion", "documentType", "n.tipo", "accessType", "n.tipo_acceso", "sourceStatus", "n.estado_fuente");
         if (order.length != 2 || !fields.containsKey(order[0]) || !(order[1].equals("asc") || order[1].equals("desc"))) throw new IllegalArgumentException("Orden inválido");
         StringBuilder where = new StringBuilder(BASE);
         List<Object> params = new ArrayList<>();
@@ -100,8 +101,12 @@ public class CatalogController {
                 (r,n) -> new ChecklistSection(r.getLong("id"),r.getString("codigo"),r.getString("nombre"),r.getInt("orden"),new ArrayList<>()), standardId);
         for (int i=0;i<sections.size();i++) {
             ChecklistSection section=sections.get(i);
-            List<ChecklistItem> items=db.query("SELECT id,codigo,enunciado,producto_esperado,rol_responsable,orden FROM item_verificacion WHERE apartado_id=? AND activo=TRUE ORDER BY orden,id",
-                    (r,n)->new ChecklistItem(r.getLong("id"),r.getString("codigo"),r.getString("enunciado"),r.getString("producto_esperado"),r.getString("rol_responsable"),r.getInt("orden")), section.id());
+            List<ChecklistItem> items=db.query("SELECT id,codigo,enunciado,producto_esperado,rol_responsable,orden,proceso,actividad,tarea,evidencia_esperada,fuente_documental,referencia_documental,fuente_url,estado_validacion FROM item_verificacion WHERE apartado_id=? AND activo=TRUE ORDER BY orden,id",
+                    (r,n)->new ChecklistItem(r.getLong("id"),r.getString("codigo"),r.getString("enunciado"),
+                            r.getString("producto_esperado"),r.getString("rol_responsable"),r.getInt("orden"),
+                            r.getString("proceso"),r.getString("actividad"),r.getString("tarea"),
+                            r.getString("evidencia_esperada"),r.getString("fuente_documental"),
+                            r.getString("referencia_documental"),r.getString("fuente_url"),r.getString("estado_validacion")), section.id());
             sections.set(i,new ChecklistSection(section.id(),section.code(),section.name(),section.order(),items));
         }
         return sections;

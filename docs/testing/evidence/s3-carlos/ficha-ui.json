@@ -1,0 +1,93 @@
+{
+  "fecha": "2026-12-12T15:39:43+00:00",
+  "entorno": "Backend JAR + PostgreSQL 16 (Flyway V1–V4 y R__) + frontend Vite + Chromium sin interfaz; usuario consultor de demostración",
+  "aprobadas": 17,
+  "total": 17,
+  "comprobaciones": [
+    {
+      "check": "Abre la ficha desde la biblioteca",
+      "ok": true,
+      "detail": "http://localhost:5174/biblioteca/8"
+    },
+    {
+      "check": "Sección «Propósito» con texto",
+      "ok": true,
+      "detail": "109 caracteres"
+    },
+    {
+      "check": "Sección «Audiencia y perfiles» con texto",
+      "ok": true,
+      "detail": "62 caracteres"
+    },
+    {
+      "check": "Sección «Introducción» con texto",
+      "ok": true,
+      "detail": "285 caracteres"
+    },
+    {
+      "check": "Sección «Contenido principal» con texto",
+      "ok": true,
+      "detail": "349 caracteres"
+    },
+    {
+      "check": "Sección «Fuente citada» con texto",
+      "ok": true,
+      "detail": "328 caracteres"
+    },
+    {
+      "check": "Botón oficial apunta a ISO en pestaña nueva y seguro",
+      "ok": true,
+      "detail": "https://www.iso.org/standard/51153.html"
+    },
+    {
+      "check": "Tipo de acceso visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Verificación en hora de Ecuador",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Relaciones en ambos sentidos (salientes e inversas)",
+      "ok": true,
+      "detail": "Normas relacionadas | Es guía de 29110-4-1 · Especificaciones de perfiles de software |  | Guía de gestión e ingeniería del Perfil Básico especificado en 4-1. |  | Amplía 29110-5-1-1 · Guía del Perfil de Entrada |  | El Perfil Básico es el siguiente nivel de la hoja de ruta después del Perfil de Ent"
+    },
+    {
+      "check": "Navega a la norma relacionada",
+      "ok": true,
+      "detail": "Especificaciones de perfiles de software"
+    },
+    {
+      "check": "Acepta el código en la URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Norma inexistente muestra 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Las 14 partes muestran ficha y botón oficial",
+      "ok": true,
+      "detail": "todas"
+    },
+    {
+      "check": "Móvil sin desbordamiento horizontal",
+      "ok": true,
+      "detail": "scrollWidth=390"
+    },
+    {
+      "check": "Sin errores de JavaScript",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Solo errores HTTP esperados",
+      "ok": true,
+      "detail": "401 POST /api/v1/auth/refresh; 404 GET /api/v1/standards/999999"
+    }
+  ]
+}

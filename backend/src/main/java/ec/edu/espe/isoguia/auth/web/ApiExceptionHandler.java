@@ -92,7 +92,7 @@ public class ApiExceptionHandler {
             case BAD_REQUEST -> "malformed";
             case UNAUTHORIZED -> "unauthorized";
             case FORBIDDEN -> "forbidden";
-            case NOT_FOUND -> "notFound";
+            case NOT_FOUND -> "not-found";
             case CONFLICT -> "conflict";
             default -> "error";
         };

@@ -1,10 +1,22 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Speechmark } from '../components/Speechmark'
 import { useAuth } from '../auth/useAuth'
 import { modulosPermitidos } from '../auth/permisos'
 
 const claseEnlace = ({ isActive }: { isActive: boolean }) =>
   `side-link${isActive ? ' is-active' : ''}`
+
+const TITULOS: Record<string, string> = {
+  '/': 'Inicio',
+  '/organizaciones': 'Organizaciones',
+  '/biblioteca': 'Biblioteca',
+  '/evaluaciones': 'Listas de verificación',
+  '/tablero': 'Tablero y reportes',
+  '/historial': 'Historial',
+  '/administracion': 'Administración',
+  '/no-autorizado': 'Acceso denegado',
+}
 
 function iniciales(nombre: string) {
   return nombre
@@ -17,6 +29,18 @@ function iniciales(nombre: string) {
 
 export function Layout() {
   const { sesion, logout } = useAuth()
+  const ubicacion = useLocation()
+  const contenido = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const titulo = TITULOS[ubicacion.pathname]
+      ?? (ubicacion.pathname.startsWith('/biblioteca/') ? 'Ficha de norma' : 'ISO-Guía 29110')
+    document.title = `${titulo} · ISO-Guía 29110`
+    // En una SPA el foco no cambia al navegar: se traslada al contenido para
+    // que lectores de pantalla y teclado continúen desde la nueva página.
+    const frame = window.requestAnimationFrame(() => contenido.current?.focus({ preventScroll: true }))
+    return () => window.cancelAnimationFrame(frame)
+  }, [ubicacion.pathname])
 
   if (!sesion) {
     return null
@@ -27,6 +51,9 @@ export function Layout() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido principal
+      </a>
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
@@ -79,7 +106,7 @@ export function Layout() {
           <p className="sidebar-note">Acceso según tu rol · ARQ-01</p>
         </aside>
 
-        <main className="main-content">
+        <main className="main-content" id="contenido" ref={contenido} tabIndex={-1}>
           <Outlet />
         </main>
       </div>

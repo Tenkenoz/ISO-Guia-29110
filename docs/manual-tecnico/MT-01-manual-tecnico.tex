@@ -1,0 +1,1867 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------- Idioma
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+\IfFileExists{spanish.ldf}{%
+  \usepackage[spanish,es-tabla,es-nodecimaldot]{babel}%
+}{%
+  \AtBeginDocument{%
+    \renewcommand{\contentsname}{Índice general}%
+    \renewcommand{\tablename}{Tabla}%
+    \renewcommand{\figurename}{Figura}%
+    \renewcommand{\listtablename}{Índice de tablas}%
+    \renewcommand{\listfigurename}{Índice de figuras}%
+    \renewcommand{\refname}{Referencias}%
+    \renewcommand{\appendixname}{Anexo}%
+  }%
+}
+
+% --------------------------------------------------------------- Márgenes
+\usepackage{geometry}
+\geometry{left=2.54cm,right=2.54cm,top=2.54cm,bottom=2.54cm}
+
+% --------------------------------------------------------------- Espaciado
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0.3cm}
+
+% --------------------------------------------------------------- Gráficos
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{ragged2e}
+
+% --------------------------------------------------------------- Colores
+\usepackage{xcolor}
+\definecolor{grisGuia}{gray}{0.45}
+\definecolor{fondoCodigo}{gray}{0.96}
+\definecolor{bordeCodigo}{gray}{0.82}
+\definecolor{fondoNota}{gray}{0.97}
+\definecolor{bordeNota}{gray}{0.55}
+
+% ---------------------------------------------------------------- Enlaces
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+
+% -------------------------------------------------------------- Metadatos
+% Complete estos valores; el resto del documento se arma solo.
+\newcommand{\tituloDocumento}{MT-01: Manual técnico}
+\newcommand{\versionDocumento}{ISO-Guía 29110 (Grupo 1)}
+\newcommand{\portadaActividad}{MT-01: MANUAL TÉCNICO}
+\newcommand{\portadaSubtitulo}{Instalación, despliegue y mantenimiento del sistema ISO-Guía 29110}
+\newcommand{\tituloInforme}{Manual técnico de instalación, despliegue y mantenimiento — ISO-Guía 29110}
+\newcommand{\autor}{Carlos Caiza}
+\newcommand{\carrera}{Ingeniería de Software}
+\newcommand{\asignatura}{Aseguramiento de la Calidad del Software}
+\newcommand{\docente}{Ing. Diego Gamboa, Mgtr.}
+\newcommand{\fechaEntrega}{13 de diciembre de 2026}
+
+% ------------------------------------------------------ Encabezado y pie
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{\tituloDocumento}}
+\fancyhead[R]{\small\textit{\versionDocumento}}
+\fancyfoot[C]{\small Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ----------------------------------------- Ajustes de estos informes
+% Diagrama de arquitectura
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+% Logotipo y enlaces largos
+\graphicspath{{./}{../}}
+\usepackage{xurl}
+% Columnas de tabla alineadas a la izquierda
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{4pt}
+\setlength{\emergencystretch}{3em}
+\captionsetup{justification=raggedright,singlelinecheck=false}
+
+% Bloques de código y notas técnicas
+\usepackage{listings}
+\usepackage{needspace}
+\usepackage{tcolorbox}
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{fondoCodigo},
+  frame=single,
+  rulecolor=\color{bordeCodigo},
+  framesep=5pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=0.4em,
+  belowskip=0.6em,
+  inputencoding=utf8,
+  extendedchars=true,
+  literate=
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {Ü}{{\"U}}1
+    {§}{{\S}}1 {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1
+    {—}{{---}}1 {–}{{--}}1 {…}{{\ldots}}1 {→}{{->}}1 {≈}{{$\approx$}}1
+}
+
+\newtcolorbox{notaTecnica}[1][]{
+  colback=fondoNota,
+  colframe=bordeNota,
+  boxrule=0.5pt,
+  leftrule=3pt,
+  arc=2pt,
+  left=8pt,
+  right=8pt,
+  top=6pt,
+  bottom=6pt,
+  before skip=0.6em,
+  after skip=0.8em,
+  #1
+}
+
+\newcommand{\code}[1]{{\footnotesize\ttfamily #1}}
+\newcommand{\refapa}[1]{{\RaggedRight\noindent\hangindent=1.27cm\hangafter=1 #1\par}}
+
+\usepackage{calc}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\setcounter{secnumdepth}{0}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\begin{document}
+
+% --- PORTADA ---
+\thispagestyle{empty}
+\begin{center}
+    \includegraphics[width=4cm]{Logo_ESPE.png} \\
+    \vspace{1cm}
+    {\Large \textbf{UNIVERSIDAD DE LAS FUERZAS ARMADAS ESPE}}\\
+    {\large \textbf{MATRIZ SANGOLQUÍ}}\\
+    \vspace{0.5cm}
+    {\large \textbf{DEPARTAMENTO DE CIENCIAS DE LA COMPUTACIÓN}}\\
+    \vspace{0.3cm}
+    {\large \textbf{CARRERA DE SOFTWARE}}\\
+    \vspace{1cm}
+    {\LARGE \textbf{\portadaActividad\mbox{}}}\\
+    \vspace{0.4cm}
+    {\large \portadaSubtitulo\mbox{}}\\
+    \vspace{1.2cm}
+\end{center}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.45}
+    \begin{tabular}{|L{4cm}|L{10.3cm}|}
+        \hline
+        \textbf{Título:} & \tituloInforme \\ \hline
+        \textbf{Autor:} & \autor \\ \hline
+        \textbf{Carrera:} & \carrera \\ \hline
+        \textbf{Asignatura:} & \asignatura \\ \hline
+        \textbf{Docente:} & \docente \\ \hline
+        \textbf{Fecha de entrega:} & \fechaEntrega \\ \hline
+    \end{tabular}
+\end{table}
+
+\newpage
+
+
+% Cuerpo sincronizado desde MT-01-manual-tecnico.md con Pandoc.
+\hypertarget{mt-01-manual-tuxe9cnico-iso-guuxeda-29110}{%
+\section{MT-01 Manual técnico --- ISO-Guía
+29110}\label{mt-01-manual-tuxe9cnico-iso-guuxeda-29110}}
+
+\begin{quote}
+Actualización local de integración final (\#17), 13/12/2026: sobre
+develop \passthrough{\nolinkurl{d40aaf9}} (Jonathan integrado), la
+candidata de Erick \passthrough{\nolinkurl{1b0b32f}} incorpora V10
+(membresía exacta de ítems al finalizar), lectura de acciones
+conservadas tras pasar a C/NA y descripción estructurada en XLSX.
+Verificación central: 120 pruebas backend con PostgreSQL/Testcontainers
+y 140 frontend; lint sin errores (advertencias), build correcto. Esta
+evidencia no sustituye la instalación en otro equipo físico de §15.2 ni
+la aprobación independiente y merge pendientes. Los registros de
+\passthrough{\nolinkurl{9e9a012}} y \passthrough{\nolinkurl{ede7d00}} se
+conservan abajo como bases históricas, no como el SHA final publicado.
+\end{quote}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Campo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Detalle
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Código & MT-01 \\
+Producto & Manual técnico: instalación, despliegue y mantenimiento \\
+Proyecto & ISO-Guía 29110 (Grupo 1) \\
+Autor & Carlos Caiza \\
+Revisores & Sebastián Lasso (primera versión, PR \#52); Erick Obando
+(actualización del Sprint 3) \\
+Sprint & 3 --- Integración funcional y entrega \\
+Rama & \nolinkurl{fix/erick-s3-integracion-final} (conserva autoría documental de Carlos) \\
+Issue & \href{https://github.com/Tenkenoz/ISO-Guia-29110/issues/15}{\#15
+--- {[}S3 · 2/4{]} Carlos: fichas, enlaces, historial y manual técnico},
+que absorbió a \#27 \\
+Versión verificada (histórica) & \passthrough{\nolinkurl{develop}} en
+\passthrough{\nolinkurl{9e9a012}} para la ejecución de §15.1 \\
+Candidata de integración & \passthrough{\nolinkurl{1b0b32f}}, sobre
+develop \passthrough{\nolinkurl{d40aaf9}} (\#66 integrado) \\
+Fecha & 13 de diciembre de 2026 (actualización de alcance) \\
+Estado & Candidata pendiente de integración y aceptación final; falta la
+instalación en un equipo distinto (§15.2) \\
+\end{longtable}
+
+\begin{quote}
+\textbf{Alcance de esta versión.} Describe la candidata
+\passthrough{\nolinkurl{1b0b32f}} sobre develop
+\passthrough{\nolinkurl{d40aaf9}}, que ya integra evidencias, acciones y
+administración (V1--V9). La candidata incorpora V10, separa
+producto/evidencia y corrige historial, acciones y XLSX. IP-01 registra
+pruebas actuales con PostgreSQL y navegador; §15.1 conserva la medición
+histórica de \passthrough{\nolinkurl{9e9a012}}, no una instalación
+externa nueva. Los ítems demo son sintéticos y \textbf{no normativos}.
+Siguen pendientes revisión independiente, instalación en otro equipo
+(§15.2), validación humana, contenido normativo y despliegue/publicación
+finales.
+\end{quote}
+
+\hypertarget{contenido}{%
+\subsection{Contenido}\label{contenido}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \protect\hyperlink{1-objetivo-y-alcance}{Objetivo y alcance}
+\item
+  \protect\hyperlink{2-arquitectura-de-despliegue}{Arquitectura de
+  despliegue}
+\item
+  \protect\hyperlink{3-requisitos}{Requisitos}
+\item
+  \protect\hyperlink{4-obtenciuxf3n-del-cuxf3digo-y-convenciones}{Obtención
+  del código y convenciones}
+\item
+  \protect\hyperlink{5-variables-de-configuraciuxf3n}{Variables de
+  configuración}
+\item
+  \protect\hyperlink{6-instalaciuxf3n-con-docker-compose}{Instalación
+  con Docker Compose}
+\item
+  \protect\hyperlink{7-verificaciuxf3n-posterior-a-la-instalaciuxf3n}{Verificación
+  posterior a la instalación}
+\item
+  \protect\hyperlink{8-base-de-datos-migraciones-y-semillas}{Base de
+  datos, migraciones y semillas}
+\item
+  \protect\hyperlink{9-usuarios-iniciales}{Usuarios iniciales}
+\item
+  \protect\hyperlink{10-ejecuciuxf3n-nativa-para-desarrollo-y-pruebas}{Ejecución
+  nativa para desarrollo y pruebas}
+\item
+  \protect\hyperlink{11-despliegue-en-servidor}{Despliegue en servidor}
+\item
+  \protect\hyperlink{12-respaldo-y-restauraciuxf3n}{Respaldo y
+  restauración}
+\item
+  \protect\hyperlink{13-actualizaciuxf3n-y-mantenimiento}{Actualización
+  y mantenimiento}
+\item
+  \protect\hyperlink{14-soluciuxf3n-de-errores}{Solución de errores}
+\item
+  \protect\hyperlink{15-registro-de-verificaciuxf3n}{Registro de
+  verificación}
+\item
+  \protect\hyperlink{16-trazabilidad}{Trazabilidad}
+\item
+  \protect\hyperlink{17-pendientes}{Pendientes}
+\item
+  \protect\hyperlink{18-referencias}{Referencias}
+\end{enumerate}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\hypertarget{objetivo-y-alcance}{%
+\subsection{1. Objetivo y alcance}\label{objetivo-y-alcance}}
+
+Permitir que una persona distinta del equipo de desarrollo instale,
+configure, opere, respalde y actualice ISO-Guía 29110 sin pasos
+implícitos (RNF-06, CA-12).
+
+Incluye: requisitos, variables, instalación con Docker Compose (vía
+recomendada), ejecución nativa para desarrollo, base de datos y
+semillas, usuarios iniciales, despliegue en servidor con HTTPS, respaldo
+y restauración, actualización, tareas de mantenimiento y solución de
+errores.
+
+No incluye el uso funcional de la aplicación (manual de usuario, \#28)
+ni el diseño interno del código (ARQ-01, DIS-01).
+
+\hypertarget{arquitectura-de-despliegue}{%
+\subsection{2. Arquitectura de
+despliegue}\label{arquitectura-de-despliegue}}
+
+\begin{lstlisting}
+Navegador --HTTP(S)--> frontend  (nginx-unprivileged 1.27 + build de React)  puerto FRONTEND_PORT -> 8080 (uid 101)
+                          |  /api/*  proxy al mismo origen
+
+                       backend   (Spring Boot 4.2, JRE 21, uid 10001)  puerto BACKEND_PORT -> 8080
+                          |  JDBC                    | archivos
+
+                       db (PostgreSQL 16)         volumen evidence_data
+                       volumen db_data            /var/lib/isoguia/evidence
+                       5432 solo en la red interna
+\end{lstlisting}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Servicio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Imagen / construcción
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Persistencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Salud
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Notas
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\nolinkurl{db}} &
+\passthrough{\nolinkurl{postgres:16-alpine}} & volumen
+\passthrough{\nolinkurl{db\_data}} &
+\passthrough{\nolinkurl{pg\_isready}} & El puerto 5432 \textbf{no} se
+publica en el host. \\
+\passthrough{\nolinkurl{backend}} &
+\passthrough{\nolinkurl{backend/Dockerfile}}: compila con JDK 21 y
+ejecuta con JRE 21 como usuario sin privilegios & volumen
+\passthrough{\nolinkurl{evidence\_data}} &
+\passthrough{\nolinkurl{GET /actuator/health}} =
+\passthrough{\nolinkurl{UP}} & Aplica las migraciones Flyway al
+arrancar. \\
+\passthrough{\nolinkurl{frontend}} &
+\passthrough{\nolinkurl{frontend/Dockerfile}}: compila con Node 22 y
+sirve con
+\passthrough{\nolinkurl{nginxinc/nginx-unprivileged:1.27-alpine}};
+ejecuta como uid 101 & --- & \passthrough{\nolinkurl{GET /healthz}} =
+\passthrough{\nolinkurl{ok}} & Escucha en 8080 dentro del contenedor.
+Usa \passthrough{\nolinkurl{deploy/nginx.conf}}: proxy
+\passthrough{\nolinkurl{/api/}}, recarga de rutas SPA y
+\passthrough{\nolinkurl{client\_max\_body\_size 12m}}. \\
+\end{longtable}
+
+Orden de arranque garantizado por Compose: \passthrough{\nolinkurl{db}}
+saludable → \passthrough{\nolinkurl{backend}} saludable →
+\passthrough{\nolinkurl{frontend}}. Los tres servicios usan
+\passthrough{\nolinkurl{restart: unless-stopped}}.
+
+El navegador solo habla con el frontend: Nginx reenvía
+\passthrough{\nolinkurl{/api/v1}} al backend en el mismo origen, por eso
+la cookie HttpOnly de refresh funciona sin depender de CORS.
+
+La SPA expone las rutas \passthrough{\nolinkurl{/}},
+\passthrough{\nolinkurl{/organizaciones}},
+\passthrough{\nolinkurl{/biblioteca}},
+\passthrough{\nolinkurl{/biblioteca/:codigo}},
+\passthrough{\nolinkurl{/evaluaciones}},
+\passthrough{\nolinkurl{/tablero}}, \passthrough{\nolinkurl{/historial}}
+y \passthrough{\nolinkurl{/administracion}}; esta última solo para el
+rol \passthrough{\nolinkurl{ADMINISTRADOR}}. La API se sirve bajo
+\passthrough{\nolinkurl{/api/v1}} y agrupa autenticación
+(\passthrough{\nolinkurl{/auth}}), catálogo
+(\passthrough{\nolinkurl{/families}},
+\passthrough{\nolinkurl{/standards}},
+\passthrough{\nolinkurl{/catalog}}), organizaciones
+(\passthrough{\nolinkurl{/organizations}}), evaluaciones
+(\passthrough{\nolinkurl{/assessments}}, incluidas métricas, brechas,
+reportes, historial, comparación, evidencias y acciones de mejora),
+descarga de evidencias (\passthrough{\nolinkurl{/evidences}}) y
+administración (\passthrough{\nolinkurl{/admin}}, solo
+\passthrough{\nolinkurl{ADMINISTRADOR}}).
+
+Los reportes PDF y XLSX se generan dentro del backend con PDFBox y
+Apache POI, con las fuentes estándar de PDF: no requieren paquetes ni
+fuentes instalados en el sistema ni en la imagen (verificado en §15.1).
+
+\hypertarget{requisitos}{%
+\subsection{3. Requisitos}\label{requisitos}}
+
+\hypertarget{instalaciuxf3n-con-docker-recomendada}{%
+\subsubsection{3.1 Instalación con Docker
+(recomendada)}\label{instalaciuxf3n-con-docker-recomendada}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Componente
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Requisito
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Verificado en §15
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Git & 2.x & Sí \\
+Docker Engine (Linux) o Docker Desktop (Windows/macOS) & Compose v2:
+comando \passthrough{\nolinkurl{docker compose}}, no
+\passthrough{\nolinkurl{docker-compose}} & Docker 29.10.1, Compose
+5.8.1 \\
+Generador de secretos & \passthrough{\nolinkurl{openssl}} (Linux/macOS;
+en Windows lo incluye Git Bash) & Sí \\
+Navegador & Chrome, Firefox o Edge actuales & Sí \\
+Internet en la primera construcción & Docker Hub, Maven Central y
+registro npm & Sí \\
+\end{longtable}
+
+No se necesita JDK, Node ni PostgreSQL en el equipo: se compilan dentro
+de las imágenes. En Windows usar Docker Desktop con WSL 2. Si la cuenta
+Linux no pertenece al grupo \passthrough{\nolinkurl{docker}}, agregarla
+(\passthrough{\nolinkurl{sudo usermod -aG docker $USER}} y volver a
+iniciar sesión) en lugar de ejecutar Compose con
+\passthrough{\nolinkurl{sudo}}.
+
+\textbf{Recursos medidos} (§15.1): imágenes de 616 MB (backend), 76 MB
+(frontend) y 421 MB (PostgreSQL); en reposo el backend usa ≈ 390 MiB de
+RAM, la base ≈ 43 MiB y Nginx ≈ 7 MiB. Recomendación mínima: 2 núcleos,
+4 GB de RAM libres y 5 GB de disco libres, incluida la caché de
+construcción.
+
+\hypertarget{ejecuciuxf3n-nativa-solo-desarrollo}{%
+\subsubsection{3.2 Ejecución nativa (solo
+desarrollo)}\label{ejecuciuxf3n-nativa-solo-desarrollo}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Componente
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Requisito
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+JDK & 21 o superior con \passthrough{\nolinkurl{javac}} (CI usa Temurin
+21; el \passthrough{\nolinkurl{pom.xml}} compila para Java 21). \\
+Node.js & 22.22.2 o superior dentro de la rama 22 (CI), 24.15+ o 26+. \\
+PostgreSQL & 16, local o en contenedor. \\
+Docker & Necesario para las pruebas con Testcontainers del backend. \\
+\end{longtable}
+
+\hypertarget{puertos}{%
+\subsubsection{3.3 Puertos}\label{puertos}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Puerto del host
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Servicio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Uso
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+5173 & frontend & \passthrough{\nolinkurl{FRONTEND\_PORT}} & Acceso de
+los usuarios; el contenedor escucha en 8080
+(\passthrough{\nolinkurl{FRONTEND\_PORT}} → 8080). \\
+8080 & backend & \passthrough{\nolinkurl{BACKEND\_PORT}} & Diagnóstico y
+\passthrough{\nolinkurl{actuator/health}}; en servidor, solo
+\passthrough{\nolinkurl{127.0.0.1}} (§11). \\
+--- & db & --- & No publicado; acceso con \passthrough{\nolinkurl{psql}}
+dentro del contenedor (§8.3). \\
+\end{longtable}
+
+\hypertarget{obtenciuxf3n-del-cuxf3digo-y-convenciones}{%
+\subsection{4. Obtención del código y
+convenciones}\label{obtenciuxf3n-del-cuxf3digo-y-convenciones}}
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/Tenkenoz/ISO-Guia-29110.git
+cd ISO-Guia-29110
+git switch main      # version entregable; develop solo para integracion del equipo
+\end{lstlisting}
+
+Todos los comandos de este manual se ejecutan \textbf{desde la raíz del
+repositorio}.
+
+Para no repetir los parámetros de Compose, definir esta función en la
+terminal:
+
+\begin{lstlisting}[language=bash]
+# bash / zsh (Linux, macOS, Git Bash)
+isoguia() { docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml "$@"; }
+\end{lstlisting}
+
+\begin{lstlisting}
+# PowerShell
+function isoguia { docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml @args }
+\end{lstlisting}
+
+\passthrough{\nolinkurl{-p isoguia}} fija el nombre del proyecto de
+Compose. Sin él, Compose usa el nombre de la carpeta del archivo
+(\passthrough{\nolinkurl{deploy}}), un nombre genérico que puede
+coincidir con otros proyectos del equipo. Los volúmenes quedan como
+\passthrough{\nolinkurl{isoguia\_db\_data}} e
+\passthrough{\nolinkurl{isoguia\_evidence\_data}}. Si se instaló antes
+con el comando sin \passthrough{\nolinkurl{-p}}, los datos están en
+\passthrough{\nolinkurl{deploy\_db\_data}}; para conservarlos, migrarlos
+con respaldo y restauración (§12).
+
+\hypertarget{variables-de-configuraciuxf3n}{%
+\subsection{5. Variables de
+configuración}\label{variables-de-configuraciuxf3n}}
+
+Las variables se definen en \passthrough{\nolinkurl{deploy/.env}}, copia
+local de \passthrough{\nolinkurl{deploy/.env.example}}. El archivo
+\passthrough{\nolinkurl{.env}} está en
+\passthrough{\nolinkurl{.gitignore}} y la CI rechaza su presencia en el
+repositorio.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Servicio
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Obligatoria
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Valor por defecto
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Regla
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\nolinkurl{POSTGRES\_DB}} & db & No &
+\passthrough{\nolinkurl{isoguia}} & Nombre de la base. Solo se aplica al
+crear el volumen por primera vez. \\
+\passthrough{\nolinkurl{POSTGRES\_USER}} & db & No &
+\passthrough{\nolinkurl{isoguia}} & Usuario propietario. Solo se aplica
+al crear el volumen. \\
+\passthrough{\nolinkurl{POSTGRES\_PASSWORD}} & db & \textbf{Sí} & --- &
+Contraseña del usuario. Solo se aplica al crear el volumen; para
+cambiarla después ver §13.2. \\
+\passthrough{\nolinkurl{DB\_URL}} & backend & No &
+\passthrough{\nolinkurl{jdbc:postgresql://db:5432/isoguia}} &
+\passthrough{\nolinkurl{db}} es el nombre del servicio en la red de
+Compose; la base debe coincidir con
+\passthrough{\nolinkurl{POSTGRES\_DB}}. \\
+\passthrough{\nolinkurl{DB\_USERNAME}} & backend & No &
+\passthrough{\nolinkurl{isoguia}} & Igual a
+\passthrough{\nolinkurl{POSTGRES\_USER}}. \\
+\passthrough{\nolinkurl{DB\_PASSWORD}} & backend & \textbf{Sí} & --- &
+Igual a \passthrough{\nolinkurl{POSTGRES\_PASSWORD}}. \\
+\passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}} & backend & No &
+\passthrough{\nolinkurl{http://localhost:5173}} & Orígenes exactos
+separados por coma: esquema, host y puerto, sin ruta, barra final ni
+comodín. Toda petición con \passthrough{\nolinkurl{Origin}} fuera de la
+lista recibe 403. \passthrough{\nolinkurl{localhost}} y
+\passthrough{\nolinkurl{127.0.0.1}} son orígenes distintos. \\
+\passthrough{\nolinkurl{EVIDENCE\_STORAGE\_PATH}} & backend & No &
+\passthrough{\nolinkurl{/var/lib/isoguia/evidence}} & Ruta dentro del
+contenedor, montada en \passthrough{\nolinkurl{evidence\_data}}. No
+cambiarla sin cambiar el montaje. \\
+\passthrough{\nolinkurl{AUTH\_JWT\_SECRET}} & backend & \textbf{Sí} &
+--- & Mínimo 32 bytes. Generar con
+\passthrough{\nolinkurl{openssl rand -hex 32}}. Cambiarlo invalida los
+access tokens vigentes (§13.2). \\
+\passthrough{\nolinkurl{AUTH\_JWT\_ISSUER}} & backend & No &
+\passthrough{\nolinkurl{iso-guia}} & Emisor de los JWT. \\
+\passthrough{\nolinkurl{AUTH\_ACCESS\_TOKEN\_TTL}} & backend & No &
+\passthrough{\nolinkurl{PT30M}} & Duración ISO-8601 del access token. \\
+\passthrough{\nolinkurl{AUTH\_REFRESH\_TOKEN\_TTL}} & backend & No &
+\passthrough{\nolinkurl{P30D}} & Duración ISO-8601 del refresh token. \\
+\passthrough{\nolinkurl{AUTH\_REFRESH\_COOKIE\_SECURE}} & backend & No &
+\passthrough{\nolinkurl{true}} en Compose;
+\passthrough{\nolinkurl{false}} en la plantilla &
+\passthrough{\nolinkurl{false}} solo para HTTP local. En HTTPS,
+\passthrough{\nolinkurl{true}}. \\
+\passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED}} & backend & No &
+\passthrough{\nolinkurl{false}} & Crea las cuentas de demostración
+(§9.1). Desactivar en producción. \\
+\passthrough{\nolinkurl{AUTH\_DEMO\_PASSWORD}} & backend & Si la demo
+está activa & --- & Mínimo 12 caracteres. \\
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE}} & backend & No &
+vacío & \passthrough{\nolinkurl{demo}} carga el checklist sintético
+\textbf{no normativo} (§8.2). Una base que arrancó con
+\passthrough{\nolinkurl{demo}} debe seguir con
+\passthrough{\nolinkurl{demo}} (§14). Vacío en producción. \\
+\passthrough{\nolinkurl{BACKEND\_PORT}} & Compose & No &
+\passthrough{\nolinkurl{8080}} & Puerto del host. Acepta
+\passthrough{\nolinkurl{IP:puerto}}, por ejemplo
+\passthrough{\nolinkurl{127.0.0.1:8080}}. \\
+\passthrough{\nolinkurl{FRONTEND\_PORT}} & Compose & No &
+\passthrough{\nolinkurl{5173}} & Igual que el anterior. Si cambia,
+actualizar \passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}}. \\
+\passthrough{\nolinkurl{SERVER\_PORT}} & backend nativo & No &
+\passthrough{\nolinkurl{8080}} & Solo ejecución nativa (§10). \\
+\passthrough{\nolinkurl{VITE\_API\_BASE\_URL}} & frontend (build) & No &
+\passthrough{\nolinkurl{/api/v1}} & Se incorpora al build y es pública.
+En Compose se usa el valor por defecto. \\
+\end{longtable}
+
+Reglas para los valores:
+
+\begin{itemize}
+\tightlist
+\item
+  Generar contraseñas y secretos con
+  \passthrough{\nolinkurl{openssl rand -hex 24}} /
+  \passthrough{\nolinkurl{openssl rand -hex 32}}. Los valores
+  hexadecimales evitan problemas con \passthrough{\nolinkurl{$}},
+  comillas, espacios o \passthrough{\nolinkurl{\#}}, que Compose
+  interpreta dentro de \passthrough{\nolinkurl{.env}}.
+\item
+  No reutilizar los valores de otro integrante ni copiarlos en issues,
+  PR o capturas.
+\item
+  \passthrough{\nolinkurl{deploy/.env}} contiene secretos: guardarlo con
+  permisos restringidos (\passthrough{\nolinkurl{chmod 600 deploy/.env}}
+  en Linux) y respaldarlo fuera del repositorio.
+\end{itemize}
+
+\hypertarget{instalaciuxf3n-con-docker-compose}{%
+\subsection{6. Instalación con Docker
+Compose}\label{instalaciuxf3n-con-docker-compose}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{Crear la configuración local.}
+
+\begin{lstlisting}[language=bash]
+cp deploy/.env.example deploy/.env          # PowerShell: Copy-Item deploy/.env.example deploy/.env
+openssl rand -hex 24                        # contrasena de la base
+openssl rand -hex 32                        # secreto JWT
+\end{lstlisting}
+\item
+  \textbf{Editar \passthrough{\nolinkurl{deploy/.env}}.} Pegar la
+  contraseña en \passthrough{\nolinkurl{POSTGRES\_PASSWORD}} \textbf{y}
+  en \passthrough{\nolinkurl{DB\_PASSWORD}} (el mismo valor), y el
+  secreto en \passthrough{\nolinkurl{AUTH\_JWT\_SECRET}}. Para una
+  instalación local por HTTP, conservar
+  \passthrough{\nolinkurl{AUTH\_REFRESH\_COOKIE\_SECURE=false}}. Para
+  disponer de cuentas de prueba, poner
+  \passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED=true}} y una contraseña de
+  12 caracteres o más en \passthrough{\nolinkurl{AUTH\_DEMO\_PASSWORD}}
+  (§9.1). Para probar evaluaciones, métricas, reportes e historial,
+  poner también \passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE=demo}}
+  (§8.2): sin él no hay ítems que evaluar.
+\item
+  \textbf{Validar la configuración.} Sin salida significa correcto; si
+  falta una variable obligatoria, Compose indica cuál.
+
+\begin{lstlisting}[language=bash]
+isoguia config --quiet
+\end{lstlisting}
+\item
+  \textbf{Construir e iniciar.} \passthrough{\nolinkurl{--wait}} espera
+  hasta que los tres servicios estén saludables. La primera construcción
+  tarda ≈ 2 a 3 minutos más la descarga de las imágenes base (§15.1);
+  las siguientes usan la caché.
+
+\begin{lstlisting}[language=bash]
+isoguia up -d --build --wait
+\end{lstlisting}
+\item
+  \textbf{Comprobar el estado.} \passthrough{\nolinkurl{db}},
+  \passthrough{\nolinkurl{backend}} y \passthrough{\nolinkurl{frontend}}
+  deben mostrar \passthrough{\nolinkurl{(healthy)}}.
+
+\begin{lstlisting}[language=bash]
+isoguia ps
+\end{lstlisting}
+\item
+  \textbf{Abrir} \url{http://localhost:5173} y continuar con la
+  verificación (§7).
+\end{enumerate}
+
+Operación diaria:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Acción
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comando
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Efecto sobre los datos
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Ver registros & \passthrough{\nolinkurl{isoguia logs -f backend}} &
+Ninguno \\
+Detener & \passthrough{\nolinkurl{isoguia stop}} & Se conservan \\
+Iniciar de nuevo & \passthrough{\nolinkurl{isoguia up -d --wait}} & Se
+conservan \\
+Eliminar contenedores & \passthrough{\nolinkurl{isoguia down}} & Se
+conservan los volúmenes \\
+\textbf{Eliminar todo} & \passthrough{\nolinkurl{isoguia down -v}} &
+\textbf{Borra la base y las evidencias.} Solo en desarrollo o tras
+respaldar. \\
+\end{longtable}
+
+\hypertarget{verificaciuxf3n-posterior-a-la-instalaciuxf3n}{%
+\subsection{7. Verificación posterior a la
+instalación}\label{verificaciuxf3n-posterior-a-la-instalaciuxf3n}}
+
+Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1
+conserva la ejecución histórica de \passthrough{\nolinkurl{9e9a012}}. La
+regresión actual de \passthrough{\nolinkurl{1b0b32f}} se registra en
+IP-01, con PostgreSQL real y35 comprobaciones HTTP/navegador; no
+sustituye una instalación externa ni afirma ejecutar todos los
+procedimientos de respaldo/restauración.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Comprobación
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Cómo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado esperado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+V-01 & Contenedores & \passthrough{\nolinkurl{isoguia ps}} &
+\passthrough{\nolinkurl{db}}, \passthrough{\nolinkurl{backend}} y
+\passthrough{\nolinkurl{frontend}}
+\passthrough{\nolinkurl{(healthy)}} \\
+V-02 & Salud del backend &
+\passthrough{\nolinkurl{curl http://localhost:8080/actuator/health}} &
+\passthrough{\nolinkurl{\{"groups":["liveness","readiness"],"status":"UP"\}}} \\
+V-03 & Frontend & Abrir \url{http://localhost:5173} & Pantalla de inicio
+de sesión \\
+V-04 & Recarga de ruta SPA & Abrir \url{http://localhost:5173/historial}
+y \url{http://localhost:5173/administracion} y recargar & La aplicación
+carga; Nginx no devuelve 404 (la ruta administrativa exige rol
+\passthrough{\nolinkurl{ADMINISTRADOR}}) \\
+V-05 & Migraciones & Consulta 1 & En develop
+\passthrough{\nolinkurl{d40aaf9}}: V1--V9; en la candidata
+\passthrough{\nolinkurl{1b0b32f}}: V1--V10. Cuatro repetibles (cinco con
+el perfil \passthrough{\nolinkurl{demo}}), todas con
+\passthrough{\nolinkurl{success = t}} \\
+V-06 & Catálogo inicial & Consulta 2 & 1 familia, 14 normas y 19
+relaciones; con el perfil \passthrough{\nolinkurl{demo}}, además 1
+apartado y 4 ítems \\
+V-07 & Inicio de sesión & Ingresar con una cuenta (§9) & Se muestra el
+panel; recargar la página conserva la sesión \\
+V-08 & Persistencia & Crear una organización,
+\passthrough{\nolinkurl{isoguia down}},
+\passthrough{\nolinkurl{isoguia up -d --wait}} & La organización sigue
+registrada \\
+V-09 & Biblioteca y fichas & Abrir \textbf{Biblioteca} y la ficha de
+29110-5-1-2 & 14 normas; la ficha muestra el enlace al sitio oficial y
+las normas relacionadas \\
+V-10 & Evaluación (perfil \passthrough{\nolinkurl{demo}}) & Como
+evaluador, crear una organización y, en \textbf{Listas de verificación},
+una evaluación de 29110-5-1-2; responder los 4 ítems y finalizarla &
+Queda finalizada y en solo lectura; aparece en \textbf{Historial} y en
+\textbf{Tablero y reportes} \\
+V-11 & Reportes & En \textbf{Tablero y reportes}, como administrador o
+evaluador, «Descargar PDF» y «Descargar XLSX» & Ambos archivos se
+descargan y se abren \\
+\end{longtable}
+
+\begin{lstlisting}[language=bash]
+# Consulta 1
+isoguia exec db psql -U isoguia -d isoguia -c \
+  "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
+# Consulta 2
+isoguia exec db psql -U isoguia -d isoguia -c \
+  "SELECT (SELECT count(*) FROM familia) AS familias, (SELECT count(*) FROM norma) AS normas,
+          (SELECT count(*) FROM relacion_norma) AS relaciones, (SELECT count(*) FROM apartado) AS apartados,
+          (SELECT count(*) FROM item_verificacion) AS items;"
+\end{lstlisting}
+
+Si se cambió \passthrough{\nolinkurl{POSTGRES\_USER}} o
+\passthrough{\nolinkurl{POSTGRES\_DB}}, reemplazar
+\passthrough{\nolinkurl{isoguia}} en \passthrough{\nolinkurl{-U}} y
+\passthrough{\nolinkurl{-d}}.
+
+\hypertarget{base-de-datos-migraciones-y-semillas}{%
+\subsection{8. Base de datos, migraciones y
+semillas}\label{base-de-datos-migraciones-y-semillas}}
+
+\hypertarget{migraciones}{%
+\subsubsection{8.1 Migraciones}\label{migraciones}}
+
+Flyway aplica las migraciones de
+\passthrough{\nolinkurl{backend/src/main/resources/db/migration}} cada
+vez que arranca el backend. Hibernate usa
+\passthrough{\nolinkurl{ddl-auto=validate}}: si una entidad no coincide
+con el esquema, el backend no inicia.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Archivo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tipo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contenido
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Issue / integración
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\nolinkurl{V1\_\_esquema\_inicial.sql}} & Versionada &
+Esquema del modelo REQ-01 / DIS-01 & \#8 \\
+\passthrough{\nolinkurl{V2\_\_autenticacion\_refresh.sql}} & Versionada
+& Refresh tokens y último acceso & \#46 \\
+\passthrough{\nolinkurl{V3\_\_organizaciones.sql}} & Versionada &
+Ampliación de organización y bloqueo optimista & \#10 \\
+\passthrough{\nolinkurl{V4\_\_fichas\_normas.sql}} & Versionada & Datos
+de ficha de norma, cita de la fuente y relaciones del catálogo & \#15 \\
+\passthrough{\nolinkurl{V5\_\_reapertura\_evaluacion.sql}} & Versionada
+& Tabla \passthrough{\nolinkurl{evaluacion\_reapertura}}: reaperturas
+auditadas con el resultado anterior & \#15 \\
+\passthrough{\nolinkurl{V6\_\_evidence\_metadata.sql}} & Versionada &
+Metadatos de evidencia: observación, responsable y fecha de
+actualización & \#16; integrada en \passthrough{\nolinkurl{develop}}
+\passthrough{\nolinkurl{3302e51}} \\
+\passthrough{\nolinkurl{V7\_\_structured\_improvement\_actions.sql}} &
+Versionada & Tablas \passthrough{\nolinkurl{accion\_mejora}} y
+\passthrough{\nolinkurl{accion\_mejora\_historial}} para acciones
+estructuradas & \#16; integrada en \passthrough{\nolinkurl{develop}}
+\passthrough{\nolinkurl{3302e51}} \\
+\passthrough{\nolinkurl{V8\_\_checklist\_traceability.sql}} & Versionada
+& Trazabilidad del ítem (proceso, actividad, tarea, evidencia y fuentes)
+y estado de validación & \#16; integrada en
+\passthrough{\nolinkurl{develop}} \passthrough{\nolinkurl{3302e51}} \\
+\passthrough{\nolinkurl{V9\_\_administracion\_contenido\_rbac.sql}} &
+Versionada & Orden de familia y norma, descripción de apartado y tabla
+\passthrough{\nolinkurl{administracion\_auditoria}} & \#23; integrada en
+develop \passthrough{\nolinkurl{d40aaf9}} mediante \#66 \\
+\passthrough{\nolinkurl{V10\_\_membresia\_congelada\_evaluacion.sql}} &
+Versionada & Miembros exactos del checklist de cada cierre; relleno
+histórico solo si todas las respuestas y sus conteos coinciden con el
+resultado congelado & \#17; checkout final probado, pendiente de
+revisión/merge \\
+\passthrough{\nolinkurl{R\_\_01\_familia\_iso29110.sql}} & Repetible &
+Familia ISO/IEC 29110 & \#11, \#15 \\
+\passthrough{\nolinkurl{R\_\_02\_catalogo\_iso29110.sql}} & Repetible &
+Catálogo de 14 normas, fichas, fuentes y tipo de acceso & \#11, \#15 \\
+\passthrough{\nolinkurl{R\_\_02z\_mapa\_relaciones.sql}} & Repetible &
+Relaciones básicas del mapa del catálogo & \#12 \\
+\passthrough{\nolinkurl{R\_\_03\_relaciones\_iso29110.sql}} & Repetible
+& 19 relaciones entre las partes de la familia & \#15 \\
+\passthrough{\nolinkurl{db/demo/R\_\_03\_checklist\_demo.sql}} &
+Repetible, solo perfil \passthrough{\nolinkurl{demo}} & Apartado e ítems
+sintéticos \textbf{no normativos} de 29110-5-1-2 & \#13 \\
+\end{longtable}
+
+Reglas de mantenimiento:
+
+\begin{itemize}
+\tightlist
+\item
+  Una migración \passthrough{\nolinkurl{V}} integrada \textbf{nunca se
+  edita}: Flyway detecta el cambio de checksum y el backend no arranca.
+  Todo cambio de esquema se publica como
+  \passthrough{\nolinkurl{V<n+1>\_\_descripcion.sql}}.
+\item
+  Las migraciones \passthrough{\nolinkurl{R\_\_}} se reaplican cuando
+  cambia su contenido. Usan
+  \passthrough{\nolinkurl{INSERT … ON CONFLICT … DO UPDATE}}, por lo que
+  reaplicarlas no duplica filas.
+\item
+  No ejecutar DDL manual en ningún entorno: el esquema solo cambia
+  mediante migraciones.
+\item
+  V6--V9 son aditivas y no crean contenido normativo. V8 deja el
+  contenido existente en \passthrough{\nolinkurl{PENDIENTE\_VALIDACION}}
+  y los fixtures \passthrough{\nolinkurl{demo}} en
+  \passthrough{\nolinkurl{DEMO\_NO\_NORMATIVO}}; la validación humana
+  del contenido sigue pendiente (\#20).
+\item
+  Develop \passthrough{\nolinkurl{d40aaf9}} cierra en V9. La candidata
+  \passthrough{\nolinkurl{1b0b32f}} incluye
+  \passthrough{\nolinkurl{V10\_\_membresia\_congelada\_evaluacion.sql}},
+  probada con PostgreSQL y pendiente de revisión/integración.
+\end{itemize}
+
+\hypertarget{semillas}{%
+\subsubsection{8.2 Semillas}\label{semillas}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Semilla
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estado en la candidata \passthrough{\nolinkurl{1b0b32f}}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Familia y catálogo de normas & Cargados automáticamente: 1 familia, 14
+normas con su ficha y 19 relaciones. \\
+Apartados e ítems de verificación & Sin datos normativos (el checklist
+completo es \#20). Con
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE=demo}} se cargan 1
+apartado y 4 ítems sintéticos \textbf{no normativos} de 29110-5-1-2,
+suficientes para probar evaluación, métricas, reportes e historial. No
+sirven para evaluar conformidad. \\
+Evidencias y acciones de mejora & Sin datos iniciales; se crean desde la
+aplicación con las tablas de V6 y V7. \\
+Usuarios & Ninguno por migración; ver §9. \\
+\end{longtable}
+
+El perfil \passthrough{\nolinkurl{demo}} deja huella en la base: Flyway
+registra su migración. Una base que arrancó con
+\passthrough{\nolinkurl{demo}} no arranca sin él (§14), y quitarlo
+tampoco borra los ítems sintéticos. Para dejar de usarlo, reiniciar la
+base en desarrollo (§8.3) o restaurar un respaldo tomado antes de
+activarlo (§12.4). No activar \passthrough{\nolinkurl{demo}} en una base
+con datos reales.
+
+\hypertarget{acceso-a-la-base}{%
+\subsubsection{8.3 Acceso a la base}\label{acceso-a-la-base}}
+
+\begin{lstlisting}[language=bash]
+isoguia exec db psql -U isoguia -d isoguia     # consola interactiva; salir con \q
+\end{lstlisting}
+
+Para reiniciar \textbf{solo en desarrollo} con una base vacía:
+\passthrough{\nolinkurl{isoguia down -v}} y
+\passthrough{\nolinkurl{isoguia up -d --wait}}. Las migraciones y
+semillas se vuelven a aplicar solas.
+
+\hypertarget{usuarios-iniciales}{%
+\subsection{9. Usuarios iniciales}\label{usuarios-iniciales}}
+
+\hypertarget{cuentas-de-demostraciuxf3n-desarrollo-y-demostraciuxf3n}{%
+\subsubsection{9.1 Cuentas de demostración (desarrollo y
+demostración)}\label{cuentas-de-demostraciuxf3n-desarrollo-y-demostraciuxf3n}}
+
+Con \passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED=true}} y
+\passthrough{\nolinkurl{AUTH\_DEMO\_PASSWORD}} de 12 caracteres o más,
+el backend crea al arrancar, si no existen:
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Correo & Rol \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\nolinkurl{admin@demo.local}} & ADMINISTRADOR \\
+\passthrough{\nolinkurl{evaluador@demo.local}} & EVALUADOR \\
+\passthrough{\nolinkurl{consultor@demo.local}} & CONSULTOR \\
+\end{longtable}
+
+Las tres usan la contraseña de
+\passthrough{\nolinkurl{AUTH\_DEMO\_PASSWORD}}. El inicializador
+\textbf{no modifica cuentas existentes}: cambiar
+\passthrough{\nolinkurl{AUTH\_DEMO\_PASSWORD}} después del primer
+arranque no cambia su contraseña. Para regenerarlas en desarrollo,
+reiniciar la base (§8.3). En producción,
+\passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED=false}}.
+
+\hypertarget{primer-administrador-sin-modo-demostraciuxf3n-servidor}{%
+\subsubsection{9.2 Primer administrador sin modo demostración
+(servidor)}\label{primer-administrador-sin-modo-demostraciuxf3n-servidor}}
+
+Develop \passthrough{\nolinkurl{d40aaf9}} ya integra la pantalla de
+administración de usuarios y contenido (\#23, PR \#66). En un servidor
+vacío sin cuentas demo, el primer administrador se crea con SQL; la UI
+requiere una cuenta administrativa existente. Esta instrucción de
+arranque inicial no depende de que el PR esté pendiente.
+\passthrough{\nolinkurl{pgcrypto}} genera un hash bcrypt compatible con
+el \passthrough{\nolinkurl{BCryptPasswordEncoder}} del backend. La
+contraseña se lee sin eco y se pasa al contenedor como variable de
+entorno, no como argumento de la línea de comandos.
+
+\begin{lstlisting}[language=bash]
+read -rs -p "Contrasena del administrador (12+ caracteres): " ADMIN_PASSWORD; echo; export ADMIN_PASSWORD
+isoguia exec -T -e ADMIN_PASSWORD db sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v clave="$ADMIN_PASSWORD"' <<'SQL'
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+INSERT INTO usuario (nombre, correo, contrasena_hash, rol, activo)
+VALUES ('Administrador', lower('admin@su-dominio.example'), crypt(:'clave', gen_salt('bf', 12)), 'ADMINISTRADOR', TRUE);
+DROP EXTENSION pgcrypto;
+SQL
+unset ADMIN_PASSWORD
+\end{lstlisting}
+
+Reemplazar el nombre y el correo antes de ejecutarlo. La salida esperada
+es \passthrough{\nolinkurl{CREATE EXTENSION}},
+\passthrough{\nolinkurl{INSERT 0 1}} y
+\passthrough{\nolinkurl{DROP EXTENSION}}; después se puede iniciar
+sesión con ese correo. La extensión se elimina porque la aplicación no
+la usa. Mientras la administración de la candidata no esté integrada,
+para desactivar una cuenta:
+
+\begin{lstlisting}[language=bash]
+isoguia exec db psql -U isoguia -d isoguia -c \
+  "UPDATE usuario SET activo = FALSE WHERE lower(correo) = lower('cuenta@su-dominio.example');"
+\end{lstlisting}
+
+Una cuenta inactiva recibe 401 al iniciar sesión o renovar su sesión.
+
+\hypertarget{ejecuciuxf3n-nativa-para-desarrollo-y-pruebas}{%
+\subsection{10. Ejecución nativa para desarrollo y
+pruebas}\label{ejecuciuxf3n-nativa-para-desarrollo-y-pruebas}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  \textbf{PostgreSQL 16.} Una instalación local o un contenedor aislado.
+  Si el puerto 5432 ya está ocupado, usar otro (por ejemplo
+  \passthrough{\nolinkurl{55432}}) y ajustar
+  \passthrough{\nolinkurl{DB\_URL}}.
+
+\begin{lstlisting}[language=bash]
+docker run -d --name isoguia-pg -e POSTGRES_DB=isoguia -e POSTGRES_USER=isoguia \
+  -e POSTGRES_PASSWORD=<contrasena-local> -p 127.0.0.1:5432:5432 postgres:16-alpine
+\end{lstlisting}
+\item
+  \textbf{Backend} (Spring Boot no lee archivos
+  \passthrough{\nolinkurl{.env}}; exportar las variables en la
+  terminal):
+
+\begin{lstlisting}[language=bash]
+cd backend
+export DB_URL=jdbc:postgresql://localhost:5432/isoguia DB_USERNAME=isoguia DB_PASSWORD=<contrasena-local>
+export AUTH_JWT_SECRET=$(openssl rand -hex 32) AUTH_REFRESH_COOKIE_SECURE=false
+export CORS_ALLOWED_ORIGINS=http://localhost:5173
+export AUTH_DEMO_ENABLED=true AUTH_DEMO_PASSWORD=<12+ caracteres>   # opcional
+export SPRING_PROFILES_ACTIVE=demo                                  # opcional: checklist sintetico (8.2)
+./mvnw spring-boot:run          # Windows: mvnw.cmd spring-boot:run
+\end{lstlisting}
+\item
+  \textbf{Frontend}, en otra terminal:
+
+\begin{lstlisting}[language=bash]
+cd frontend
+npm ci
+npm run dev                     # http://localhost:5173
+\end{lstlisting}
+
+  Vite reenvía \passthrough{\nolinkurl{/api}} a
+  \passthrough{\nolinkurl{http://localhost:8080}}. Si el backend usa
+  otro \passthrough{\nolinkurl{SERVER\_PORT}}, el proxy no lo sigue:
+  definir \passthrough{\nolinkurl{VITE\_API\_BASE\_URL}} con la URL
+  absoluta terminada en \passthrough{\nolinkurl{/api/v1}} y agregar el
+  origen del frontend a
+  \passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}}.
+\item
+  \textbf{Pruebas}, las mismas que ejecuta la CI
+  (\passthrough{\nolinkurl{.github/workflows/ci.yml}}):
+
+\begin{lstlisting}[language=bash]
+(cd backend && ./mvnw test)                                   # requiere Docker para Testcontainers
+(cd frontend && npm run lint && npm test && npm run build)
+\end{lstlisting}
+\end{enumerate}
+
+\hypertarget{despliegue-en-servidor}{%
+\subsection{11. Despliegue en servidor}\label{despliegue-en-servidor}}
+
+Configuración de referencia para un servidor Linux con Docker Engine, el
+plugin de Compose, un dominio y HTTPS. Se instala igual que en §6, con
+estos cambios en \passthrough{\nolinkurl{deploy/.env}}:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Variable
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Local
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Servidor
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\nolinkurl{AUTH\_REFRESH\_COOKIE\_SECURE}} &
+\passthrough{\nolinkurl{false}} & \passthrough{\nolinkurl{true}} \\
+\passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}} &
+\passthrough{\nolinkurl{http://localhost:5173}} &
+\passthrough{\nolinkurl{https://isoguia.su-dominio.example}} (el origen
+exacto que verá el navegador) \\
+\passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED}} &
+\passthrough{\nolinkurl{true}} (opcional) &
+\passthrough{\nolinkurl{false}}; crear el administrador según §9.2 \\
+\passthrough{\nolinkurl{FRONTEND\_PORT}} &
+\passthrough{\nolinkurl{5173}} &
+\passthrough{\nolinkurl{127.0.0.1:5173}}: solo el proxy TLS puede
+alcanzarlo \\
+\passthrough{\nolinkurl{BACKEND\_PORT}} & \passthrough{\nolinkurl{8080}}
+& \passthrough{\nolinkurl{127.0.0.1:8080}}: el backend no queda expuesto
+a la red \\
+\end{longtable}
+
+El enlace a \passthrough{\nolinkurl{127.0.0.1}} se verificó (§15).
+Delante del frontend se coloca un proxy con TLS. Ejemplo con Caddy, que
+obtiene y renueva el certificado automáticamente:
+
+\begin{lstlisting}
+isoguia.su-dominio.example {
+    reverse_proxy 127.0.0.1:5173
+}
+\end{lstlisting}
+
+Lista de control del servidor:
+
+\begin{itemize}
+\tightlist
+\item
+  Cortafuegos: abrir solo 22, 80 y 443.
+\item
+  \passthrough{\nolinkurl{sudo systemctl enable docker}}: con
+  \passthrough{\nolinkurl{restart: unless-stopped}}, los contenedores
+  vuelven a iniciar tras un reinicio del servidor.
+\item
+  Respaldo diario programado (§12.3) y copia fuera del servidor.
+\item
+  Para una demostración académica en un servidor, activar la demo solo
+  con una contraseña fuerte, compartida fuera del repositorio, y
+  desactivarla al terminar.
+\end{itemize}
+
+\begin{quote}
+El ejemplo de Caddy es una configuración de referencia: no se ejecutó en
+la verificación de §15 porque requiere un dominio público.
+\end{quote}
+
+\hypertarget{respaldo-y-restauraciuxf3n}{%
+\subsection{12. Respaldo y
+restauración}\label{respaldo-y-restauraciuxf3n}}
+
+\hypertarget{quuxe9-respaldar}{%
+\subsubsection{12.1 Qué respaldar}\label{quuxe9-respaldar}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Elemento
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Contiene
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Método
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Base de datos (\passthrough{\nolinkurl{isoguia\_db\_data}}) & Usuarios,
+organizaciones, evaluaciones, respuestas, reaperturas, catálogo &
+\passthrough{\nolinkurl{pg\_dump}} en formato personalizado \\
+Evidencias (\passthrough{\nolinkurl{isoguia\_evidence\_data}}) &
+Archivos adjuntos de evidencias (\#16, disponibles desde
+\passthrough{\nolinkurl{develop}} \passthrough{\nolinkurl{3302e51}};
+revisión de seguridad pendiente) & Archivo
+\passthrough{\nolinkurl{tar.gz}} del volumen \\
+\passthrough{\nolinkurl{deploy/.env}} & Secretos y configuración & Copia
+cifrada fuera del repositorio \\
+\end{longtable}
+
+La carpeta \passthrough{\nolinkurl{respaldos/}} de la raíz está en
+\passthrough{\nolinkurl{.gitignore}}. Los respaldos contienen datos de
+organizaciones y cuentas: guardarlos fuera del equipo, con acceso
+restringido.
+
+\hypertarget{crear-un-respaldo}{%
+\subsubsection{12.2 Crear un respaldo}\label{crear-un-respaldo}}
+
+Los comandos de §12 están escritos para bash (Linux, macOS, WSL o Git
+Bash). En Git Bash para Windows, ejecutar antes
+\passthrough{\nolinkurl{export MSYS\_NO\_PATHCONV=1}} para que no
+convierta las rutas internas de los contenedores
+(\passthrough{\nolinkurl{/datos}}, \passthrough{\nolinkurl{/tmp/…}}) en
+rutas de Windows.
+
+\begin{lstlisting}[language=bash]
+mkdir -p respaldos
+FECHA=$(date +%Y%m%d-%H%M)
+isoguia exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/isoguia.dump'
+isoguia cp db:/tmp/isoguia.dump "respaldos/isoguia-$FECHA.dump"
+isoguia exec -T db rm /tmp/isoguia.dump
+docker run --rm --user "$(id -u):$(id -g)" -v isoguia_evidence_data:/datos:ro \
+  -v "${PWD}/respaldos:/respaldo" alpine tar czf "/respaldo/evidencias-$FECHA.tgz" -C /datos .
+\end{lstlisting}
+
+El volcado se genera dentro del contenedor y se copia con
+\passthrough{\nolinkurl{compose cp}}; no se redirige la salida de
+\passthrough{\nolinkurl{pg\_dump}} con \passthrough{\nolinkurl{>}}
+porque Windows PowerShell 5.1 altera la salida binaria.
+\passthrough{\nolinkurl{--user}} hace que el
+\passthrough{\nolinkurl{.tgz}} pertenezca a la cuenta que ejecuta el
+respaldo y no a \passthrough{\nolinkurl{root}}.
+
+\hypertarget{programar-respaldos-servidor}{%
+\subsubsection{12.3 Programar respaldos
+(servidor)}\label{programar-respaldos-servidor}}
+
+Guardar como \passthrough{\nolinkurl{/opt/isoguia/respaldar.sh}}
+(ajustar la ruta del repositorio), dar permiso de ejecución con
+\passthrough{\nolinkurl{chmod 700}} y programarlo con
+\passthrough{\nolinkurl{crontab -e}}. Conserva 14 días.
+
+\begin{lstlisting}[language=bash]
+#!/usr/bin/env bash
+set -euo pipefail
+cd /opt/isoguia/ISO-Guia-29110                 # raiz del repositorio en el servidor
+dc() { docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml "$@"; }
+FECHA=$(date +%Y%m%d-%H%M)
+mkdir -p respaldos
+dc exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -f /tmp/isoguia.dump'
+dc cp db:/tmp/isoguia.dump "respaldos/isoguia-$FECHA.dump"
+dc exec -T db rm /tmp/isoguia.dump
+docker run --rm --user "$(id -u):$(id -g)" -v isoguia_evidence_data:/datos:ro \
+  -v "$PWD/respaldos:/respaldo" alpine tar czf "/respaldo/evidencias-$FECHA.tgz" -C /datos .
+find respaldos \( -name 'isoguia-*.dump' -o -name 'evidencias-*.tgz' \) -mtime +14 -delete
+\end{lstlisting}
+
+\begin{lstlisting}
+0 2 * * * /opt/isoguia/respaldar.sh >> "$HOME/isoguia-respaldo.log" 2>&1
+\end{lstlisting}
+
+Comprobar la restauración al menos una vez por sprint en un proyecto
+aparte (\passthrough{\nolinkurl{-p isoguia-prueba}}, con su propio
+\passthrough{\nolinkurl{.env}}), nunca sobre el entorno productivo.
+
+\hypertarget{restaurar}{%
+\subsubsection{12.4 Restaurar}\label{restaurar}}
+
+Se usa tras perder el volumen, para migrar a otro equipo o para volver a
+un estado anterior. \passthrough{\nolinkurl{pg\_restore --clean}}
+reemplaza el contenido actual de la base.
+
+\begin{lstlisting}[language=bash]
+isoguia down                                  # si se restaura sobre una instalacion existente
+isoguia up --no-start                         # crea contenedores y volumenes sin iniciarlos
+isoguia up -d --wait db                       # solo la base: el backend se inicia al final
+isoguia cp respaldos/isoguia-AAAAMMDD-HHMM.dump db:/tmp/restaurar.dump
+isoguia exec -T db sh -c \
+  'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner /tmp/restaurar.dump && rm /tmp/restaurar.dump'
+docker run --rm -v isoguia_evidence_data:/datos -v "${PWD}/respaldos:/respaldo:ro" alpine \
+  sh -c 'tar xzf /respaldo/evidencias-AAAAMMDD-HHMM.tgz -C /datos && chown -R 10001 /datos'
+isoguia up -d --wait
+\end{lstlisting}
+
+Los volúmenes se crean con \passthrough{\nolinkurl{up --no-start}} y no
+con \passthrough{\nolinkurl{docker volume create}}: un volumen creado a
+mano no lleva las etiquetas de Compose, que lo advierte en cada arranque
+y no lo elimina con \passthrough{\nolinkurl{down -v}}. Sobre un volumen
+de evidencias existente, \passthrough{\nolinkurl{tar}} agrega y
+sobrescribe archivos, pero no borra los que no están en el respaldo.
+\passthrough{\nolinkurl{chown -R 10001}} devuelve los archivos al
+usuario del backend. Después ejecutar §7. Flyway debe registrar
+\passthrough{\nolinkurl{Schema "public" is up to date. No migration necessary.}}
+si el respaldo es de la misma versión, o aplicar solo las migraciones
+nuevas si es anterior.
+
+\hypertarget{actualizaciuxf3n-y-mantenimiento}{%
+\subsection{13. Actualización y
+mantenimiento}\label{actualizaciuxf3n-y-mantenimiento}}
+
+\hypertarget{actualizar-a-una-nueva-versiuxf3n}{%
+\subsubsection{13.1 Actualizar a una nueva
+versión}\label{actualizar-a-una-nueva-versiuxf3n}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\item
+  Respaldar (§12.2).
+\item
+  Obtener la versión:
+
+\begin{lstlisting}[language=bash]
+git fetch origin && git switch main && git pull --ff-only
+\end{lstlisting}
+\item
+  Comparar variables nuevas de la plantilla con la configuración local.
+  Sin salida, no faltan variables. Al actualizar desde el Sprint 2
+  aparece \passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE}}: agregarla
+  vacía, o con \passthrough{\nolinkurl{demo}} solo en una instalación de
+  prueba (§8.2).
+
+\begin{lstlisting}[language=bash]
+diff <(grep -oE '^[A-Z_]+=' deploy/.env.example | sort) <(grep -oE '^[A-Z_]+=' deploy/.env | sort)
+\end{lstlisting}
+\item
+  Reconstruir e iniciar. Flyway aplica las migraciones nuevas al
+  arrancar:
+
+\begin{lstlisting}[language=bash]
+isoguia up -d --build --wait
+isoguia logs backend | grep -E "Successfully applied|up to date"
+\end{lstlisting}
+\item
+  Ejecutar §7.
+\end{enumerate}
+
+Desde la versión del Sprint 2 (\passthrough{\nolinkurl{main}} en
+\passthrough{\nolinkurl{8c57750}}), el arranque aplica V4 y V5, vuelve a
+aplicar las repetibles que cambiaron y conserva los datos (verificado en
+§15.1). La candidata incorpora además V6--V9; su aplicación sobre una
+instalación del Sprint 2 está pendiente de la verificación de
+integración y no se deduce de la ejecución histórica.
+
+\textbf{Reversión.} Volver al commit anterior no deshace las migraciones
+ya aplicadas. Para revertir:
+\passthrough{\nolinkurl{git switch --detach <commit-anterior>}},
+restaurar el respaldo del paso 1 (§12.4) y reconstruir.
+
+\hypertarget{tareas-periuxf3dicas}{%
+\subsubsection{13.2 Tareas periódicas}\label{tareas-periuxf3dicas}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tarea
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Frecuencia
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Procedimiento
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Revisar estado y salud & Diaria en servidor &
+\passthrough{\nolinkurl{isoguia ps}} y V-02 \\
+Revisar errores & Semanal &
+\passthrough{\nolinkurl{isoguia logs --since 168h backend \\| grep -E "ERROR\\|WARN"}} \\
+Respaldo & Diario y antes de cada actualización & §12.2 \\
+Limpiar refresh tokens vencidos & Mensual & Consulta 3. El backend no
+tiene una tarea programada que los elimine. \\
+Liberar espacio de imágenes & Después de actualizar &
+\passthrough{\nolinkurl{docker image prune}} (elimina las imágenes
+antiguas que quedaron sin etiqueta) \\
+Rotar \passthrough{\nolinkurl{AUTH\_JWT\_SECRET}} & Si se sospecha
+exposición & Editar \passthrough{\nolinkurl{deploy/.env}} y
+\passthrough{\nolinkurl{isoguia up -d --wait}}. Los access tokens
+anteriores dejan de valer; el frontend obtiene uno nuevo con la cookie
+de refresh, que no depende de ese secreto. \\
+Cambiar la contraseña de la base & Si se sospecha exposición & Consulta
+4; después poner el mismo valor en
+\passthrough{\nolinkurl{POSTGRES\_PASSWORD}} y
+\passthrough{\nolinkurl{DB\_PASSWORD}} de
+\passthrough{\nolinkurl{deploy/.env}} e
+\passthrough{\nolinkurl{isoguia up -d --wait}}. \\
+Actualizar PostgreSQL & Versiones menores: al reconstruir & Cambiar de
+versión mayor (16 → 17) exige respaldo y restauración en un volumen
+nuevo. \\
+\end{longtable}
+
+\begin{lstlisting}[language=bash]
+# Consulta 3: refresh tokens vencidos
+isoguia exec db psql -U isoguia -d isoguia -c "DELETE FROM token_refresco WHERE expira_en < now();"
+# Consulta 4: nueva contrasena de la base (generarla con openssl rand -hex 24)
+read -rs -p "Nueva contrasena de la base: " NUEVA; echo; export NUEVA
+isoguia exec -T -e NUEVA db sh -c \
+  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v clave="$NUEVA"' <<'SQL'
+ALTER ROLE CURRENT_USER PASSWORD :'clave';
+SQL
+unset NUEVA
+\end{lstlisting}
+
+Docker conserva los registros de los contenedores sin límite por
+defecto. En servidor, configurar la rotación del controlador de
+registros del daemon (\passthrough{\nolinkurl{max-size}},
+\passthrough{\nolinkurl{max-file}}).
+
+\hypertarget{soluciuxf3n-de-errores}{%
+\subsection{14. Solución de errores}\label{soluciuxf3n-de-errores}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Síntoma
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Causa
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Solución
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\passthrough{\nolinkurl{required variable AUTH\_JWT\_SECRET is missing a value: genere AUTH\_JWT\_SECRET localmente; no lo versione}}
+(o el equivalente para \passthrough{\nolinkurl{POSTGRES\_PASSWORD}} /
+\passthrough{\nolinkurl{DB\_PASSWORD}}) & Variable obligatoria vacía, o
+Compose se ejecutó sin \passthrough{\nolinkurl{--env-file deploy/.env}}
+& Completar \passthrough{\nolinkurl{deploy/.env}} (§6) y usar la función
+\passthrough{\nolinkurl{isoguia}}. \\
+El backend no arranca y Compose lo reinicia en bucle; registro:
+\passthrough{\nolinkurl{AUTH\_JWT\_SECRET debe tener al menos 32 bytes (256 bits) para HS256.}}
+& Secreto JWT demasiado corto &
+\passthrough{\nolinkurl{openssl rand -hex 32}} \\
+El backend no arranca y Compose lo reinicia en bucle; registro:
+\passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED=true exige AUTH\_DEMO\_PASSWORD con al menos 12 caracteres.}}
+& Demo activa sin contraseña válida & Definir
+\passthrough{\nolinkurl{AUTH\_DEMO\_PASSWORD}} o poner
+\passthrough{\nolinkurl{AUTH\_DEMO\_ENABLED=false}}. \\
+Registro:
+\passthrough{\nolinkurl{FATAL: password authentication failed for user "isoguia"}}
+& \passthrough{\nolinkurl{DB\_PASSWORD}} no coincide con la contraseña
+con que se \textbf{creó} el volumen & Igualar ambas variables. Si se
+cambió \passthrough{\nolinkurl{POSTGRES\_PASSWORD}} después de crear el
+volumen, ese cambio no se aplicó: usar §13.2 o, en desarrollo,
+\passthrough{\nolinkurl{isoguia down -v}}. \\
+\passthrough{\nolinkurl{frontend}} no inicia y
+\passthrough{\nolinkurl{backend}} queda
+\passthrough{\nolinkurl{unhealthy}} & El backend no arrancó &
+\passthrough{\nolinkurl{isoguia logs backend}} y buscar la causa en esta
+tabla. \\
+El backend se reinicia en bucle (\passthrough{\nolinkurl{isoguia ps}}:
+\passthrough{\nolinkurl{Restarting}}); registro:
+\passthrough{\nolinkurl{Detected applied migration not resolved locally: 03 checklist demo}}
+y \passthrough{\nolinkurl{Validate failed}} & La base arrancó con
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE=demo}} y ahora arranca
+sin él & Volver a
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE=demo}} e
+\passthrough{\nolinkurl{isoguia up -d --wait}}. Para dejar de usar los
+datos sintéticos, ver §8.2. \\
+\textbf{Listas de verificación} no muestra ítems & No hay checklist
+cargado: el normativo es \#20 y el sintético requiere el perfil
+\passthrough{\nolinkurl{demo}} & En una instalación de prueba,
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE=demo}} (§8.2). \\
+\passthrough{\nolinkurl{failed to set up container networking … address already in use}}
+/ \passthrough{\nolinkurl{port is already allocated}} & Otro proceso
+ocupa 5173 u 8080 & Cambiar \passthrough{\nolinkurl{FRONTEND\_PORT}} o
+\passthrough{\nolinkurl{BACKEND\_PORT}}. Si cambia el del frontend,
+actualizar \passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}}. \\
+El inicio de sesión responde 403 & El origen del navegador no está en
+\passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}} (por ejemplo
+\passthrough{\nolinkurl{127.0.0.1}} frente a
+\passthrough{\nolinkurl{localhost}}, otro puerto o una barra final) &
+Agregar el origen exacto e
+\passthrough{\nolinkurl{isoguia up -d --wait}}. \\
+La sesión se pierde al recargar la página &
+\passthrough{\nolinkurl{AUTH\_REFRESH\_COOKIE\_SECURE=true}} sobre HTTP:
+el navegador descarta la cookie & \passthrough{\nolinkurl{false}} en
+HTTP local; \passthrough{\nolinkurl{true}} solo con HTTPS. \\
+Flyway:
+\passthrough{\nolinkurl{Validate failed: Migrations have failed validation}}
+/ checksum mismatch & Se editó una migración \passthrough{\nolinkurl{V}}
+ya aplicada & Revertir la edición y publicar el cambio como una
+\passthrough{\nolinkurl{V}} nueva (§8.1). En desarrollo, también
+\passthrough{\nolinkurl{isoguia down -v}}. \\
+Hibernate: \passthrough{\nolinkurl{Schema-validation: missing column}} /
+\passthrough{\nolinkurl{missing table}} & Una entidad no coincide con el
+esquema o falta una migración & Corregir el código o agregar la
+migración; no cambiar \passthrough{\nolinkurl{ddl-auto}}. \\
+La construcción falla con \passthrough{\nolinkurl{/bin/sh\^M}} o
+\passthrough{\nolinkurl{./mvnw: not found}} &
+\passthrough{\nolinkurl{mvnw}} con fin de línea CRLF & El repositorio
+fija \passthrough{\nolinkurl{eol=lf}} en
+\passthrough{\nolinkurl{backend/.gitattributes}}; volver a clonar o
+ejecutar \passthrough{\nolinkurl{git checkout -- backend/mvnw}}. \\
+\passthrough{\nolinkurl{npm ci}} advierte
+\passthrough{\nolinkurl{EBADENGINE}}, o
+\passthrough{\nolinkurl{npm run dev}} /
+\passthrough{\nolinkurl{npm run build}} fallan al iniciar & Versión de
+Node no soportada por Vite o las dependencias & Usar Node 22.22.2+,
+24.15+ o 26+ (§3.2). \\
+Pruebas del backend:
+\passthrough{\nolinkurl{Could not find a valid Docker environment}} &
+Testcontainers no encuentra Docker & Iniciar Docker; la CI de GitHub ya
+lo tiene. \\
+\passthrough{\nolinkurl{permission denied while trying to connect to the Docker daemon socket}}
+& La cuenta no está en el grupo \passthrough{\nolinkurl{docker}} &
+§3.1 \\
+Registro: \passthrough{\nolinkurl{Using generated security password}} &
+Spring Boot configura un usuario en memoria por defecto & No se puede
+usar: HTTP Basic y el formulario de login están desactivados.
+Seguimiento en §15, observación O-02. \\
+\end{longtable}
+
+\hypertarget{registro-de-verificaciuxf3n}{%
+\subsection{15. Registro de
+verificación}\label{registro-de-verificaciuxf3n}}
+
+\hypertarget{ejecuciuxf3n-1-equipo-del-autor}{%
+\subsubsection{15.1 Ejecución 1 --- equipo del
+autor}\label{ejecuciuxf3n-1-equipo-del-autor}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Campo
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Valor
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fecha & 12 de diciembre de 2026 \\
+Ejecutor & Carlos Caiza \\
+Equipo & Arch Linux (kernel 7.3), 8 núcleos, 15 GiB de RAM \\
+Herramientas & Docker 29.10.1, Compose 5.8.1, Git 2.56, Chromium
+(Playwright) para la parte de navegador \\
+Código & Clon nuevo desde GitHub en una carpeta temporal y
+\passthrough{\nolinkurl{.env}} nuevo con secretos generados. Primero
+\passthrough{\nolinkurl{main}} en \passthrough{\nolinkurl{8c57750}}
+(Sprint 2); después \passthrough{\nolinkurl{develop}} en
+\passthrough{\nolinkurl{9e9a012}} con el ajuste de Compose de esta
+rama \\
+Puertos & \passthrough{\nolinkurl{FRONTEND\_PORT=15173}} y
+\passthrough{\nolinkurl{BACKEND\_PORT=127.0.0.1:18080}}, porque 8080
+estaba ocupado en el equipo;
+\passthrough{\nolinkurl{CORS\_ALLOWED\_ORIGINS}} ajustado al puerto del
+frontend \\
+Tiempos & Construcción sin caché de las imágenes del proyecto: 2 min 5
+s, con las imágenes base ya descargadas; \passthrough{\nolinkurl{up}} de
+una instalación limpia hasta servicios saludables: 28 s; arranque del
+backend: 7 s \\
+\end{longtable}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Paso
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Resultado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Instalación del Sprint 2 y actualización (§13.1) & Aprobado: respaldo
+previo, la comparación de variables muestra
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE}}; el arranque aplica
+V4 y V5, vuelve a aplicar R\_\_01, R\_\_02 y R\_\_03 y conserva la
+organización y los usuarios. El backend arranca con
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE}} vacío. \\
+§6 instalación limpia con \passthrough{\nolinkurl{demo}} y
+V-01\ldots V-04 & Aprobado: \passthrough{\nolinkurl{db}} y
+\passthrough{\nolinkurl{backend}} \passthrough{\nolinkurl{(healthy)}};
+\passthrough{\nolinkurl{/}}, \passthrough{\nolinkurl{/organizaciones}},
+\passthrough{\nolinkurl{/biblioteca}},
+\passthrough{\nolinkurl{/evaluaciones}},
+\passthrough{\nolinkurl{/historial}} y
+\passthrough{\nolinkurl{/tablero}} responden 200 con la aplicación \\
+V-05 migraciones & Aprobado: V1 a V5, R\_\_01, R\_\_02, R\_\_02z,
+R\_\_03 (relaciones) y R\_\_03 (checklist demo), todas con
+\passthrough{\nolinkurl{success = t}} \\
+V-06 catálogo & Aprobado: 1 familia, 14 normas, 19 relaciones, 1
+apartado y 4 ítems \\
+V-07 sesión & Aprobado vía API a través de Nginx: login 200,
+\passthrough{\nolinkurl{/auth/me}} 200, refresh con cookie 200; un
+\passthrough{\nolinkurl{Origin}} no permitido devuelve 403 \\
+V-08 persistencia & Aprobado: organizaciones, evaluaciones y usuarios
+conservados tras
+\passthrough{\nolinkurl{down}}/\passthrough{\nolinkurl{up}}; Flyway:
+\passthrough{\nolinkurl{Schema "public" is up to date}} \\
+V-09 biblioteca y fichas & Aprobado: API con 14 normas; prueba de
+navegador de la ficha 17/17 \\
+V-10 evaluación & Aprobado: finalizar con ítems pendientes devuelve 409;
+con todo respondido queda finalizada, editarla devuelve 409, y el
+historial y el tablero muestran el resultado congelado. Prueba de
+navegador del historial (finalizar, cambio de checklist, comparar,
+reabrir y volver a finalizar, vista móvil) 24/24 \\
+V-11 reportes & Aprobado dentro de la imagen Docker: PDF 1.6 y XLSX de 4
+hojas, ambos 200; el consultor recibe 403 al exportar \\
+§11 enlace a \passthrough{\nolinkurl{127.0.0.1}} & Aprobado:
+\passthrough{\nolinkurl{BACKEND\_PORT=127.0.0.1:18080}} escucha solo en
+loopback \\
+§12 respaldo y restauración & Aprobado con el esquema del Sprint 3: tras
+\passthrough{\nolinkurl{down -v}} y restauración coinciden
+organizaciones, evaluaciones, respuestas, reaperturas, usuarios e ítems;
+el archivo de evidencia sintético se restaura y el backend puede
+escribir en el volumen \\
+§14 perfil \passthrough{\nolinkurl{demo}} retirado & Reproducido: sin
+\passthrough{\nolinkurl{demo}}, una base que arrancó con él deja el
+backend en reinicio con
+\passthrough{\nolinkurl{Detected applied migration not resolved locally: 03 checklist demo}};
+al volver a \passthrough{\nolinkurl{demo}} arranca de nuevo \\
+\end{longtable}
+
+La ejecución del 9 de diciembre (clon de
+\passthrough{\nolinkurl{develop}} en \passthrough{\nolinkurl{231f4e0}})
+verificó además §9.2 (primer administrador y cuenta inactiva), §10
+(ejecución nativa), el cambio de contraseña de la base de §13.2 y los
+mensajes de §14. Esos procedimientos no cambiaron en el Sprint 3, salvo
+la variable opcional del perfil \passthrough{\nolinkurl{demo}} en §10, y
+no se repitieron.
+
+Observaciones de la verificación:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Código
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Observación
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Tratamiento
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+O-01 & El volumen \passthrough{\nolinkurl{evidence\_data}} se creaba a
+nombre de \passthrough{\nolinkurl{root}} y el usuario del backend (uid
+10001) no podía escribir evidencias. & Corregido en
+\passthrough{\nolinkurl{backend/Dockerfile}} (PR \#52). Un volumen
+creado antes de la corrección requiere
+\passthrough{\nolinkurl{chown -R 10001}} (§12.4). \\
+O-02 & Spring Boot registra
+\passthrough{\nolinkurl{Using generated security password}} al arrancar:
+configura un usuario en memoria que no se usa. & Sigue presente el 12 de
+diciembre. No explotable (sin HTTP Basic ni formulario), pero imprime
+una contraseña en los registros. Se propone excluir esa
+autoconfiguración en la tarea de seguridad. \\
+O-03 & Sin \passthrough{\nolinkurl{-p}}, el proyecto de Compose se llama
+\passthrough{\nolinkurl{deploy}}. & El manual y el README usan
+\passthrough{\nolinkurl{-p isoguia}} (§4). \\
+O-04 & Compose no pasaba
+\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE}} al backend: una
+instalación con Docker no podía cargar el checklist sintético y no había
+ítems que evaluar. & Corregido en esta rama:
+\passthrough{\nolinkurl{deploy/docker-compose.yml}} y
+\passthrough{\nolinkurl{deploy/.env.example}} incluyen la variable,
+vacía por defecto. \\
+O-05 & El perfil \passthrough{\nolinkurl{demo}} no se puede retirar de
+una base que ya arrancó con él (Flyway falla la validación). &
+Documentado en §8.2 y §14. Una corrección posible es permitir repetibles
+ausentes en Flyway
+(\passthrough{\nolinkurl{ignore-migration-patterns}}); queda a decisión
+del equipo. \\
+\end{longtable}
+
+Esta ejecución es \textbf{histórica} (\passthrough{\nolinkurl{develop}}
+\passthrough{\nolinkurl{9e9a012}}) y no cubre V6--V9 ni la candidata
+\passthrough{\nolinkurl{ede7d00}}. No se reutiliza como evidencia de la
+integración final ni de la administración.
+
+\hypertarget{ejecuciuxf3n-2-equipo-distinto-criterio-de-aceptaciuxf3n-de-27}{%
+\subsubsection{15.2 Ejecución 2 --- equipo distinto (criterio de
+aceptación de
+\#27)}\label{ejecuciuxf3n-2-equipo-distinto-criterio-de-aceptaciuxf3n-de-27}}
+
+\textbf{Pendiente.} La ejecuta Erick Obando en su propio equipo como
+parte de \#17, siguiendo §6 y §7 sin ayuda del autor, y registra aquí el
+resultado.
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Campo & Valor \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Fecha & \\
+Ejecutor & \\
+Sistema operativo y versión & \\
+Docker / Compose & \\
+Commit & \\
+Tiempo total & \\
+Pasos con dudas o fallos & \\
+Resultado (Aprobado / Rechazado) & \\
+\end{longtable}
+
+\hypertarget{trazabilidad}{%
+\subsection{16. Trazabilidad}\label{trazabilidad}}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Elemento
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Relación con este manual
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Estado
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+RNF-06 Portabilidad / CA-12 & Instalación limpia: §6, §7 y §15 &
+Ejecución del autor aprobada el 12/12 sobre el Sprint 3; falta la del
+equipo distinto (§15.2) \\
+RNF-05 Mantenibilidad / CA-13 & README e instrucciones de instalación,
+actualización y mantenimiento & Este documento y el README
+actualizados \\
+R-08 Instalación no reproducible (RSK-01) & Mitigación: procedimiento
+verificado desde un clon limpio y actualización desde el Sprint 2 &
+Mitigado parcialmente hasta §15.2 \\
+\#27 & Primera versión: PR \#52 (integrada) & Cerrado; su seguimiento
+pasó a \#15 \\
+\#15 & Actualización del Sprint 3: rama
+\passthrough{\nolinkurl{docs/carlos-s3-manual-tecnico}} & En revisión \\
+\#17 & Ejecución en un equipo distinto (§15.2) y revalidación final del
+manual & Pendiente, a cargo de Erick Obando \\
+\end{longtable}
+
+\hypertarget{pendientes}{%
+\subsection{17. Pendientes}\label{pendientes}}
+
+Este manual se actualizará cuando cada entrega quede integrada en
+\passthrough{\nolinkurl{develop}}:
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Entrega
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Actualización necesaria
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\#20 Checklist normativo & Conteos de apartados e ítems en §8.2 y V-06;
+aclarar si el perfil \passthrough{\nolinkurl{demo}} sigue siendo
+necesario. \\
+\#16 Evidencias & Límite de tamaño de archivos: Nginx acepta 1 MB por
+petición por defecto (\passthrough{\nolinkurl{client\_max\_body\_size}})
+y Spring Boot también limita las cargas \emph{multipart}. Ambos deben
+configurarse en \#16 y documentarse aquí. Verificar §12 con archivos
+reales. \\
+\#23 Administración & Sustituir el procedimiento SQL de §9.2 por la
+pantalla de usuarios. Con la administración de contenido, revisar
+§8.2. \\
+Seguridad & Observación O-02. \\
+Cierre (\#17) & Ejecución 2 en equipo distinto (§15.2) y revalidación
+final del manual. \\
+\end{longtable}
+
+Ya incorporados en esta versión: biblioteca y fichas (\#12, \#15),
+listas de verificación (\#13), métricas, tablero y reportes (\#17, fase
+E), cierre, reapertura e historial (\#15).
+
+\hypertarget{referencias}{%
+\subsection{18. Referencias}\label{referencias}}
+
+\begin{itemize}
+\tightlist
+\item
+  Caiza, C. (2026). \emph{DIS-01 Diseño físico de la base de datos}.
+  Repositorio \passthrough{\nolinkurl{Tenkenoz/ISO-Guia-29110}}.
+\item
+  Caiza, C. (2026). \emph{CAT-01 Catálogo inicial ISO/IEC 29110}.
+  Repositorio \passthrough{\nolinkurl{Tenkenoz/ISO-Guia-29110}}.
+\item
+  Jaguaco, J. (2026). \emph{ARQ-01 Arquitectura inicial}. Repositorio
+  \passthrough{\nolinkurl{Tenkenoz/ISO-Guia-29110}}.
+\item
+  Grupo 1. (2026). \emph{Plan de pruebas} y \emph{Matriz de trazabilidad
+  de pruebas}. Repositorio
+  \passthrough{\nolinkurl{Tenkenoz/ISO-Guia-29110}}.
+\item
+  Grupo 1. (2026). \emph{Plan integral de desarrollo del proyecto
+  ISO-Guía 29110} (v1.0).
+\item
+  Docker Inc.~(2026). \emph{Docker Compose documentation}.
+  \url{https://docs.docker.com/compose/}
+\item
+  PostgreSQL Global Development Group. (2026). \emph{PostgreSQL 16
+  documentation: pg\_dump, pg\_restore, pgcrypto}.
+  \url{https://www.postgresql.org/docs/16/}
+\item
+  Redgate. (2026). \emph{Flyway documentation}.
+  \url{https://documentation.red-gate.com/flyway}
+\item
+  VMware Tanzu. (2026). \emph{Spring Boot reference documentation}.
+  \url{https://docs.spring.io/spring-boot/}
+\end{itemize}
+
+\end{document}

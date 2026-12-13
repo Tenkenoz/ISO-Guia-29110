@@ -12,9 +12,16 @@ import { StandardPartPage } from './library/StandardPartPage'
 import { NoAutorizadoPage } from './pages/NoAutorizadoPage'
 import { NoEncontradaPage } from './pages/NoEncontradaPage'
 import { EvaluationsPage } from './assessments/EvaluationsPage'
+import { DashboardPage } from './dashboard/DashboardPage'
+import { HistoryPage } from './history/HistoryPage'
+import { AdminPage } from './admin/AdminPage'
 
 const moduloBiblioteca = MODULOS.find((modulo) => modulo.ruta === '/biblioteca')
 const moduloEvaluaciones = MODULOS.find((modulo) => modulo.ruta === '/evaluaciones')
+const moduloTablero = MODULOS.find((modulo) => modulo.ruta === '/tablero')
+const moduloHistorial = MODULOS.find((modulo) => modulo.ruta === '/historial')
+const moduloAdministracion = MODULOS.find((modulo) => modulo.ruta === '/administracion')
+const RUTAS_PROPIAS = ['/biblioteca', '/evaluaciones', '/tablero', '/historial', '/administracion']
 
 export default function App() {
   return (
@@ -38,7 +45,19 @@ export default function App() {
                 <Route path="/biblioteca/:codigo" element={<StandardPartPage />} />
               </Route>
 
-              {MODULOS.filter((modulo) => !['/biblioteca', '/evaluaciones'].includes(modulo.ruta)).map((modulo) => (
+              <Route element={<ProtectedRoute roles={moduloTablero?.roles} />}>
+                <Route path="/tablero" element={<DashboardPage />} />
+              </Route>
+
+              <Route element={<ProtectedRoute roles={moduloHistorial?.roles} />}>
+                <Route path="/historial" element={<HistoryPage />} />
+              </Route>
+
+              <Route element={<ProtectedRoute roles={moduloAdministracion?.roles} />}>
+                <Route path="/administracion" element={<AdminPage />} />
+              </Route>
+
+              {MODULOS.filter((modulo) => !RUTAS_PROPIAS.includes(modulo.ruta)).map((modulo) => (
                 <Route key={modulo.ruta} element={<ProtectedRoute roles={modulo.roles} />}>
                   <Route
                     path={modulo.ruta}

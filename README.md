@@ -33,9 +33,14 @@ La pila técnica confirmada para el proyecto es **React + Spring Boot + PostgreS
 issue [#36](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36).
 
 El Sprint 1 entregó la documentación de inicio, arquitectura, requisitos, modelo
-de datos, riesgos y planificación de pruebas. El Sprint 2 inicia la plataforma
-base y los módulos obligatorios; los resultados de pruebas se publicarán solo
-cuando existan evidencias reproducibles.
+de datos, riesgos y planificación de pruebas. El Sprint 2 está publicado en main
+mediante PR #57 y su milestone está cerrado. Ver [AV-02](docs/evidencias-iso29110/AV-02-cierre-sprint-2.md).
+
+En esta rama, la fase E de Erick agrega métricas, tablero y reportes con aceptación
+local ejecutada; requiere revisión independiente y merge antes del relevo al equipo.
+Ver [relevo Sprint 3](docs/coordination/SPRINT-3-RELEVO.md) y
+[pruebas/evidencia](docs/testing/ERICK-S3-ACEPTACION.md). Los ítems actuales son DEMO /
+NO NORMATIVOS; no equivalen a cobertura normativa completa o certificación ISO.
 
 ## Inicio local del Sprint 2
 
@@ -49,14 +54,21 @@ cp deploy/.env.example deploy/.env
 # Editar SOLO deploy/.env: contraseñas de PostgreSQL y AUTH_JWT_SECRET.
 # Para generar el secreto JWT local: openssl rand -hex 32
 # No subir los valores generados a Git.
-docker compose --env-file deploy/.env -f deploy/docker-compose.yml up --build
+docker compose -p isoguia --env-file deploy/.env -f deploy/docker-compose.yml up -d --build --wait
 ```
+
+El procedimiento completo y verificado (requisitos, variables, base de datos, usuarios
+iniciales, despliegue en servidor, respaldo, actualización y solución de errores) está
+en el manual técnico MT-01 ([PDF](docs/manual-tecnico/MT-01-manual-tecnico.pdf) ·
+[Markdown](docs/manual-tecnico/MT-01-manual-tecnico.md)).
 
 `AUTH_JWT_SECRET` es obligatorio; no existe un secreto de producción por defecto.
 Para probar cuentas sintéticas se puede activar explícitamente `AUTH_DEMO_ENABLED`
 y proporcionar `AUTH_DEMO_PASSWORD` según la guía del backend. En producción deben
 estar desactivadas. `AUTH_REFRESH_COOKIE_SECURE=false` se limita al desarrollo por
-HTTP; en despliegue HTTPS usar `true`.
+HTTP; en despliegue HTTPS usar `true`. Para probar evaluaciones, métricas, reportes e historial
+sin el checklist normativo, `SPRING_PROFILES_ACTIVE=demo` carga ítems sintéticos NO
+NORMATIVOS; una base que arrancó con `demo` debe seguir con `demo` (MT-01 §8.2).
 
 El frontend usa `/api/v1` a través de Nginx; las rutas SPA admiten recarga directa.
 El healthcheck del backend se publica en `http://localhost:8080/actuator/health`.

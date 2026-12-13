@@ -1,0 +1,49 @@
+{
+  "fecha": "2026-12-13T04:19:28.762Z",
+  "entorno": {
+    "navegador": "Chromium 136 headless",
+    "frontend": "http://127.0.0.1:5173",
+    "viewport": "1440x1000",
+    "datos": "sintéticos"
+  },
+  "comprobaciones": [
+    {
+      "nombre": "Crear familia desde la UI y verla en la tabla",
+      "ok": true,
+      "detalle": {
+        "code": "UI-F-562798"
+      }
+    },
+    {
+      "nombre": "Crear usuario desde la UI",
+      "ok": true,
+      "detalle": {
+        "email": "ui.562798@demo.local"
+      }
+    },
+    {
+      "nombre": "Crear norma desde la UI y verla en la tabla",
+      "ok": true,
+      "detalle": {
+        "code": "UI-N-562798"
+      }
+    },
+    {
+      "nombre": "La familia persiste tras recargar el navegador",
+      "ok": true,
+      "detalle": {
+        "code": "UI-F-562798"
+      }
+    }
+  ],
+  "resumen": {
+    "total": 4,
+    "aprobadas": 4,
+    "fallidas": 0
+  },
+  "erroresPagina": [],
+  "captura": "admin-crud.png",
+  "limitaciones": [
+    "Solo se ejercitaron familia, usuario y norma desde la UI; apartados e ítems se cubren por HTTP y pruebas de componente."
+  ]
+}

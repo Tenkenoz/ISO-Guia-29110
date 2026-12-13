@@ -1,0 +1,242 @@
+{
+  "fecha": "2026-12-13T03:39:10.557524+00:00",
+  "entorno": {
+    "backend": "Spring Boot empaquetado, PostgreSQL 16 real, perfil demo",
+    "baseUrl": "http://127.0.0.1:18080/api/v1",
+    "datos": "sintéticos; no acreditan conformidad ISO"
+  },
+  "comprobaciones": [
+    {
+      "nombre": "Salud del backend en PostgreSQL real",
+      "metodo": "GET",
+      "ruta": "/actuator/health",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "status": "UP"
+      }
+    },
+    {
+      "nombre": "Login real del administrador",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "email": "admin@demo.local",
+        "role": "ADMINISTRADOR"
+      }
+    },
+    {
+      "nombre": "Detalle del usuario autenticado",
+      "metodo": "GET",
+      "ruta": "/auth/me",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "email": "admin@demo.local",
+        "role": "ADMINISTRADOR",
+        "active": true
+      }
+    },
+    {
+      "nombre": "Crear familia por API",
+      "metodo": "POST",
+      "ruta": "/admin/families",
+      "status": 201,
+      "esperado": 201,
+      "ok": true,
+      "detalle": {
+        "id": 2,
+        "code": "EV-F-1797133149",
+        "sortOrder": 7
+      }
+    },
+    {
+      "nombre": "Crear norma por API",
+      "metodo": "POST",
+      "ruta": "/admin/standards",
+      "status": 201,
+      "esperado": 201,
+      "ok": true,
+      "detalle": {
+        "id": 15,
+        "code": "EV-N-1797133149",
+        "familyId": 2
+      }
+    },
+    {
+      "nombre": "Crear apartado por API",
+      "metodo": "POST",
+      "ruta": "/admin/standards/15/sections",
+      "status": 201,
+      "esperado": 201,
+      "ok": true,
+      "detalle": {
+        "id": 2,
+        "code": "EVS-1797133149",
+        "description": "Apartado sintético"
+      }
+    },
+    {
+      "nombre": "Crear ítem por API",
+      "metodo": "POST",
+      "ruta": "/admin/sections/2/items",
+      "status": 201,
+      "esperado": 201,
+      "ok": true,
+      "detalle": {
+        "id": 5,
+        "code": "EVI-1797133149",
+        "validationStatus": "DEMO_NO_NORMATIVO"
+      }
+    },
+    {
+      "nombre": "Catálogo público ve la norma sin recompilar",
+      "metodo": "GET",
+      "ruta": "/standards/15",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "code": "EV-N-1797133149",
+        "title": "Norma de evidencia 1797133149"
+      }
+    },
+    {
+      "nombre": "Checklist público ve apartado e ítem",
+      "metodo": "GET",
+      "ruta": "/standards/15/checklist",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "sections": 1,
+        "items": 1
+      }
+    },
+    {
+      "nombre": "Crear usuario con contraseña cifrada",
+      "metodo": "POST",
+      "ruta": "/admin/users",
+      "status": 201,
+      "esperado": 201,
+      "ok": true,
+      "detalle": {
+        "id": 4,
+        "email": "eval.evidencia.1797133149@demo.local",
+        "role": "EVALUADOR",
+        "active": true
+      }
+    },
+    {
+      "nombre": "El usuario creado puede iniciar sesión",
+      "metodo": "POST",
+      "ruta": "/auth/login",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "email": "eval.evidencia.1797133149@demo.local",
+        "role": "EVALUADOR"
+      }
+    },
+    {
+      "nombre": "Evaluador recibe 403 en administración",
+      "metodo": "GET",
+      "ruta": "/admin/users",
+      "status": 403,
+      "esperado": 403,
+      "ok": true,
+      "detalle": {
+        "role": "EVALUADOR"
+      }
+    },
+    {
+      "nombre": "Evaluador no puede crear familia",
+      "metodo": "POST",
+      "ruta": "/admin/families",
+      "status": 403,
+      "esperado": 403,
+      "ok": true,
+      "detalle": {
+        "role": "EVALUADOR"
+      }
+    },
+    {
+      "nombre": "Anónimo recibe 401 en administración",
+      "metodo": "GET",
+      "ruta": "/admin/users",
+      "status": 401,
+      "esperado": 401,
+      "ok": true,
+      "detalle": {
+        "token": "ausente"
+      }
+    },
+    {
+      "nombre": "Auditoría registra los cambios",
+      "metodo": "GET",
+      "ruta": "/admin/audit?limit=20",
+      "status": 200,
+      "esperado": 200,
+      "ok": true,
+      "detalle": {
+        "eventos": 5,
+        "primero": "CREAR USUARIO"
+      }
+    },
+    {
+      "nombre": "El administrador no puede auto-desactivarse",
+      "metodo": "PATCH",
+      "ruta": "/admin/users/1/status",
+      "status": 400,
+      "esperado": 400,
+      "ok": true,
+      "detalle": {
+        "detail": "No puede quitarse a sí mismo el rol de administrador ni desactivar su cuenta."
+      }
+    },
+    {
+      "nombre": "Código duplicado responde 409",
+      "metodo": "POST",
+      "ruta": "/admin/families",
+      "status": 409,
+      "esperado": 409,
+      "ok": true,
+      "detalle": {
+        "code": "duplicado"
+      }
+    },
+    {
+      "nombre": "Desactivar norma responde 204",
+      "metodo": "DELETE",
+      "ruta": "/admin/standards/15",
+      "status": 204,
+      "esperado": 204,
+      "ok": true
+    },
+    {
+      "nombre": "Norma desactivada ya no es pública (404)",
+      "metodo": "GET",
+      "ruta": "/standards/15",
+      "status": 404,
+      "esperado": 404,
+      "ok": true
+    }
+  ],
+  "resumen": {
+    "total": 19,
+    "aprobadas": 19,
+    "fallidas": 0
+  },
+  "limitaciones": [
+    "No se ejecutó un navegador real en este flujo HTTP; las pruebas de interfaz son de Vitest/jsdom.",
+    "Las capturas de pantalla y la revisión manual de contraste quedan pendientes de una sesión con navegador.",
+    "El contenido creado es sintético y no reemplaza el inventario normativo de las 14 partes.",
+    "La auditoría de vulnerabilidades se ejecuta en CI; no se declara aquí un resultado de cero vulnerabilidades."
+  ]
+}

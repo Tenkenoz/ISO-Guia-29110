@@ -157,6 +157,7 @@ test('login usa el contrato real y conserva la navegación por rol', async () =>
     'Biblioteca',
     'Listas de verificación',
     'Tablero y reportes',
+    'Historial',
   ])
 
   const login = llamadasA('/api/v1/auth/login')
@@ -322,9 +323,9 @@ test('ruta desconocida autenticada muestra 404 y permite volver', async () => {
 })
 
 const perfiles: { correo: string; rol: Rol; enlaces: string[] }[] = [
-  { correo: 'admin@iso.test', rol: 'ADMINISTRADOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Tablero y reportes', 'Administración'] },
-  { correo: 'evaluador@iso.test', rol: 'EVALUADOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Listas de verificación', 'Tablero y reportes'] },
-  { correo: 'consultor@iso.test', rol: 'CONSULTOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Tablero y reportes'] },
+  { correo: 'admin@iso.test', rol: 'ADMINISTRADOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Tablero y reportes', 'Historial', 'Administración'] },
+  { correo: 'evaluador@iso.test', rol: 'EVALUADOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Listas de verificación', 'Tablero y reportes', 'Historial'] },
+  { correo: 'consultor@iso.test', rol: 'CONSULTOR', enlaces: ['Inicio', 'Organizaciones', 'Biblioteca', 'Tablero y reportes', 'Historial'] },
 ]
 
 test.each(perfiles)('$rol conserva exactamente los enlaces permitidos y no otros', async ({ correo, rol, enlaces }) => {
@@ -342,6 +343,7 @@ const rutas = [
   { ruta: '/biblioteca', titulo: 'Biblioteca', permitidos: ['ADMINISTRADOR', 'EVALUADOR', 'CONSULTOR'] },
   { ruta: '/evaluaciones', titulo: 'Listas de verificación', permitidos: ['EVALUADOR'] },
   { ruta: '/tablero', titulo: 'Tablero y reportes', permitidos: ['ADMINISTRADOR', 'EVALUADOR', 'CONSULTOR'] },
+  { ruta: '/historial', titulo: 'Historial de evaluaciones', permitidos: ['ADMINISTRADOR', 'EVALUADOR', 'CONSULTOR'] },
   { ruta: '/administracion', titulo: 'Administración', permitidos: ['ADMINISTRADOR'] },
 ]
 

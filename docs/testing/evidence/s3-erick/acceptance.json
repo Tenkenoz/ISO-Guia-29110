@@ -1,0 +1,223 @@
+{
+  "checks": [
+    {
+      "name": "four_demo_items",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "no_answers_zero",
+      "passed": true,
+      "details": {
+        "totalItems": 4,
+        "answeredItems": 0,
+        "applicableItems": 4,
+        "evaluatedApplicableItems": 0,
+        "c": 0,
+        "p": 0,
+        "nc": 0,
+        "na": 0
+      }
+    },
+    {
+      "name": "all_na_null",
+      "passed": true,
+      "details": {
+        "totalItems": 4,
+        "answeredItems": 4,
+        "applicableItems": 0,
+        "evaluatedApplicableItems": 0,
+        "c": 0,
+        "p": 0,
+        "nc": 0,
+        "na": 4
+      }
+    },
+    {
+      "name": "mixed_metrics",
+      "passed": true,
+      "details": {
+        "totalItems": 4,
+        "answeredItems": 4,
+        "applicableItems": 3,
+        "evaluatedApplicableItems": 3,
+        "c": 1,
+        "p": 1,
+        "nc": 1,
+        "na": 1
+      }
+    },
+    {
+      "name": "gaps_p_nc_actions",
+      "passed": true,
+      "details": [
+        {
+          "value": "P",
+          "actionText": "Acción sintética persistida: revisar evidencia"
+        },
+        {
+          "value": "NC",
+          "actionText": "Acción sintética persistida: revisar evidencia"
+        }
+      ]
+    },
+    {
+      "name": "not_found_uri",
+      "passed": true,
+      "details": {
+        "detail": "Evaluación no encontrada",
+        "instance": "/api/v1/assessments/99999999/metrics",
+        "status": 404,
+        "title": "No encontrado",
+        "type": "https://isoguia.local/errors/not-found"
+      }
+    },
+    {
+      "name": "auth_roles_errors",
+      "passed": true,
+      "details": "401 anonymous; 403 other evaluator and consultant export; 400 invalid filter/format; 404 missing ID"
+    },
+    {
+      "name": "dashboard_owner_latest",
+      "passed": true,
+      "details": {
+        "standard": {
+          "id": 8,
+          "code": "29110-5-1-2",
+          "title": "Guía del Perfil Básico"
+        },
+        "latestAssessmentId": 3,
+        "percentage": 50.0,
+        "state": "EN_PROGRESO",
+        "counts": {
+          "totalItems": 4,
+          "answeredItems": 4,
+          "applicableItems": 3,
+          "evaluatedApplicableItems": 3,
+          "c": 1,
+          "p": 1,
+          "nc": 1,
+          "na": 1
+        },
+        "finalizedAt": null,
+        "trend": [
+          {
+            "assessmentId": 1,
+            "date": "2026-12-12",
+            "percentage": 0.0,
+            "state": "NO_INICIADO"
+          },
+          {
+            "assessmentId": 2,
+            "date": "2026-12-12",
+            "percentage": null,
+            "state": "SIN_ITEMS_APLICABLES"
+          },
+          {
+            "assessmentId": 3,
+            "date": "2026-12-12",
+            "percentage": 50.0,
+            "state": "EN_PROGRESO"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pdf_real_content",
+      "passed": true,
+      "details": {
+        "pages": 1,
+        "bytes": 2153
+      }
+    },
+    {
+      "name": "xlsx_real_content_no_formula",
+      "passed": true,
+      "details": {
+        "sheets": [
+          "Resumen",
+          "Secciones",
+          "Ítems",
+          "Evidencias"
+        ],
+        "bytes": 6180
+      }
+    },
+    {
+      "name": "pdf_long_content_pagination",
+      "passed": true,
+      "details": {
+        "pages": 4
+      }
+    },
+    {
+      "name": "restart_persistence",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "browser_real_login_api",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "browser_dashboard_sections_gaps",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "browser_pdf_download",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "browser_reload",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "mobile_no_page_overflow",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "browser_consultor_no_export",
+      "passed": true,
+      "details": null
+    },
+    {
+      "name": "browser_no_js_or_500_errors",
+      "passed": true,
+      "details": {
+        "pageErrors": [],
+        "http500": []
+      }
+    }
+  ],
+  "limits": [
+    "Datos sintéticos DEMO/no normativos. Acciones/evidencias de prueba sembradas por SQL para verificar lectura, no API de edición.",
+    "No valida equipo físico distinto ni ficha completa pendiente de Carlos."
+  ],
+  "timing": {
+    "checklist_samples_ms": [
+      14.107635000016217,
+      9.485243000028731,
+      8.755104999977448,
+      8.120615999985148,
+      7.600763000027655,
+      6.481486000041059,
+      5.990895000024921,
+      6.171749000031923,
+      6.922004999978526,
+      6.201062000002366
+    ],
+    "scope": "Local QA host; no acredita RNF04 en laboratorio ni ficha completa aún pendiente"
+  },
+  "ids": {
+    "organizationId": 1,
+    "standardId": 8,
+    "assessmentId": 3,
+    "allNaId": 2
+  },
+  "passed": true
+}

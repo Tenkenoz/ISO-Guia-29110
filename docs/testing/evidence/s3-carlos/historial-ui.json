@@ -1,0 +1,156 @@
+{
+  "generatedAt": "2026-12-12T20:53:08.134608+00:00",
+  "base": "http://localhost:5174",
+  "note": "Datos sintéticos (perfil demo, NO NORMATIVOS). El cambio de checklist se simula por SQL porque la administración de contenido (#23) aún no existe.",
+  "passed": 28,
+  "total": 28,
+  "checks": [
+    {
+      "check": "Checklist DEMO disponible para 29110-5-1-2",
+      "ok": true,
+      "detail": "4 ítems"
+    },
+    {
+      "check": "API: finalizar con un ítem pendiente responde 409",
+      "ok": true,
+      "detail": "{\"detail\":\"Falta 1 ítem por responder antes de finalizar\",\"instance\":\"/api/v1/assessments/3/finalize\",\"status\":409,\"titl"
+    },
+    {
+      "check": "API: el consultor no puede finalizar (403)",
+      "ok": true,
+      "detail": "403"
+    },
+    {
+      "check": "Finalizar deshabilitado con ítems pendientes",
+      "ok": true,
+      "detail": "Respondidos 3 de 4 ítems. Al finalizar se congelan el porcentaje y el estado, y la evaluación pasa a solo lectura."
+    },
+    {
+      "check": "Evaluación finalizada desde la interfaz con fecha de Ecuador",
+      "ok": true,
+      "detail": "Evaluación finalizada el 12/12/2026 15:52: es de solo lectura y conserva el resultado con el que se cerró. Para corregir"
+    },
+    {
+      "check": "Evaluación finalizada queda en solo lectura",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API: editar una finalizada responde 409",
+      "ok": true,
+      "detail": "{\"detail\":\"La evaluación está finalizada y no admite cambios\",\"instance\":\"/api/v1/assessments/3/responses/1\",\"status\":40"
+    },
+    {
+      "check": "Historial: la finalizada conserva su porcentaje tras cambiar el checklist",
+      "ok": true,
+      "detail": "\t#3 · Organización QA historial 20261212155253 | 29110-5-1-2 · Guía del Perfil Básico\tEvaluador de demostración\t12/12/2026 15:52\t12/12/2026 15:52\tFinalizada\t87.5 % | Casi conforme\tReabrir"
+    },
+    {
+      "check": "Historial: la evaluación en curso se recalcula con el checklist nuevo",
+      "ok": true,
+      "detail": "\t#4 · Organización QA historial 20261212155253 | 29110-5-1-2 · Guía del Perfil Básico\tEvaluador de demostración\t12/12/2026 15:52\t—\tEn curso\t20.0 % | En inicio\t"
+    },
+    {
+      "check": "Historial: fechas de inicio y cierre en formato de Ecuador",
+      "ok": true,
+      "detail": "['12/12/2026 15:52', '12/12/2026 15:52']"
+    },
+    {
+      "check": "Historial: muestra el responsable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Finalizada: el desglose por apartado no cambia tras agregar un ítem",
+      "ok": true,
+      "detail": "4 ítems aplicables en el desglose"
+    },
+    {
+      "check": "API: el historial pagina (size=1 → 1 de 2, 2 páginas)",
+      "ok": true,
+      "detail": "1 en página, 2 en total, 2 páginas"
+    },
+    {
+      "check": "API: size fuera de 1..100 responde 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "check": "Comparación: diferencia en puntos y tendencia",
+      "ok": true,
+      "detail": "ORGANIZACIÓN QA HISTORIAL 20261212155253 · 29110-5-1-2 |  | Comparación de evaluaciones | Cerrar comparación | Dato\tAnterior (#3)\tPosterior (#4) | Inicio\t12/12/2026 15:52\t12/12/2026 15:52 | Registro\tFinalizada\tEn curso | Cumplimiento\t87.5 %\t20.0 % | Estado\tCasi conforme\tEn inicio | Responsable\tEvalu"
+    },
+    {
+      "check": "Comparación: indica el cambio o la permanencia del estado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Filtro por día de Ecuador y estado FINALIZADA",
+      "ok": true,
+      "detail": "1 fila(s)"
+    },
+    {
+      "check": "Historial: muestra el conteo y la página",
+      "ok": true,
+      "detail": "Anterior Mostrando 1–1 de 1 · Página 1 de 1 Siguiente"
+    },
+    {
+      "check": "Consultor ve el historial completo de la organización",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Consultor no tiene acción Reabrir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "API: el consultor no puede reabrir (403)",
+      "ok": true,
+      "detail": "403"
+    },
+    {
+      "check": "Reabrir exige motivo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Tras reabrir: en curso y con reapertura registrada",
+      "ok": true,
+      "detail": "\t#3 · Organización QA historial 20261212155253 | 29110-5-1-2 · Guía del Perfil Básico\tEvaluador de demostración\t12/12/2026 15:52\t—\tEn curso | Reabierta 1 vez | \t70.0 % | En progreso\t"
+    },
+    {
+      "check": "Reapertura muestra quién, motivo y resultado anterior",
+      "ok": true,
+      "detail": "\t#3 · Organización QA historial 20261212155253 | 29110-5-1-2 · Guía del Perfil Básico\tEvaluador de demostración\t12/12/2026 15:52\t—\tEn curso | Reabierta 1 vez | 12/12/2026 15:53 · Administrador de demostración · Motivo: Corregir la respuesta parcial tras revisión de QA. Resultado anterior: 87.5 % (Ca"
+    },
+    {
+      "check": "Tras corregir y finalizar: nuevo resultado congelado y reapertura conservada",
+      "ok": true,
+      "detail": "\t#3 · Organización QA historial 20261212155253 | 29110-5-1-2 · Guía del Perfil Básico\tEvaluador de demostración\t12/12/2026 15:52\t12/12/2026 15:53\tFinalizada | Reabierta 1 vez | \t100.0 % | Conforme\tReabrir"
+    },
+    {
+      "check": "Vista móvil del historial",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Sin errores de JavaScript",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "Sin errores HTTP inesperados en el navegador",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "httpErrorsSeen": [
+    "401 POST /api/v1/auth/refresh",
+    "401 POST /api/v1/auth/refresh",
+    "401 POST /api/v1/auth/refresh",
+    "401 POST /api/v1/auth/refresh",
+    "401 POST /api/v1/auth/refresh"
+  ]
+}

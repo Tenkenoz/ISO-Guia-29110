@@ -56,6 +56,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/refresh").permitAll()
+                        // Administración: solo rol ADMINISTRADOR. La protección del
+                        // servidor es la autoridad; la UI no sustituye este control.
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMINISTRADOR")
                         // Catálogo público de solo lectura acordado; las rutas futuras
                         // de escritura quedan denegadas hasta que exista su módulo.
                         .requestMatchers(HttpMethod.GET,
@@ -75,6 +78,22 @@ public class SecurityConfig {
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/organizations/*")
                         .hasRole("ADMINISTRADOR")
+                        // Métricas y brechas: consulta para los tres roles; el servicio
+                        // restringe al evaluador a sus propias evaluaciones.
+                        // Historial y comparación (RF-14): misma regla de consulta.
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/assessments/*/metrics",
+                                "/api/v1/assessments/*/gaps",
+                                "/api/v1/assessments/history",
+                                "/api/v1/assessments/compare")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR", "CONSULTOR")
+                        // Exportación: el consultor no puede exportar.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/assessments/*/report")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
+                        .requestMatchers("/api/v1/evidences/**")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/dashboard")
+                        .hasAnyRole("ADMINISTRADOR", "EVALUADOR", "CONSULTOR")
                         .requestMatchers("/api/v1/assessments", "/api/v1/assessments/**")
                         .hasAnyRole("ADMINISTRADOR", "EVALUADOR")
                         .anyRequest().denyAll())
