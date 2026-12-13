@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, expect, test, vi } from 'vitest'
 import { LibraryPage } from './LibraryPage'
 import { StandardPartPage } from './StandardPartPage'
+import { AuthContext } from '../auth/auth-context'
 
 const family = { id: 1, code: 'F', name: 'Familia real' }
 const one = { id: 1, code: 'A-1', title: 'Norma real', edition: '2024', documentType: 'STANDARD', accessType: 'FREE', sourceStatus: 'VERIFIED', family, active: true }
@@ -11,7 +12,12 @@ const two = { ...one, id: 2, code: 'A-2', title: 'Otra norma' }
 const map = { families: [{ family, standards: [one, two] }], relations: [{ fromStandardId: 1, toStandardId: 2, relationType: 'COMPLEMENTA' }] }
 const page = (content = [one], number = 0, totalPages = 2) => ({ content, page: number, size: 1, totalElements: totalPages, totalPages })
 function response(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } }) }
-function renderLibrary(route = '/biblioteca') { return render(<MemoryRouter initialEntries={[route]}><Routes><Route path="/biblioteca" element={<LibraryPage />} /><Route path="/biblioteca/:codigo" element={<StandardPartPage />} /></Routes></MemoryRouter>) }
+function renderLibrary(route = '/biblioteca') {
+  return render(<AuthContext.Provider value={{
+    sesion: { token: 'test-token', usuario: { nombre: 'Eva', correo: 'eva@example.test', rol: 'EVALUADOR' } },
+    cargando: false, avisoSesion: null, login: vi.fn(), logout: vi.fn(),
+  }}><MemoryRouter initialEntries={[route]}><Routes><Route path="/biblioteca" element={<LibraryPage />} /><Route path="/biblioteca/:codigo" element={<StandardPartPage />} /></Routes></MemoryRouter></AuthContext.Provider>)
+}
 afterEach(() => vi.unstubAllGlobals())
 
 test('carga datos públicos reales, relaciones y páginas del servidor', async () => {

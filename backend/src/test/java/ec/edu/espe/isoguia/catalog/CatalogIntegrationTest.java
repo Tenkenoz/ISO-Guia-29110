@@ -24,7 +24,7 @@ class CatalogIntegrationTest {
         db.update("UPDATE norma SET estado_fuente='VERIFICADO', fuente_verificada_en=TIMESTAMP WITH TIME ZONE '2026-12-09 18:24:00+00' WHERE id=1");
         db.update("INSERT INTO relacion_norma VALUES (1,2,'COMPLEMENTA'),(1,3,'OCULTA')");
         db.update("INSERT INTO apartado VALUES (10,1,'GP','Apartado demo',1,TRUE)");
-        db.update("INSERT INTO item_verificacion VALUES (100,10,'GP.1','Ítem persistido de prueba','Producto','GP',1,TRUE)");
+        db.update("INSERT INTO item_verificacion(id,apartado_id,codigo,enunciado,producto_esperado,rol_responsable,orden,activo) VALUES (100,10,'TEST.1','Ítem sintético de prueba','Producto sintético','TEST',1,TRUE)");
     }
     @Test void busquedaIgnoraTildesYMayusculas() throws Exception {
         mvc.perform(get("/api/v1/standards").param("q", "PROPOSITO")).andExpect(status().isOk())
@@ -53,8 +53,9 @@ class CatalogIntegrationTest {
     @Test void checklistPublicoAgrupaApartadosEItemsEnOrden() throws Exception {
         mvc.perform(get("/api/v1/standards/1/checklist")).andExpect(status().isOk())
             .andExpect(jsonPath("$[0].code").value("GP"))
-            .andExpect(jsonPath("$[0].items[0].code").value("GP.1"))
-            .andExpect(jsonPath("$[0].items[0].expectedProduct").value("Producto"));
+            .andExpect(jsonPath("$[0].items[0].code").value("TEST.1"))
+            .andExpect(jsonPath("$[0].items[0].expectedProduct").value("Producto sintético"))
+            .andExpect(jsonPath("$[0].items[0].validationStatus").value("PENDIENTE_VALIDACION"));
         mvc.perform(get("/api/v1/standards/999/checklist")).andExpect(status().isNotFound());
     }
 }

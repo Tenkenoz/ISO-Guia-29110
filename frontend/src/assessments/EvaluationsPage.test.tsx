@@ -1,18 +1,32 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { EvaluationsPage } from './EvaluationsPage'
 import type { AssessmentDetail, AssessmentRecord } from './assessmentsApi'
 
 const api = vi.hoisted(() => ({
   listAssessmentOrganizations: vi.fn(), listAssessmentStandards: vi.fn(), listAssessments: vi.fn(),
   createAssessment: vi.fn(), getAssessment: vi.fn(), getChecklist: vi.fn(), saveAnswer: vi.fn(), finalizeAssessment: vi.fn(),
+  listEvidence: vi.fn(), addEvidenceLink: vi.fn(), uploadEvidence: vi.fn(), updateEvidence: vi.fn(), deleteEvidence: vi.fn(),
+  downloadEvidence: vi.fn(), getImprovementAction: vi.fn(), saveImprovementAction: vi.fn(), getImprovementActionHistory: vi.fn(),
 }))
 vi.mock('./assessmentsApi', () => api)
 
 const record: AssessmentRecord = { id: 9, organizationId: 4, organizationName: 'Equipo Demo', standardId: 7, standardCode: '29110-5-1-2', standardTitle: 'Guía básica', evaluatorId: 3, evaluatorName: 'Eva', startedAt: '2026-12-09T12:00:00Z', status: 'EN_PROGRESO', finalizedAt: null }
 const detail: AssessmentDetail = { assessment: record, answers: [] }
 
+function renderEvaluations() {
+  render(<MemoryRouter initialEntries={['/evaluaciones']}>
+    <Routes><Route path="/evaluaciones" element={<EvaluationsPage />} /></Routes>
+  </MemoryRouter>)
+}
+
 afterEach(() => { cleanup(); vi.clearAllMocks() })
+beforeEach(() => {
+  api.listEvidence.mockResolvedValue([])
+  api.getImprovementAction.mockRejectedValue(new Error('404'))
+  api.getImprovementActionHistory.mockResolvedValue([])
+})
 
 describe('EvaluationsPage', () => {
   it('crea una evaluación y permite registrar una respuesta y observación', async () => {
@@ -23,7 +37,7 @@ describe('EvaluationsPage', () => {
     api.getAssessment.mockResolvedValue(detail)
     api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO no normativo', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem ficticio', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
     api.saveAnswer.mockResolvedValue({ assessment: record, answers: [{ itemId: 11, value: 'P', observation: 'En revisión', responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] })
-    render(<EvaluationsPage />)
+    renderEvaluations()
     fireEvent.click(await screen.findByRole('button', { name: 'Iniciar evaluación' }))
     expect(await screen.findByText(/Ítem ficticio/)).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Observación'), { target: { value: 'En revisión' } })
@@ -31,6 +45,58 @@ describe('EvaluationsPage', () => {
     await waitFor(() => expect(api.saveAnswer).toHaveBeenCalledWith(9, 11, 'P', 'En revisión'))
     expect(await screen.findByText(/Responsable: Eva/)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Listas de verificación' })).toBeInTheDocument()
+  })
+
+  it('registra y recupera un enlace de evidencia y una acción para una brecha P', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([])
+    api.createAssessment.mockResolvedValue(record)
+    api.getAssessment.mockResolvedValue(detail)
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO no normativo', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem ficticio', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+    api.saveAnswer.mockResolvedValue({ assessment: record, answers: [{ itemId: 11, value: 'P', observation: null, responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] })
+    api.addEvidenceLink.mockResolvedValue({ id: 21, type: 'ENLACE', originalFilename: null, link: 'https://example.org/acta', mimeType: null, sizeBytes: null, description: 'Acta de prueba', observation: null, responsibleId: 3, responsibleName: 'Eva', createdAt: '2026-12-09T12:02:00Z', updatedAt: '2026-12-09T12:02:00Z' })
+    api.saveImprovementAction.mockResolvedValue({ id: 31, itemId: 11, description: 'Aprobar procedimiento', finding: 'Falta aprobación', priority: 'ALTA', status: 'ABIERTA', responsibleId: 3, responsibleName: 'Eva', identifiedAt: '2026-12-09', dueDate: null, observation: null, updatedAt: '2026-12-09T12:03:00Z' })
+    api.getImprovementActionHistory.mockResolvedValue([{ id: 41, actionId: 31, userId: 3, userName: 'Eva', event: 'CREADA', detail: 'Aprobar procedimiento', createdAt: '2026-12-09T12:03:00Z' }])
+
+    renderEvaluations()
+    fireEvent.click(await screen.findByRole('button', { name: 'Iniciar evaluación' }))
+    fireEvent.click(await screen.findByLabelText('Parcial'))
+    expect(await screen.findByRole('heading', { name: 'Brecha y acción de mejora' })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Nueva descripción evidencia 11'), { target: { value: 'Acta de prueba' } })
+    fireEvent.change(screen.getByLabelText('Enlace evidencia 11'), { target: { value: 'https://example.org/acta' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Registrar enlace' }))
+    expect(await screen.findByRole('link', { name: 'Abrir enlace de evidencia' })).toHaveAttribute('href', 'https://example.org/acta')
+    expect(api.addEvidenceLink).toHaveBeenCalledWith(9, 11, 'https://example.org/acta', 'Acta de prueba', '')
+
+    fireEvent.change(screen.getByLabelText('Hallazgo'), { target: { value: 'Falta aprobación' } })
+    fireEvent.change(screen.getByLabelText('Acción de mejora'), { target: { value: 'Aprobar procedimiento' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar acción de mejora' }))
+    expect(await within(screen.getByRole('region', { name: 'Acción de mejora 11' })).findByRole('status')).toHaveTextContent('Acción de mejora guardada.')
+    expect(api.saveImprovementAction).toHaveBeenCalledWith(9, 11, expect.objectContaining({
+      finding: 'Falta aprobación', description: 'Aprobar procedimiento', priority: 'MEDIA', status: 'ABIERTA',
+    }))
+    expect(await screen.findByText(/Historial de cambios \(1\)/)).toBeInTheDocument()
+  })
+
+  it('inicia desde la ficha con la norma enlazada y muestra el ítem para responder', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([])
+    api.createAssessment.mockResolvedValue(record)
+    api.getAssessment.mockResolvedValue(detail)
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO no normativo', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem sintético', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+
+    render(<MemoryRouter initialEntries={['/evaluaciones?standardId=7&iniciar=1']}>
+      <Routes><Route path="/evaluaciones" element={<EvaluationsPage />} /></Routes>
+    </MemoryRouter>)
+
+    expect(await screen.findByText('Evaluación iniciada desde la ficha de la norma.')).toBeInTheDocument()
+    expect(api.createAssessment).toHaveBeenCalledOnce()
+    expect(api.createAssessment).toHaveBeenCalledWith(4, 7)
+    expect(await screen.findByLabelText('Parcial')).toBeEnabled()
+    expect(await screen.findByText(/Ítem sintético/)).toBeInTheDocument()
   })
 
   it('finaliza cuando todos los ítems están respondidos y deja la evaluación en solo lectura', async () => {
@@ -41,7 +107,7 @@ describe('EvaluationsPage', () => {
     api.getAssessment.mockResolvedValue(answered)
     api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO no normativo', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem ficticio', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
     api.finalizeAssessment.mockResolvedValue({ ...record, status: 'FINALIZADA', finalizedAt: '2026-12-13T02:00:00Z' })
-    render(<EvaluationsPage />)
+    renderEvaluations()
     fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
     // Fechas en hora de Ecuador: 01:30 UTC del 13/12 es el 12/12 a las 20:30.
     expect(await screen.findByText(/Respondido: 12\/12\/2026 20:30/)).toBeInTheDocument()
@@ -60,7 +126,7 @@ describe('EvaluationsPage', () => {
     api.listAssessments.mockResolvedValue([record])
     api.getAssessment.mockResolvedValue(detail)
     api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO no normativo', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem ficticio', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
-    render(<EvaluationsPage />)
+    renderEvaluations()
     fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
     expect(await screen.findByRole('button', { name: 'Finalizar evaluación' })).toBeDisabled()
     expect(screen.getByText(/Responde todos los ítems para poder finalizar/)).toBeInTheDocument()
@@ -68,7 +134,7 @@ describe('EvaluationsPage', () => {
 
   it('muestra los errores de carga del servicio', async () => {
     api.listAssessmentOrganizations.mockRejectedValue(new Error('API no disponible'))
-    render(<EvaluationsPage />)
+    renderEvaluations()
     expect(await screen.findByRole('alert')).toHaveTextContent('API no disponible')
   })
 
@@ -77,7 +143,7 @@ describe('EvaluationsPage', () => {
     api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
     api.listAssessments.mockResolvedValue([])
 
-    render(<EvaluationsPage />)
+    renderEvaluations()
 
     expect(await screen.findByRole('heading', { name: 'Listas de verificación' })).toBeInTheDocument()
     await waitFor(() => expect(api.listAssessmentOrganizations).toHaveBeenCalledTimes(1))

@@ -1,10 +1,10 @@
 openapi: 3.0.3
 info:
-  title: ISO-Guía 29110 API — Implementación Sprint 2
+  title: ISO-Guía 29110 API — Implementación integrada
   version: 1.0.0
   description: |
-    API REST implementada de ISO-Guía 29110: catálogo, organizaciones y
-    evaluaciones con checklist C/P/NC/NA.
+    API REST implementada de ISO-Guía 29110: catálogo, organizaciones,
+    evaluaciones, evidencias privadas y acciones de mejora.
 
     Esta copia describe rutas implementadas en la aplicación. No contiene texto
     normativo de ISO/IEC; los ítems de demostración se aíslan en el perfil local `demo`.
@@ -14,9 +14,11 @@ info:
     - Errores: `application/problem+json` (RFC 7807).
     - Paginación: `page` base 0, `size` entre 1 y 100.
     - Fechas: ISO 8601; fechas de negocio `date`, marcas de tiempo `date-time`.
-    - Evaluación: persiste respuestas y observaciones; métricas, tablero e informes (#17);
-      finalización con resultado congelado, reapertura auditada, historial y comparación
-      (#15, RF-14). La edición de evidencias y acciones de mejora sigue pendiente.
+    - Evaluación: persiste respuestas, observaciones, evidencias privadas y acciones de mejora;
+      métricas, tablero e informes (#17); finalización con resultado congelado, reapertura auditada,
+      historial y comparación (#15, RF-14).
+    - Checklist: la API incluye campos de proceso/actividad/tarea y trazabilidad de fuente. El estado
+      distingue contenido pendiente, validado y DEMO_NO_NORMATIVO; no afirma normas sin fuente.
     - Fechas visibles: la interfaz y los informes muestran `America/Guayaquil`
       (`dd/MM/yyyy HH:mm`); la API conserva instantes UTC.
   contact:
@@ -702,6 +704,200 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /assessments/{assessmentId}/responses/{itemId}/evidences:
+    get:
+      tags: [Respuestas y evidencias]
+      summary: Listar evidencias de una respuesta
+      operationId: listResponseEvidence
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          description: Evidencias persistidas, disponibles para el propietario o administrador.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Evidence' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Respuestas y evidencias]
+      summary: Registrar una evidencia HTTPS
+      operationId: createEvidenceLink
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EvidenceLinkRequest' }
+      responses:
+        '201':
+          description: Enlace persistido.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evidence' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /assessments/{assessmentId}/responses/{itemId}/evidences/file:
+    post:
+      tags: [Respuestas y evidencias]
+      summary: Cargar un archivo de evidencia
+      description: PDF, PNG, JPEG, TXT o CSV hasta 10 MiB; se valida contenido y almacena fuera del directorio público.
+      operationId: uploadEvidenceFile
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, description]
+              properties:
+                file: { type: string, format: binary }
+                description: { type: string, maxLength: 1000 }
+                observation: { type: string, maxLength: 10000 }
+      responses:
+        '201':
+          description: Archivo validado y guardado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evidence' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+  /evidences/{evidenceId}:
+    put:
+      tags: [Respuestas y evidencias]
+      summary: Actualizar metadatos de evidencia
+      operationId: updateEvidenceMetadata
+      parameters:
+        - $ref: '#/components/parameters/EvidenceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [description]
+              properties:
+                description: { type: string, maxLength: 1000 }
+                observation: { type: string, maxLength: 10000, nullable: true }
+      responses:
+        '200':
+          description: Metadatos actualizados.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evidence' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Respuestas y evidencias]
+      summary: Eliminar evidencia y archivo privado
+      operationId: deleteEvidence
+      parameters:
+        - $ref: '#/components/parameters/EvidenceId'
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /evidences/{evidenceId}/download:
+    get:
+      tags: [Respuestas y evidencias]
+      summary: Descargar archivo de evidencia con autorización
+      operationId: downloadEvidence
+      parameters:
+        - $ref: '#/components/parameters/EvidenceId'
+      responses:
+        '200':
+          description: Archivo almacenado de forma privada.
+          headers:
+            Content-Disposition: { schema: { type: string } }
+            X-Content-Type-Options: { schema: { type: string, enum: [nosniff] } }
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /assessments/{assessmentId}/responses/{itemId}/improvement-action:
+    get:
+      tags: [Respuestas y evidencias]
+      summary: Consultar acción de una brecha P/NC
+      operationId: getImprovementAction
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          description: Acción de mejora persistida.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImprovementAction' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    put:
+      tags: [Respuestas y evidencias]
+      summary: Crear o actualizar acción de mejora de una brecha P/NC
+      operationId: upsertImprovementAction
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ImprovementActionRequest' }
+      responses:
+        '200':
+          description: Acción guardada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImprovementAction' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /assessments/{assessmentId}/responses/{itemId}/improvement-action/history:
+    get:
+      tags: [Respuestas y evidencias]
+      summary: Consultar historial de cambios de la acción
+      operationId: getImprovementActionHistory
+      parameters:
+        - $ref: '#/components/parameters/AssessmentId'
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '200':
+          description: Eventos de creación y actualización.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ImprovementActionHistory' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
   /dashboard:
     get:
       tags: [Métricas y tablero]
@@ -1258,6 +1454,16 @@ components:
           example: GP, LT, CL
         order:
           type: integer
+        process: { type: string, nullable: true }
+        activity: { type: string, nullable: true }
+        task: { type: string, nullable: true }
+        expectedEvidence: { type: string, nullable: true }
+        sourceDocument: { type: string, nullable: true }
+        sourceReference: { type: string, nullable: true }
+        sourceUrl: { type: string, format: uri, nullable: true }
+        validationStatus:
+          type: string
+          enum: [PENDIENTE_VALIDACION, VALIDADO, DEMO_NO_NORMATIVO]
     ChecklistSection:
       type: object
       required: [id, code, name, order, items]
@@ -1650,33 +1856,64 @@ components:
           description: Versión leída de la respuesta, para bloqueo optimista.
     ImprovementActionRequest:
       type: object
-      required: [description]
+      required: [description, finding, priority]
       properties:
         description:
           type: string
-          maxLength: 2000
-        responsible:
+          maxLength: 4000
+        finding:
           type: string
-          maxLength: 150
+          maxLength: 4000
+        priority:
+          type: string
+          enum: [BAJA, MEDIA, ALTA, CRITICA]
+        responsibleId:
+          type: integer
+          format: int64
+          nullable: true
         dueDate:
           type: string
           format: date
         status:
-          $ref: '#/components/schemas/ActionStatus'
+          type: string
+          enum: [ABIERTA, EN_CURSO, CERRADA, CANCELADA]
+        observation:
+          type: string
+          maxLength: 10000
     ImprovementAction:
       type: object
       properties:
+        id: { type: integer, format: int64 }
+        itemId: { type: integer, format: int64 }
         description:
           type: string
-        responsible:
+        finding: { type: string }
+        priority: { type: string, enum: [BAJA, MEDIA, ALTA, CRITICA] }
+        responsibleId:
+          type: integer
+          format: int64
+        responsibleName:
           type: string
           nullable: true
+        identifiedAt: { type: string, format: date }
         dueDate:
           type: string
           format: date
           nullable: true
-        status:
-          $ref: '#/components/schemas/NullableActionStatus'
+        status: { type: string, enum: [ABIERTA, EN_CURSO, CERRADA, CANCELADA] }
+        observation: { type: string, nullable: true }
+        updatedAt: { type: string, format: date-time }
+    ImprovementActionHistory:
+      type: object
+      required: [id, actionId, userId, userName, event, detail, createdAt]
+      properties:
+        id: { type: integer, format: int64 }
+        actionId: { type: integer, format: int64 }
+        userId: { type: integer, format: int64 }
+        userName: { type: string }
+        event: { type: string, enum: [CREADA, ACTUALIZADA] }
+        detail: { type: string }
+        createdAt: { type: string, format: date-time }
     NullableImprovementAction:
       type: object
       nullable: true
@@ -1713,7 +1950,7 @@ components:
           $ref: '#/components/schemas/EvidenceType'
         description:
           type: string
-        url:
+        link:
           type: string
           format: uri
           nullable: true
@@ -1727,10 +1964,20 @@ components:
           type: integer
           format: int64
           nullable: true
-        downloadUrl:
+        observation:
+          type: string
+          nullable: true
+        responsibleId:
+          type: integer
+          format: int64
+          nullable: true
+        responsibleName:
           type: string
           nullable: true
         createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
     Response:
