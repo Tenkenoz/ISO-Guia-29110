@@ -101,6 +101,32 @@ button {
   min-height: 100vh;
 }
 
+/* Enlace de salto: visible solo al recibir foco por teclado. */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-on-dark);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.main-content:focus {
+  outline: none;
+}
+
+.main-content {
+  scroll-margin-top: var(--topbar-height);
+}
+
 /* ===== Typography ===== */
 .display-hero {
   font-size: clamp(4rem, 10.5vw, 9rem);
@@ -2406,6 +2432,12 @@ button {
 @media (max-width: 600px) {
   .topbar-inner {
     flex-wrap: wrap;
+  }
+
+  /* La barra superior ocupa dos filas en móvil; el ancla de contenido debe
+     quedar debajo de ella y no tapar el título de la página. */
+  .main-content {
+    scroll-margin-top: 132px;
   }
 
   .brand {
