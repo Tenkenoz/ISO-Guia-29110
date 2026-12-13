@@ -29,9 +29,7 @@ JOIN (VALUES
     ('29110-5-6-1','NORM-01','Ficha normativa — sistemas, Entrada','Gestión y definición de sistemas en proyectos pequeños',10),
     ('29110-5-6-2','NORM-01','Ficha normativa — sistemas, Básico','Gestión y realización de sistemas',10)
 ) AS s(norma_codigo,codigo,nombre,descripcion,orden) ON s.norma_codigo=n.codigo
-ON CONFLICT (norma_id, codigo) DO UPDATE SET
-    nombre=EXCLUDED.nombre, descripcion=EXCLUDED.descripcion,
-    orden=EXCLUDED.orden;
+ON CONFLICT (norma_id, codigo) DO NOTHING;
 
 -- Perfil Básico: Tabla 7 de la guía de actividad (GP.1--GP.4 e IS.1--IS.6).
 WITH datos(norma_codigo,apartado_codigo,codigo,enunciado,producto,rol,proceso,actividad,tarea,evidencia,referencia,orden) AS (VALUES
@@ -53,11 +51,7 @@ INSERT INTO item_verificacion(apartado_id,codigo,enunciado,producto_esperado,rol
 SELECT a.id,d.codigo,d.enunciado,d.producto,d.rol,d.orden,TRUE,d.proceso,d.actividad,d.tarea,d.evidencia,
        'Guía de actividad práctica ISO/IEC 29110 ESPE1; ficha oficial ISO/IEC 29110-5-1-2',d.referencia,n.enlace_oficial,'PENDIENTE_VALIDACION'
 FROM datos d JOIN norma n ON n.codigo=d.norma_codigo JOIN apartado a ON a.norma_id=n.id AND a.codigo=d.apartado_codigo
-ON CONFLICT (apartado_id,codigo) DO UPDATE SET
- enunciado=EXCLUDED.enunciado,producto_esperado=EXCLUDED.producto_esperado,rol_responsable=EXCLUDED.rol_responsable,
- orden=EXCLUDED.orden,proceso=EXCLUDED.proceso,actividad=EXCLUDED.actividad,tarea=EXCLUDED.tarea,
- evidencia_esperada=EXCLUDED.evidencia_esperada,fuente_documental=EXCLUDED.fuente_documental,
- referencia_documental=EXCLUDED.referencia_documental,fuente_url=EXCLUDED.fuente_url;
+ON CONFLICT (apartado_id,codigo) DO NOTHING;
 
 -- Las otras partes requieren como mínimo cinco verificaciones propias. Son
 -- controles de preparación y conocimiento del documento, no una reproducción
@@ -134,11 +128,7 @@ SELECT a.id,d.codigo,d.enunciado,d.producto,d.rol,d.orden,TRUE,d.proceso,d.activ
        d.producto,'Guía de actividad práctica ISO/IEC 29110 ESPE1; ficha oficial ISO/IEC '||d.norma_codigo,
        d.referencia,n.enlace_oficial,'PENDIENTE_VALIDACION'
 FROM datos d JOIN norma n ON n.codigo=d.norma_codigo JOIN apartado a ON a.norma_id=n.id AND a.codigo='NORM-01'
-ON CONFLICT (apartado_id,codigo) DO UPDATE SET
- enunciado=EXCLUDED.enunciado,producto_esperado=EXCLUDED.producto_esperado,rol_responsable=EXCLUDED.rol_responsable,
- orden=EXCLUDED.orden,proceso=EXCLUDED.proceso,actividad=EXCLUDED.actividad,tarea=EXCLUDED.tarea,
- evidencia_esperada=EXCLUDED.evidencia_esperada,fuente_documental=EXCLUDED.fuente_documental,
- referencia_documental=EXCLUDED.referencia_documental,fuente_url=EXCLUDED.fuente_url;
+ON CONFLICT (apartado_id,codigo) DO NOTHING;
 
 
 -- Conservar fixtures y respuestas históricas sin mezclarlos con el conjunto académico activo.

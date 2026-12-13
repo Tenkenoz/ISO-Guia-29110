@@ -67,12 +67,16 @@ class ChecklistsAcademicosPostgresTest {
         long item = db.queryForObject("select min(id) from item_verificacion", Long.class);
         long section = db.queryForObject("select apartado_id from item_verificacion where id=?", Long.class, item);
         db.update("update item_verificacion set activo=false,estado_validacion='VALIDADO' where id=?", item);
-        db.update("update apartado set activo=false where id=?", section);
+        db.update("update apartado set activo=false,nombre='Edición administrativa conservada' where id=?", section);
+        db.update("update item_verificacion set enunciado='Contenido revisado por administrador',fuente_documental='Fuente revisada' where id=?", item);
         new ResourceDatabasePopulator(new ClassPathResource("db/migration/R__04_checklists_normativos.sql")).execute(ds);
         assertEquals(78, db.queryForObject("select count(*) from item_verificacion", Integer.class));
         assertFalse(Boolean.TRUE.equals(db.queryForObject("select activo from item_verificacion where id=?", Boolean.class, item)));
         assertFalse(Boolean.TRUE.equals(db.queryForObject("select activo from apartado where id=?", Boolean.class, section)));
         assertEquals("VALIDADO", db.queryForObject("select estado_validacion from item_verificacion where id=?", String.class, item));
+        assertEquals("Edición administrativa conservada", db.queryForObject("select nombre from apartado where id=?", String.class, section));
+        assertEquals("Contenido revisado por administrador", db.queryForObject("select enunciado from item_verificacion where id=?", String.class, item));
+        assertEquals("Fuente revisada", db.queryForObject("select fuente_documental from item_verificacion where id=?", String.class, item));
     }
 
     @Test
