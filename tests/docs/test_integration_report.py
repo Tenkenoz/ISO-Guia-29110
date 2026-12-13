@@ -27,7 +27,19 @@ class IntegrationReportTest(unittest.TestCase):
             self.assertIn(name, text)
         for tool in ('T3 Code', 'Claude Code', 'Antigravity', 'OpenCode', 'Hermes'):
             self.assertIn(tool, text)
-        self.assertIn('confirmación pendiente', text)
+        sebastian = next(line for line in text.splitlines() if line.startswith('- **Sebastián Lasso'))
+        for expected in ('uso de Codex confirmado por Erick',
+                         'no de una declaración directa de Sebastián',
+                         'Siguen pendientes la confirmación directa de Sebastián',
+                         'alcance detallado', 'No se conocen el modelo, los prompts ni las partes asistidas',
+                         'no se atribuye asistencia de Codex a todo su código'):
+            self.assertIn(expected, sebastian)
+        checklist = (ROOT / 'docs/entrega/CHECKLIST-ENTREGA.md').read_text()
+        self.assertIn('- [x] Uso de Codex por Sebastián registrado como confirmado por Erick', checklist)
+        self.assertIn('- [ ] Confirmación directa de Sebastián y alcance detallado', checklist)
+        readme = (ROOT / 'docs/entrega/README.md').read_text()
+        self.assertIn('Uso de Codex por Sebastián confirmado expresamente por Erick', readme)
+        self.assertIn('Siguen pendientes su confirmación directa y el alcance detallado', readme)
 
     def test_pdf_format_source(self):
         tex = REPORT.with_suffix('.tex').read_text()
@@ -42,9 +54,14 @@ class IntegrationReportTest(unittest.TestCase):
         import pymupdf
 
         with pymupdf.open(REPORT.with_suffix('.pdf')) as pdf:
-            text = ' '.join(str(page.get_text()) for page in pdf)
+            raw_text = '\n'.join(str(page.get_text()) for page in pdf)
+            # Join words hyphenated at a PDF line break before matching prose.
+            text = ' '.join(re.sub(r'(?<=\w)-\n(?=\w)', '', raw_text).split())
             for expected in ('Requisitos', 'Modelo de datos', 'Justificación',
-                             'T3 Code', 'confirmación pendiente'):
+                             'T3 Code', 'uso de Codex confirmado por Erick',
+                             'no de una declaración directa de Sebastián',
+                             'Siguen pendientes la confirmación directa de Sebastián',
+                             'alcance detallado de la asistencia'):
                 self.assertIn(expected, text)
             self.assertTrue(any(page.get_images() for page in pdf))
             spans = [span for page in pdf for block in cast(dict[str, Any], page.get_text('dict'))['blocks']

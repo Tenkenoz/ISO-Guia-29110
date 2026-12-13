@@ -8,12 +8,13 @@
 - [x] Evidencia real PostgreSQL/HTTP/Chromium; archivos/acciones por API y reinicio.
 - [x] Manuales técnico y usuario actualizados; capturas reales y fuente editable.
 - [x] Informe técnico candidato con declaración de asistencia de IA y límites.
+- [x] Uso de Codex por Sebastián registrado como confirmado por Erick, no como declaración directa de Sebastián.
 - [x] ACT-ACE preparada sin firmas; riesgos, trazabilidad y solicitud de cambio documentados.
 - [x] Guion y diapositivas preparados; no se presentan como ensayo ejecutado.
 
 ## No confundir con terminado
 
-- [ ] Confirmación de herramientas y partes asistidas por IA de Sebastián; solicitada en #68.
+- [ ] Confirmación directa de Sebastián y alcance detallado de su asistencia con Codex; solicitados en #68. Modelo, prompts y partes asistidas no conocidos.
 - [ ] Validación normativa de las 14 partes con fuentes autorizadas.
 - [ ] Segundo equipo físico y otra persona verificando manuales.
 - [ ] RNF04 en laboratorio real con contenido requerido.

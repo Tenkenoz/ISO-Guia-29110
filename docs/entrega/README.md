@@ -23,7 +23,7 @@ Pruebas documentales: `python -m unittest discover -s tests/docs -v` (Pillow, Re
 
 ## Seguimiento de revisión #68
 
-- Declaración de IA consolidada para Erick, Carlos y Jonathan. Falta confirmación propia de Sebastián, solicitada en el PR; no se considera resuelta por añadir un campo pendiente.
+- Declaración de IA consolidada para Erick, Carlos y Jonathan. Uso de Codex por Sebastián confirmado expresamente por Erick el 13 de diciembre de 2026; no equivale a una declaración directa de Sebastián. Siguen pendientes su confirmación directa y el alcance detallado de la asistencia, solicitados en #68; no se conocen modelo, prompts ni partes asistidas.
 - Requisitos, modelo de 16 tablas hasta V10, diagrama E-R y justificación tecnológica integrados en el informe; PDF regenerado con Times New Roman 12, interlineado 1,5 y sangría 1,27 cm.
 - Bloque 3 del guion propuesto repartido: Jonathan presenta biblioteca/mapa (30 s), Carlos ficha/fuentes/acceso (60 s). Requiere acuerdo del equipo; no es un ensayo realizado.
 - Observaciones de código no bloqueantes conservadas para seguimiento: dos peticiones por ítem respondido en `ActionEditor` (medir con contenido completo en RNF-04) y detección de 404 por texto en `isMissingAction` (migrar a código HTTP con regresiones en una entrega revisada). No se modificó el código ya revisado para resolver observaciones documentales.
