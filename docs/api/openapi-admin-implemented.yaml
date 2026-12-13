@@ -1,0 +1,1181 @@
+openapi: 3.0.3
+info:
+  title: ISO-Guía 29110 — Administración implementada
+  version: 1.0.0
+  description: |
+    Contrato del módulo administrativo implementado para RF-15 / M7 (issue #23).
+    Todas las rutas exigen JWT con rol ADMINISTRADOR; el servidor es la autoridad,
+    no la interfaz. Las bajas de normas, apartados e ítems son lógicas para
+    conservar evaluaciones y evidencias. La bitácora no guarda contraseñas ni
+    tokens.
+
+    Este archivo complementa `openapi-implemented.yaml` y `openapi.yaml`, que ya
+    describen el catálogo público y el resto de módulos. Las rutas marcadas como
+    aditivas extienden el contrato planificado con las consultas necesarias para
+    la pantalla de administración.
+servers:
+  - url: http://{host}:{port}/api/v1
+    variables:
+      host:
+        default: 127.0.0.1
+      port:
+        default: '8080'
+tags:
+  - name: Administración
+    description: Usuarios, familias, normas, apartados, ítems y auditoría.
+security:
+  - bearerAuth: []
+paths:
+  /admin/families:
+    get:
+      tags: [Administración]
+      summary: Listar familias (aditivo para la UI)
+      operationId: adminListFamilies
+      x-required-roles: [ADMINISTRADOR]
+      responses:
+        '200':
+          description: Familias ordenadas por sortOrder y nombre.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Family'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administración]
+      summary: Crear una familia
+      operationId: adminCreateFamily
+      x-required-roles: [ADMINISTRADOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyRequest'
+      responses:
+        '201':
+          description: Familia creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/families/{familyId}:
+    get:
+      tags: [Administración]
+      summary: Obtener una familia
+      operationId: adminGetFamily
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/FamilyId'
+      responses:
+        '200':
+          description: Familia.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Administración]
+      summary: Actualizar una familia
+      operationId: adminUpdateFamily
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/FamilyId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FamilyRequest'
+      responses:
+        '200':
+          description: Familia actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Family'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Administración]
+      summary: Eliminar una familia sin normas (aditivo)
+      description: Responde 409 si la familia contiene normas.
+      operationId: adminDeleteFamily
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/FamilyId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/standards:
+    get:
+      tags: [Administración]
+      summary: Listar normas, incluidas las inactivas
+      operationId: adminListStandards
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+        - name: includeInactive
+          in: query
+          schema:
+            type: boolean
+            default: true
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de normas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StandardPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administración]
+      summary: Crear una norma
+      operationId: adminCreateStandard
+      x-required-roles: [ADMINISTRADOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandardRequest'
+      responses:
+        '201':
+          description: Norma creada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/standards/{standardId}:
+    get:
+      tags: [Administración]
+      summary: Obtener una norma, incluida la inactiva
+      operationId: adminGetStandard
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/StandardId'
+      responses:
+        '200':
+          description: Norma.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Administración]
+      summary: Actualizar una norma
+      operationId: adminUpdateStandard
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/StandardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StandardRequest'
+      responses:
+        '200':
+          description: Norma actualizada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Standard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Administración]
+      summary: Desactivar una norma
+      description: Baja lógica; conserva evaluaciones históricas.
+      operationId: adminDeactivateStandard
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/StandardId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /admin/standards/{standardId}/sections:
+    get:
+      tags: [Administración]
+      summary: Listar apartados, incluidos los inactivos (aditivo)
+      operationId: adminListSections
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/StandardId'
+      responses:
+        '200':
+          description: Apartados de la norma.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Administración]
+      summary: Crear un apartado
+      operationId: adminCreateSection
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/StandardId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+      responses:
+        '201':
+          description: Apartado creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/sections/{sectionId}:
+    put:
+      tags: [Administración]
+      summary: Actualizar un apartado
+      operationId: adminUpdateSection
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/SectionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SectionRequest'
+      responses:
+        '200':
+          description: Apartado actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Administración]
+      summary: Desactivar un apartado
+      operationId: adminDeactivateSection
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/SectionId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /admin/sections/{sectionId}/items:
+    get:
+      tags: [Administración]
+      summary: Listar ítems, incluidos los inactivos (aditivo)
+      operationId: adminListItems
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/SectionId'
+      responses:
+        '200':
+          description: Ítems del apartado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Administración]
+      summary: Crear un ítem
+      operationId: adminCreateItem
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/SectionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRequest'
+      responses:
+        '201':
+          description: Ítem creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/items/{itemId}:
+    put:
+      tags: [Administración]
+      summary: Actualizar un ítem
+      operationId: adminUpdateItem
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ItemRequest'
+      responses:
+        '200':
+          description: Ítem actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Administración]
+      summary: Desactivar un ítem
+      operationId: adminDeactivateItem
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /admin/users:
+    get:
+      tags: [Administración]
+      summary: Listar usuarios
+      operationId: adminListUsers
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+            maxLength: 120
+        - name: role
+          in: query
+          schema:
+            $ref: '#/components/schemas/UserRole'
+        - name: active
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Página de usuarios.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Administración]
+      summary: Crear un usuario
+      operationId: adminCreateUser
+      x-required-roles: [ADMINISTRADOR]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreateRequest'
+      responses:
+        '201':
+          description: Usuario creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/users/{userId}:
+    get:
+      tags: [Administración]
+      summary: Obtener un usuario
+      operationId: adminGetUser
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Usuario.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Administración]
+      summary: Actualizar un usuario
+      operationId: adminUpdateUser
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdateRequest'
+      responses:
+        '200':
+          description: Usuario actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Administración]
+      summary: Desactivar un usuario (aditivo)
+      operationId: adminDeactivateUser
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /admin/users/{userId}/status:
+    patch:
+      tags: [Administración]
+      summary: Activar o desactivar un usuario
+      operationId: adminSetUserStatus
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserStatusRequest'
+      responses:
+        '200':
+          description: Estado actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /admin/audit:
+    get:
+      tags: [Administración]
+      summary: Consultar la auditoría reciente (aditivo)
+      operationId: adminListAudit
+      x-required-roles: [ADMINISTRADOR]
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: Eventos recientes, del más nuevo al más antiguo.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEntry'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    Size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    FamilyId:
+      name: familyId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    StandardId:
+      name: standardId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    SectionId:
+      name: sectionId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    ItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+  responses:
+    NoContent:
+      description: Operación completada sin contenido.
+    BadRequest:
+      description: Datos inválidos.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Autenticación requerida.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: El rol no es ADMINISTRADOR.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Recurso inexistente.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: Código, orden o correo duplicado, o familia con normas.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      type: object
+      required: [status, title, detail]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldError'
+    FieldError:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+    UserRole:
+      type: string
+      enum: [ADMINISTRADOR, EVALUADOR, CONSULTOR]
+    Family:
+      type: object
+      required: [id, code, name, sortOrder]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+    FamilyRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        name:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 4000
+        sortOrder:
+          type: integer
+          minimum: 0
+    DocumentType:
+      type: string
+      enum: [VISION_GENERAL, PERFIL, EVALUACION_CERTIFICACION, GUIA]
+    AccessType:
+      type: string
+      enum: [GRATUITO, PAGO, INSTITUCIONAL, VERIFICAR]
+    SourceStatus:
+      type: string
+      enum: [VERIFICADO, PENDIENTE, NO_DISPONIBLE]
+    Standard:
+      type: object
+      required: [id, code, title, edition, documentType, accessType, sourceStatus, family, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        title:
+          type: string
+        edition:
+          type: string
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        accessType:
+          $ref: '#/components/schemas/AccessType'
+        sourceStatus:
+          $ref: '#/components/schemas/SourceStatus'
+        family:
+          $ref: '#/components/schemas/Family'
+        officialUrl:
+          type: string
+          format: uri
+        sourceVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        active:
+          type: boolean
+        audience:
+          type: string
+        purpose:
+          type: string
+        introduction:
+          type: string
+        contentSummary:
+          type: string
+        sourceCitation:
+          type: string
+        sortOrder:
+          type: integer
+        relatedStandards:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedStandard'
+    RelatedStandard:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        code:
+          type: string
+        title:
+          type: string
+        relationType:
+          type: string
+        description:
+          type: string
+    StandardRequest:
+      type: object
+      required: [familyId, code, title, edition, documentType, officialUrl, accessType, sourceCitation, sourceStatus]
+      properties:
+        familyId:
+          type: integer
+          format: int64
+        code:
+          type: string
+          maxLength: 20
+        title:
+          type: string
+          maxLength: 200
+        edition:
+          type: string
+          maxLength: 40
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        audience:
+          type: string
+          maxLength: 300
+        purpose:
+          type: string
+          maxLength: 4000
+        introduction:
+          type: string
+          maxLength: 8000
+        contentSummary:
+          type: string
+          maxLength: 8000
+        officialUrl:
+          type: string
+          format: uri
+        accessType:
+          $ref: '#/components/schemas/AccessType'
+        sourceCitation:
+          type: string
+          maxLength: 1000
+        sourceStatus:
+          $ref: '#/components/schemas/SourceStatus'
+        sourceVerifiedAt:
+          type: string
+          format: date-time
+          nullable: true
+        sortOrder:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+          default: true
+    StandardPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Standard'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    Section:
+      type: object
+      required: [id, standardId, code, name, sortOrder, active]
+      properties:
+        id:
+          type: integer
+          format: int64
+        standardId:
+          type: integer
+          format: int64
+        code:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+        active:
+          type: boolean
+    SectionRequest:
+      type: object
+      required: [code, name, sortOrder]
+      properties:
+        code:
+          type: string
+          maxLength: 20
+        name:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        sortOrder:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+          default: true
+    Item:
+      type: object
+      required: [id, sectionId, code, statement, sortOrder, active, validationStatus]
+      properties:
+        id:
+          type: integer
+          format: int64
+        sectionId:
+          type: integer
+          format: int64
+        code:
+          type: string
+        statement:
+          type: string
+        expectedEvidence:
+          type: string
+          nullable: true
+        responsibleRole:
+          type: string
+          nullable: true
+        sortOrder:
+          type: integer
+        active:
+          type: boolean
+        process:
+          type: string
+          nullable: true
+        activity:
+          type: string
+          nullable: true
+        task:
+          type: string
+          nullable: true
+        sourceDocument:
+          type: string
+          nullable: true
+        sourceReference:
+          type: string
+          nullable: true
+        sourceUrl:
+          type: string
+          nullable: true
+        validationStatus:
+          type: string
+          enum: [PENDIENTE_VALIDACION, VALIDADO, DEMO_NO_NORMATIVO]
+    ItemRequest:
+      type: object
+      required: [code, statement, sortOrder]
+      properties:
+        code:
+          type: string
+          maxLength: 30
+        statement:
+          type: string
+          maxLength: 4000
+        expectedEvidence:
+          type: string
+          maxLength: 2000
+        responsibleRole:
+          type: string
+          maxLength: 20
+        sortOrder:
+          type: integer
+          minimum: 0
+        active:
+          type: boolean
+          default: true
+        process:
+          type: string
+          maxLength: 200
+        activity:
+          type: string
+          maxLength: 200
+        task:
+          type: string
+          maxLength: 300
+        sourceDocument:
+          type: string
+          maxLength: 500
+        sourceReference:
+          type: string
+          maxLength: 500
+        sourceUrl:
+          type: string
+          maxLength: 1000
+        validationStatus:
+          type: string
+          enum: [PENDIENTE_VALIDACION, VALIDADO, DEMO_NO_NORMATIVO]
+    User:
+      type: object
+      required: [id, fullName, email, role, active, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          $ref: '#/components/schemas/UserRole'
+        active:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    UserCreateRequest:
+      type: object
+      required: [fullName, email, password, role]
+      properties:
+        fullName:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+        role:
+          $ref: '#/components/schemas/UserRole'
+    UserUpdateRequest:
+      type: object
+      required: [fullName, email, role]
+      properties:
+        fullName:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          maxLength: 320
+        role:
+          $ref: '#/components/schemas/UserRole'
+        newPassword:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 128
+          nullable: true
+        active:
+          type: boolean
+    UserStatusRequest:
+      type: object
+      required: [active]
+      properties:
+        active:
+          type: boolean
+    UserPage:
+      type: object
+      required: [content, page, size, totalElements, totalPages]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        page:
+          type: integer
+        size:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+    AuditEntry:
+      type: object
+      required: [id, actorId, action, resource, summary, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+        actorId:
+          type: integer
+          format: int64
+        actorName:
+          type: string
+          nullable: true
+        action:
+          type: string
+          enum: [CREAR, ACTUALIZAR, DESACTIVAR, ELIMINAR]
+        resource:
+          type: string
+          enum: [FAMILIA, NORMA, APARTADO, ITEM, USUARIO]
+        resourceId:
+          type: integer
+          format: int64
+          nullable: true
+        summary:
+          type: string
+        createdAt:
+          type: string
+          format: date-time

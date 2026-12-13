@@ -5,12 +5,14 @@ on:
     branches: [develop, main]
   push:
     branches: [develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   backend:
+    name: Backend · pruebas e integración
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -22,9 +24,12 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: ./mvnw --batch-mode test
+      # verify ejecuta compilación, pruebas unitarias y pruebas de integración
+      # (H2 y PostgreSQL con Testcontainers cuando Docker está disponible).
+      - run: ./mvnw --batch-mode verify
 
   frontend:
+    name: Frontend · lint, pruebas y build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -41,12 +46,54 @@ jobs:
       - run: npm test
       - run: npm run build
 
-  secret-scan:
+  contract:
+    name: Contrato OpenAPI
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rechazar archivos de configuración secretos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check pyyaml
+      - run: python scripts/validar-contrato.py
+
+  security:
+    name: Dependencias, secretos y archivos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # Escaneo real de contenido e historia con Gitleaks (no solo nombres de archivo).
+      - name: Gitleaks · contenido e historia Git
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.0 \
+            detect --source=/repo --config=/repo/.gitleaks.toml --verbose --redact --no-banner
+      # Trivy revisa dependencias del lockfile, secretos y configuraciones de nivel alto/crítico.
+      - name: Trivy · vulnerabilidades y secretos
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          format: table
+      # Política explícita de archivos que nunca deben versionarse. No sustituye
+      # el escaneo de contenido anterior.
+      - name: Archivos de configuración prohibidos
         run: |
           test ! -f .env
           test ! -f deploy/.env
-          ! git ls-files | grep -E '(^|/)(\.env|.*\.pem|.*\.key)$'
+          ! git ls-files | grep -E '(^|/)(\.env|.*\.pem|.*\.key|.*\.p12|.*\.jks)$'
+
+  dependency-review:
+    name: Revisión de cambios de dependencias
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
