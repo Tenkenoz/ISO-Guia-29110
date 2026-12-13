@@ -25,5 +25,7 @@ class EvidenceValidationTest {
         assertTrue(EvidenceService.contentMatches("image/png", new byte[]{(byte)137,80,78,71,13,10,26,10}));
         assertFalse(EvidenceService.contentMatches("application/pdf", "MZ executable".getBytes()));
         assertFalse(EvidenceService.contentMatches("text/csv", new byte[]{'a',0,'b'}));
+        assertTrue(EvidenceService.contentMatches("text/csv", "código,acción".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        assertTrue(EvidenceService.contentMatches("text/plain", "Año de revisión".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
     }
 }

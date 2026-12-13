@@ -121,8 +121,8 @@ public class EvidenceService {
         EvidenceContext context = evidenceContext(evidenceId, user, true);
         validateText(description, "La descripción", 1000);
         validateText(observation, "La observación", 10000, true);
-        db.update("UPDATE evidencia SET descripcion=?,observacion=?,responsable_id=?,actualizado_en=CURRENT_TIMESTAMP WHERE id=?",
-                description.strip(), stripNullable(observation), user.getId(), evidenceId);
+        db.update("UPDATE evidencia SET descripcion=?,observacion=?,actualizado_en=CURRENT_TIMESTAMP WHERE id=?",
+                description.strip(), stripNullable(observation), evidenceId);
         return db.queryForObject(SELECT + " WHERE e.id=?", this::record, evidenceId);
     }
 
@@ -143,13 +143,21 @@ public class EvidenceService {
         EvidenceContext context = evidenceContext(evidenceId, user, true);
         var found = db.query("SELECT ruta,tipo FROM evidencia WHERE id=?",
                 (rs, n) -> new String[]{rs.getString("ruta"), rs.getString("tipo")}, evidenceId);
+        db.update("DELETE FROM evidencia WHERE id=?", evidenceId);
         if ("ARCHIVO".equals(found.get(0)[1])) {
             Path target = storage.resolve(found.get(0)[0]).normalize();
             if (!target.startsWith(storage)) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Evidencia no encontrada");
-            try { Files.deleteIfExists(target); }
-            catch (IOException ex) { throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo eliminar el archivo"); }
+            org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(
+                    new org.springframework.transaction.support.TransactionSynchronization() {
+                        @Override public void afterCommit() {
+                            try { Files.deleteIfExists(target); }
+                            catch (IOException ex) {
+                                org.slf4j.LoggerFactory.getLogger(EvidenceService.class)
+                                        .warn("No se pudo limpiar el archivo de evidencia eliminada", ex);
+                            }
+                        }
+                    });
         }
-        db.update("DELETE FROM evidencia WHERE id=?", evidenceId);
     }
 
     private record EvidenceContext(long responseId, long evaluatorId, boolean finalized) {}
@@ -245,7 +253,10 @@ public class EvidenceService {
         if (mime.equals("image/png")) return bytes.length >= 8 && (bytes[0]&255)==137 && bytes[1]==80 && bytes[2]==78 && bytes[3]==71;
         if (mime.equals("image/jpeg")) return bytes.length >= 3 && (bytes[0]&255)==255 && (bytes[1]&255)==216 && (bytes[2]&255)==255;
         if (mime.equals("text/plain") || mime.equals("text/csv")) {
-            for (byte b : bytes) if (b == 0 || (b < 9) || (b > 13 && b < 32)) return false;
+            for (byte b : bytes) {
+                int value = b & 0xFF;
+                if (value == 0 || value < 9 || (value > 13 && value < 32)) return false;
+            }
             return true;
         }
         return false;

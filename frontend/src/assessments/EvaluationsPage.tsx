@@ -9,7 +9,7 @@ import type { StandardPage } from '../library/libraryApi'
 const values = [{ code: 'C', label: 'Cumple' }, { code: 'P', label: 'Parcial' }, { code: 'NC', label: 'No cumple' }, { code: 'NA', label: 'No aplica' }] as const
 
 export function EvaluationsPage() {
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const requestedStandardId = searchParams.get('standardId') ?? ''
   const autoStartFromStandard = searchParams.get('iniciar') === '1'
   const autoStartHandled = useRef(false)
@@ -61,21 +61,29 @@ export function EvaluationsPage() {
   }
 
   useEffect(() => {
-    if (!autoStartFromStandard || loading || !organizationId || !standardId || autoStartHandled.current) return
+    if (!autoStartFromStandard || loading || autoStartHandled.current || error) return
+    if (!organizationId || !standardId) {
+      autoStartHandled.current = true
+      setError('Selecciona una organización y una norma antes de iniciar la evaluación.')
+      return
+    }
     autoStartHandled.current = true
+    setSearchParams(current => { const next = new URLSearchParams(current); next.delete('iniciar'); return next }, { replace: true })
     setBusy(true); setError(''); setNotice('')
     void (async () => {
       try {
-        const created = await createAssessment(Number(organizationId), Number(standardId))
-        setAssessments(current => [created, ...current])
-        const [saved, items] = await Promise.all([getAssessment(created.id), getChecklist(created.standardId)])
+        const existing = assessments.find(a => a.organizationId === Number(organizationId)
+          && a.standardId === Number(standardId) && a.status === 'EN_PROGRESO')
+        const selected = existing ?? await createAssessment(Number(organizationId), Number(standardId))
+        if (!existing) setAssessments(current => [selected, ...current])
+        const [saved, items] = await Promise.all([getAssessment(selected.id), getChecklist(selected.standardId)])
         setDetail(saved); setChecklist(items)
         setObservations(Object.fromEntries(saved.answers.map(a => [a.itemId, a.observation ?? ''])))
-        setNotice('Evaluación iniciada desde la ficha de la norma.')
+        setNotice(existing ? 'Evaluación en curso abierta desde la ficha de la norma.' : 'Evaluación iniciada desde la ficha de la norma.')
       } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo iniciar la evaluación') }
       finally { setBusy(false) }
     })()
-  }, [autoStartFromStandard, loading, organizationId, standardId])
+  }, [autoStartFromStandard, loading, organizationId, standardId, assessments, error, setSearchParams])
   async function answer(item: ChecklistItem, value: 'C' | 'P' | 'NC' | 'NA', observation: string) {
     if (!detail) return
     setBusy(true); setError(''); setNotice('')

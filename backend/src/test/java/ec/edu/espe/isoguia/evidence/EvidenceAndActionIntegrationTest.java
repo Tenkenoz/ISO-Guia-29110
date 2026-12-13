@@ -101,6 +101,33 @@ class EvidenceAndActionIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test void editingEvidenceAsAdminKeepsOriginalContributor() throws Exception {
+        String created = mvc.perform(post("/api/v1/assessments/500/responses/100/evidences").with(evaluator())
+                .contentType("application/json").content("{\"url\":\"https://example.com/acta\",\"description\":\"Original\"}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = Long.parseLong(java.util.regex.Pattern.compile("\\\"id\\\":(\\d+)").matcher(created).results().findFirst().orElseThrow().group(1));
+        mvc.perform(put("/api/v1/evidences/{id}", id).with(principal(1, Rol.ADMINISTRADOR))
+                .contentType("application/json").content("{\"description\":\"Revisada por admin\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.responsibleId").value(8));
+        mvc.perform(get("/api/v1/assessments/500/responses/100/evidences").with(evaluator()))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[0].responsibleId").value(8));
+    }
+
+    @Test void deletingFileWaitsForDatabaseCommit() throws Exception {
+        MockMultipartFile pdf = new MockMultipartFile("file", "acta.pdf", "application/pdf", "%PDF-1.7 prueba".getBytes());
+        MockMultipartFile description = new MockMultipartFile("description", "", "text/plain", "Acta".getBytes());
+        String created = mvc.perform(multipart("/api/v1/assessments/500/responses/100/evidences/file")
+                .file(pdf).file(description).with(evaluator()))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = Long.parseLong(java.util.regex.Pattern.compile("\\\"id\\\":(\\d+)").matcher(created).results().findFirst().orElseThrow().group(1));
+        String filename = db.queryForObject("SELECT ruta FROM evidencia WHERE id=?", String.class, id);
+        Path stored = STORE.resolve(filename);
+        org.junit.jupiter.api.Assertions.assertTrue(Files.exists(stored));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/v1/evidences/{id}", id)
+                .with(evaluator())).andExpect(status().isNoContent());
+        org.junit.jupiter.api.Assertions.assertTrue(Files.exists(stored), "El rollback de la transacción debe conservar el archivo");
+    }
+
     @Test void storesPrivatePdfAndRejectsExecutableUpload() throws Exception {
         MockMultipartFile pdf = new MockMultipartFile("file", "../../acta.pdf", "application/pdf", "%PDF-1.7 test".getBytes());
         MockMultipartFile description = new MockMultipartFile("description", "", "text/plain", "Acta".getBytes());

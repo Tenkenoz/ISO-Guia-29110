@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { EvaluationsPage } from './EvaluationsPage'
 import type { AssessmentDetail, AssessmentRecord } from './assessmentsApi'
 
@@ -78,6 +78,35 @@ describe('EvaluationsPage', () => {
       finding: 'Falta aprobación', description: 'Aprobar procedimiento', priority: 'MEDIA', status: 'ABIERTA',
     }))
     expect(await screen.findByText(/Historial de cambios \(1\)/)).toBeInTheDocument()
+  })
+
+  it('reutiliza una evaluación en curso y consume el parámetro iniciar', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([record])
+    api.createAssessment.mockResolvedValue(record)
+    api.getAssessment.mockResolvedValue(detail)
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem existente', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+    function LocationProbe() { const location = useLocation(); return <output data-testid="location">{location.search}</output> }
+    render(<MemoryRouter initialEntries={['/evaluaciones?standardId=7&iniciar=1']}>
+      <Routes><Route path="/evaluaciones" element={<><LocationProbe /><EvaluationsPage /></>} /></Routes>
+    </MemoryRouter>)
+    expect(await screen.findByText(/Ítem existente/)).toBeInTheDocument()
+    expect(api.getAssessment).toHaveBeenCalledWith(9)
+    expect(api.createAssessment).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('?standardId=7'))
+    expect(screen.getByTestId('location')).not.toHaveTextContent('iniciar=1')
+  })
+
+  it('explica por qué no puede iniciar si falta una organización', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([])
+    render(<MemoryRouter initialEntries={['/evaluaciones?standardId=7&iniciar=1']}>
+      <Routes><Route path="/evaluaciones" element={<EvaluationsPage />} /></Routes>
+    </MemoryRouter>)
+    expect(await screen.findByText(/Selecciona una organización y una norma/)).toBeInTheDocument()
+    expect(api.createAssessment).not.toHaveBeenCalled()
   })
 
   it('inicia desde la ficha con la norma enlazada y muestra el ítem para responder', async () => {
