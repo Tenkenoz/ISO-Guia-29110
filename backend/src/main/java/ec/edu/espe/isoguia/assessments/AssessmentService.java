@@ -109,6 +109,17 @@ public class AssessmentService {
                         .setScale(2,java.math.RoundingMode.HALF_UP),
                 ReportingService.estadoPersistido(metrics.state()),counts.totalItems(),counts.c(),counts.p(),
                 counts.nc(),counts.na(),id);
+        // Membresía exacta del cierre: permite que el desglose y el informe no cambien si luego
+        // se desactiva cualquiera de los ítems que sí integraron este resultado congelado.
+        db.update("DELETE FROM evaluacion_item_congelado WHERE evaluacion_id=?",id);
+        db.update("""
+                INSERT INTO evaluacion_item_congelado(evaluacion_id,item_id)
+                SELECT e.id,i.id
+                FROM evaluacion e
+                JOIN apartado s ON s.norma_id=e.norma_id AND s.activo=TRUE
+                JOIN item_verificacion i ON i.apartado_id=s.id AND i.activo=TRUE
+                WHERE e.id=?
+                """,id);
         return find(id);
     }
     /**

@@ -167,6 +167,99 @@ describe('EvaluationsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('API no disponible')
   })
 
+  it('mantiene visible y de solo lectura la acción existente cuando la respuesta es Cumple', async () => {
+    const answered: AssessmentDetail = { assessment: record, answers: [{ itemId: 11, value: 'C', observation: null, responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] }
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([record])
+    api.getAssessment.mockResolvedValue(answered)
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem existente', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+    api.getImprovementAction.mockResolvedValue({ id: 31, itemId: 11, description: 'Aprobar procedimiento', finding: 'Falta aprobación', priority: 'ALTA', status: 'EN_CURSO', responsibleId: 3, responsibleName: 'Eva', identifiedAt: '2026-12-09', dueDate: null, observation: null, updatedAt: '2026-12-09T12:03:00Z' })
+    api.getImprovementActionHistory.mockResolvedValue([{ id: 41, actionId: 31, userId: 3, userName: 'Eva', event: 'CREADA', detail: 'Aprobar procedimiento', createdAt: '2026-12-09T12:03:00Z' }])
+
+    renderEvaluations()
+    fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
+
+    const region = await screen.findByRole('region', { name: 'Acción de mejora 11' })
+    expect(within(region).getByLabelText('Acción de mejora')).toHaveValue('Aprobar procedimiento')
+    expect(within(region).getByLabelText('Acción de mejora')).toHaveAttribute('readonly')
+    expect(within(region).queryByRole('button', { name: 'Guardar acción de mejora' })).not.toBeInTheDocument()
+    expect(within(region).getByText(/Historial de cambios \(1\)/)).toBeInTheDocument()
+  })
+
+  it.each([
+    ['403', new Error('No puede acceder a esta brecha')],
+    ['500', new Error('Error 500')],
+    ['red', new TypeError('Failed to fetch')],
+    ['C sin acceso', new Error('No puede acceder a esta brecha')],
+  ])('muestra una alerta visible cuando la acción falla con %s en lugar de tratarlo como ausencia', async (_caso, failure) => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([record])
+    api.getAssessment.mockResolvedValue({ assessment: record, answers: [{ itemId: 11, value: _caso === 'C sin acceso' ? 'C' : 'P', observation: null, responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] })
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem existente', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+    api.getImprovementAction.mockRejectedValue(failure)
+
+    renderEvaluations()
+    fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('No se pudo cargar la acción de mejora')
+    expect(alert).toHaveTextContent((failure as Error).message)
+  })
+
+  it('trata el 404 genuino como ausencia de acción sin mostrar alerta', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([record])
+    api.getAssessment.mockResolvedValue({ assessment: record, answers: [{ itemId: 11, value: 'P', observation: null, responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] })
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem existente', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+
+    renderEvaluations()
+    fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
+
+    expect(await screen.findByRole('region', { name: 'Acción de mejora 11' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('muestra una alerta visible cuando falla la carga del historial de la acción', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([record])
+    api.getAssessment.mockResolvedValue({ assessment: record, answers: [{ itemId: 11, value: 'P', observation: null, responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] })
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem existente', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+    api.getImprovementAction.mockResolvedValue({ id: 31, itemId: 11, description: 'Aprobar procedimiento', finding: 'Falta aprobación', priority: 'ALTA', status: 'EN_CURSO', responsibleId: 3, responsibleName: 'Eva', identifiedAt: '2026-12-09', dueDate: null, observation: null, updatedAt: '2026-12-09T12:03:00Z' })
+    api.getImprovementActionHistory.mockRejectedValue(new Error('Error 500'))
+
+    renderEvaluations()
+    fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('No se pudo cargar el historial de la acción')
+    expect(alert).toHaveTextContent('Error 500')
+  })
+
+  it('pide confirmación antes de eliminar una evidencia', async () => {
+    api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
+    api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })
+    api.listAssessments.mockResolvedValue([record])
+    api.getAssessment.mockResolvedValue({ assessment: record, answers: [{ itemId: 11, value: 'P', observation: null, responsibleId: 3, responsibleName: 'Eva', answeredAt: '2026-12-09T12:01:00Z' }] })
+    api.getChecklist.mockResolvedValue([{ id: 2, code: 'DEMO-01', name: 'DEMO', order: 1, items: [{ id: 11, code: 'DEMO-1', statement: 'Ítem existente', expectedProduct: null, responsibleRole: 'DEMO', order: 1 }] }])
+    api.listEvidence.mockResolvedValue([{ id: 21, type: 'ENLACE', originalFilename: null, link: 'https://example.org/acta', mimeType: null, sizeBytes: null, description: 'Acta', observation: null, responsibleId: 3, responsibleName: 'Eva', createdAt: '2026-12-09T12:02:00Z', updatedAt: '2026-12-09T12:02:00Z' }])
+    const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(false)
+
+    renderEvaluations()
+    fireEvent.click(await screen.findByRole('button', { name: /Equipo Demo · 29110-5-1-2/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Eliminar evidencia' }))
+
+    expect(confirmar).toHaveBeenCalled()
+    expect(api.deleteEvidence).not.toHaveBeenCalled()
+    confirmar.mockReturnValue(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Eliminar evidencia' }))
+    await waitFor(() => expect(api.deleteEvidence).toHaveBeenCalledWith(21))
+    confirmar.mockRestore()
+  })
+
   it('no recarga los selectores al aplicar los valores por defecto (regresión)', async () => {
     api.listAssessmentOrganizations.mockResolvedValue({ content: [{ id: 4, name: 'Equipo Demo' }] })
     api.listAssessmentStandards.mockResolvedValue({ content: [{ id: 7, code: '29110-5-1-2', title: 'Guía básica' }] })

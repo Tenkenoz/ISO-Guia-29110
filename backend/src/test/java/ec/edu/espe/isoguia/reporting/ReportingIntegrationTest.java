@@ -248,6 +248,15 @@ class ReportingIntegrationTest {
         }
     }
 
+    @Test void xlsxIncludesStructuredActionDescriptionInsteadOfStaleLegacyText() throws Exception {
+        db.update("INSERT INTO accion_mejora(respuesta_id,descripcion,hallazgo,prioridad,estado,responsable_id,fecha_identificacion) SELECT id,'Acción estructurada vigente','Hallazgo real','ALTA','ABIERTA',8,CURRENT_DATE FROM respuesta WHERE evaluacion_id=500 AND item_id=101");
+        byte[] bytes = mvc.perform(get("/api/v1/assessments/500/report").param("format", "xlsx").with(admin()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(bytes))) {
+            assertEquals("Acción estructurada vigente", workbook.getSheet("Ítems").getRow(2).getCell(7).getStringCellValue());
+        }
+    }
+
     private void seedLongReportContent() {
         db.update("INSERT INTO apartado(id,norma_id,codigo,nombre,orden,activo) VALUES (12,45,'A-03','Apartado Largo',3,TRUE)");
         for (int i = 0; i < 55; i++) {

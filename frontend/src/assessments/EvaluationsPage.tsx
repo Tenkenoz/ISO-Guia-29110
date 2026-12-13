@@ -8,6 +8,17 @@ import type { StandardPage } from '../library/libraryApi'
 
 const values = [{ code: 'C', label: 'Cumple' }, { code: 'P', label: 'Parcial' }, { code: 'NC', label: 'No cumple' }, { code: 'NA', label: 'No aplica' }] as const
 
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback
+}
+
+// El backend responde 404 cuando una respuesta todavía no tiene acción. Cualquier
+// otro fallo (403, 500, red) debe mostrarse: no es una ausencia legítima.
+function isMissingAction(error: unknown) {
+  const message = error instanceof Error ? error.message : ''
+  return message === '404' || /Error 404\b/.test(message) || /todavía no tiene una acción/i.test(message)
+}
+
 export function EvaluationsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const requestedStandardId = searchParams.get('standardId') ?? ''
@@ -179,6 +190,7 @@ function EvidenceEditor({ assessmentId, itemId, readOnly }: { assessmentId: numb
   }
 
   async function remove(id: number) {
+    if (!window.confirm('¿Eliminar esta evidencia? Esta acción no se puede deshacer.')) return
     try { await deleteEvidence(id); setItems(current => current.filter(item => item.id !== id)) }
     catch (e) { setError(e instanceof Error ? e.message : 'No se pudo eliminar la evidencia') }
   }
@@ -224,14 +236,39 @@ function ActionEditor({ assessmentId, itemId, responseValue, readOnly }: { asses
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const isGap = responseValue === 'P' || responseValue === 'NC'
+  const canWrite = isGap && !readOnly
   useEffect(() => {
-    if (responseValue !== 'P' && responseValue !== 'NC') { setAction(null); return }
-    void getImprovementAction(assessmentId, itemId).then(setAction).catch(() => setAction(null))
-    void getImprovementActionHistory(assessmentId, itemId).then(setHistory).catch(() => setHistory([]))
-  }, [assessmentId, itemId, responseValue])
-  if (responseValue !== 'P' && responseValue !== 'NC') return null
+    let active = true
+    setAction(null); setHistory([]); setError('')
+    void (async () => {
+      try {
+        const stored = await getImprovementAction(assessmentId, itemId)
+        if (active) setAction(stored)
+      } catch (e) {
+        if (active && !isMissingAction(e)) {
+          setError(`No se pudo cargar la acción de mejora: ${errorMessage(e, 'error desconocido')}`)
+        }
+      }
+    })()
+    void (async () => {
+      try {
+        const events = await getImprovementActionHistory(assessmentId, itemId)
+        if (active) setHistory(events)
+      } catch (e) {
+        if (active) {
+          const detail = `No se pudo cargar el historial de la acción: ${errorMessage(e, 'error desconocido')}`
+          setError(current => current ? `${current} ${detail}` : detail)
+        }
+      }
+    })()
+    return () => { active = false }
+  }, [assessmentId, itemId])
+  // Sin acción existente y sin brecha vigente no hay nada que mostrar.
+  if (!action && !isGap && !error) return null
 
   async function save(form: FormData) {
+    if (!canWrite) return
     setBusy(true); setError(''); setNotice('')
     try {
       const stored = await saveImprovementAction(assessmentId, itemId, {
@@ -247,17 +284,18 @@ function ActionEditor({ assessmentId, itemId, responseValue, readOnly }: { asses
   }
 
   return <section aria-label={`Acción de mejora ${itemId}`}><h5>Brecha y acción de mejora</h5>
+    {!isGap && <p role="note">La respuesta actual no origina brecha; la acción existente se conserva en solo lectura.</p>}
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
-    <form key={action?.updatedAt ?? 'new'} onSubmit={e => { e.preventDefault(); void save(new FormData(e.currentTarget)) }}>
-      <label>Hallazgo<input name="finding" required maxLength={4000} defaultValue={action?.finding ?? ''} readOnly={readOnly} /></label>
-      <label>Acción de mejora<input name="description" required maxLength={4000} defaultValue={action?.description ?? ''} readOnly={readOnly} /></label>
-      <label>Prioridad<select name="priority" defaultValue={action?.priority ?? 'MEDIA'} disabled={readOnly}><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="CRITICA">Crítica</option></select></label>
-      <label>Estado<select name="status" defaultValue={action?.status ?? 'ABIERTA'} disabled={readOnly}><option value="ABIERTA">Abierta</option><option value="EN_CURSO">En curso</option><option value="CERRADA">Cerrada</option><option value="CANCELADA">Cancelada</option></select></label>
-      <label>Responsable (ID de usuario)<input name="responsibleId" type="number" min="1" defaultValue={action?.responsibleId ?? ''} readOnly={readOnly} /></label>
-      <label>Fecha objetivo<input type="date" name="dueDate" defaultValue={action?.dueDate ?? ''} readOnly={readOnly} /></label>
-      <label>Observaciones<input name="observation" maxLength={10000} defaultValue={action?.observation ?? ''} readOnly={readOnly} /></label>
+    <form key={action?.updatedAt ?? 'new'} onSubmit={e => { e.preventDefault(); if (canWrite) void save(new FormData(e.currentTarget)) }}>
+      <label>Hallazgo<input name="finding" required maxLength={4000} defaultValue={action?.finding ?? ''} readOnly={!canWrite} /></label>
+      <label>Acción de mejora<input name="description" required maxLength={4000} defaultValue={action?.description ?? ''} readOnly={!canWrite} /></label>
+      <label>Prioridad<select name="priority" defaultValue={action?.priority ?? 'MEDIA'} disabled={!canWrite}><option value="BAJA">Baja</option><option value="MEDIA">Media</option><option value="ALTA">Alta</option><option value="CRITICA">Crítica</option></select></label>
+      <label>Estado<select name="status" defaultValue={action?.status ?? 'ABIERTA'} disabled={!canWrite}><option value="ABIERTA">Abierta</option><option value="EN_CURSO">En curso</option><option value="CERRADA">Cerrada</option><option value="CANCELADA">Cancelada</option></select></label>
+      <label>Responsable (ID de usuario)<input name="responsibleId" type="number" min="1" defaultValue={action?.responsibleId ?? ''} readOnly={!canWrite} /></label>
+      <label>Fecha objetivo<input type="date" name="dueDate" defaultValue={action?.dueDate ?? ''} readOnly={!canWrite} /></label>
+      <label>Observaciones<input name="observation" maxLength={10000} defaultValue={action?.observation ?? ''} readOnly={!canWrite} /></label>
       <small>Responsable: {action?.responsibleName ?? 'Usuario autenticado'} · Identificada: {action?.identifiedAt ?? 'al guardar'}</small>
-      {!readOnly && <button type="submit" className="button button-outline-dark button-sm" disabled={busy}>Guardar acción de mejora</button>}
+      {canWrite && <button type="submit" className="button button-outline-dark button-sm" disabled={busy}>Guardar acción de mejora</button>}
     </form>
     {history.length > 0 && <details><summary>Historial de cambios ({history.length})</summary><ol>{history.map(event => <li key={event.id}>{event.event}: {event.detail} · {event.userName} · {formatFechaHora(event.createdAt)}</li>)}</ol></details>}
   </section>
