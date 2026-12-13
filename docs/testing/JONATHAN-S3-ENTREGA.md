@@ -20,7 +20,7 @@ endurecimiento, conforme a la replanificación de Erick.
 | Imagen frontend | Build nginx-unprivileged, healthz, SPA y cabeceras; ver nota. |
 | Revisión ajena | **Pendiente**: debe revisar Erick, o Carlos si Erick es coautor. |
 | PR | [#66](https://github.com/Tenkenoz/ISO-Guia-29110/pull/66) abierto hacia `develop`; **no fusionado**. |
-| CI del PR | Run `49067023713` sobre `86c7cb8`: backend, frontend, contrato y seguridad **pass**. |
+| CI del PR | Run `49067188811` sobre `aac31e0`: backend, frontend, contrato y seguridad **pass**. |
 | Merge a develop | **Pendiente** de revisión ajena; el SHA de merge se registra al fusionar. |
 | QA integral de Sebastián | Se habilita cuando el gate J esté integrado en `develop`. |
 
