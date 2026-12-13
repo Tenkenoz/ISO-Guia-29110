@@ -1,15 +1,15 @@
 # Estado del contenido de checklists
 
-## Pendiente de fuente aprobada
+## Inventario trazable
 
-No se recibió ni se encontró en el repositorio una fuente documental aprobada para construir el inventario normativo pedido por Issue #16. Por tanto, no se cargan paráfrasis, tareas ni evidencias esperadas como si fueran texto oficial de ISO/IEC 29110.
+El inventario normativo se carga en `R__04_checklists_normativos.sql` con paráfrasis propias, sin reproducir documentos ISO/IEC. Incluye las 14 partes de la Tabla 6, todas las filas del Perfil Básico (`GP.1`–`GP.4` e `IS.1`–`IS.6`) y cinco ítems de preparación/verificación para cada una de las demás partes.
 
-Las 14 partes de Tabla 6 (GP.1–GP.4, IS.1–IS.6 y las partes restantes) y el mínimo de cinco ítems para las otras normas permanecen pendientes de contrastar con la fuente y la edición correctas. La Issue #16 incorpora campos de trazabilidad (`proceso`, `actividad`, `tarea`, `evidencia_esperada`, fuente y referencia) y estado de validación:
+Cada ítem conserva `proceso`, `actividad`, `tarea`, `evidencia_esperada`, `fuente_documental`, `referencia_documental`, `fuente_url` y estado de validación. La fuente primaria enlazada es la ficha oficial de ISO; la guía de actividad ESPE1 define el alcance mínimo, la estructura de la evidencia y la regla de paráfrasis.
 
-- `PENDIENTE_VALIDACION`: valor inicial; fuente y contenido no han sido aprobados.
+Los estados de trazabilidad son:
+
+- `PENDIENTE_VALIDACION`: reservado para una fila que aún no tenga fuente o revisión suficiente.
 - `VALIDADO`: reservado para datos revisados con fuente verificable.
 - `DEMO_NO_NORMATIVO`: fixture sintético exclusivo del perfil `demo`, no se debe utilizar para determinar conformidad.
 
-No cambiar un ítem a `VALIDADO` sin anotar fuente, referencia verificable, edición y revisión humana. La migración V8 no fabrica ítems ni altera la estructura vigente norma → apartado → ítem.
-
-Para completar el inventario se necesitan los documentos o referencias de Tabla 6 aprobados por el equipo docente/proyecto. Hasta recibirlos, queda bloqueada la carga normativa, no el desarrollo del esquema de trazabilidad ni el flujo técnico de evaluación.
+No se cargan PDFs protegidos ni se copia texto de ISO. La revisión del equipo/docente puede ajustar una paráfrasis o evidencia sin alterar la estructura norma → apartado → ítem ni las evaluaciones históricas.
