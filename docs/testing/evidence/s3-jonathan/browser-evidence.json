@@ -1,0 +1,128 @@
+{
+  "fecha": "2026-12-13T04:15:38.231Z",
+  "entorno": {
+    "navegador": "Chromium 136 headless",
+    "frontend": "http://127.0.0.1:5173",
+    "viewport": "1440x900 y 390x844"
+  },
+  "comprobaciones": [
+    {
+      "nombre": "Login real de administrador en navegador",
+      "ok": true,
+      "detalle": {
+        "url": "http://127.0.0.1:5173/"
+      }
+    },
+    {
+      "nombre": "Ruta /administracion carga datos reales",
+      "ok": true,
+      "detalle": {
+        "url": "http://127.0.0.1:5173/administracion",
+        "titulo": "Administración · ISO-Guía 29110"
+      }
+    },
+    {
+      "nombre": "Cinco pestañas administrativas con role=tab",
+      "ok": true,
+      "detalle": {
+        "cantidad": 5
+      }
+    },
+    {
+      "nombre": "Pestañas navegables con flechas",
+      "ok": true,
+      "detalle": {
+        "seleccionada": "Familias"
+      }
+    },
+    {
+      "nombre": "Enlace de salto visible al enfocar",
+      "ok": true,
+      "detalle": {
+        "visible": true,
+        "href": "#contenido"
+      }
+    },
+    {
+      "nombre": "Contenido principal identificado",
+      "ok": true,
+      "detalle": {
+        "mainId": "contenido"
+      }
+    },
+    {
+      "nombre": "Texto de ayuda alcanza contraste AA",
+      "ok": true,
+      "detalle": {
+        "fg": [
+          98,
+          98,
+          98
+        ],
+        "bg": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 6.1
+      }
+    },
+    {
+      "nombre": "Etiqueta eyebrow alcanza contraste AA",
+      "ok": true,
+      "detalle": {
+        "fg": [
+          230,
+          0,
+          0
+        ],
+        "bg": [
+          255,
+          255,
+          255
+        ],
+        "ratio": 4.81
+      }
+    },
+    {
+      "nombre": "Sin desbordamiento horizontal en escritorio",
+      "ok": true,
+      "detalle": {
+        "ancho": 1440
+      }
+    },
+    {
+      "nombre": "Sin desbordamiento horizontal en móvil",
+      "ok": true,
+      "detalle": {
+        "ancho": 390
+      }
+    },
+    {
+      "nombre": "Evaluador queda fuera de /administracion en la interfaz",
+      "ok": true,
+      "detalle": {
+        "url": "http://127.0.0.1:5173/no-autorizado"
+      }
+    }
+  ],
+  "resumen": {
+    "total": 11,
+    "aprobadas": 11,
+    "fallidas": 0
+  },
+  "erroresConsola": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "capturas": [
+    "admin-desktop.png",
+    "admin-mobile.png",
+    "rbac-evaluador.png"
+  ],
+  "limitaciones": [
+    "La verificación de contraste es automatizada sobre elementos representativos, no una auditoría manual completa.",
+    "No se probaron todos los flujos de evaluación con lector de pantalla real."
+  ],
+  "notaErroresConsola": "Los dos 401 corresponden al refresh inicial sin sesión antes del login; no son errores de JavaScript ni fallos de la pantalla."
+}

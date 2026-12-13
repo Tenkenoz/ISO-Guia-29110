@@ -197,7 +197,7 @@ La fórmula de cumplimiento vive solo en el backend, en `MetricsCalculator`: `10
 | M5 Métricas y tablero | `/tablero` · `dashboard/` | `reporting` · `GET /assessments/{id}/metrics`, `/assessments/{id}/gaps`, `/dashboard` | Integrado (PR #58) |
 | M5 Historial y comparación (RF-14) | `/historial` · `history/` | `reporting` · `GET /assessments/history`, `/assessments/compare` | Integrado (PR #61); paginación y ajustes en PR #62 (en revisión) |
 | M6 Reportes | Botón de exportación en `/tablero` | `reporting` · `GET /assessments/{id}/report?format=pdf\|xlsx` (PDFBox y Apache POI) | Integrado (PR #58) |
-| M7 Administración | `/administracion` (página provisional) | Sin rutas: la API niega todo lo no declarado | Pendiente en #23 |
+| M7 Administración | `/administracion` · `admin/` | `admin` · `GET`/`POST/PUT/DELETE /admin/families`, `/admin/standards`, apartados e ítems; `GET`/`POST/PUT/PATCH/DELETE /admin/users`; `GET /admin/audit` | Implementado en #23 (rama `feature/jonathan-s3-integral`); requiere revisión y merge |
 
 El contrato de las 23 rutas implementadas está en [`docs/api/openapi-implemented.yaml`](../api/openapi-implemented.yaml); [`openapi.yaml`](../api/openapi.yaml) conserva el contrato completo planificado.
 
@@ -273,7 +273,13 @@ La seguridad se aplica en el backend. La presentación oculta opciones según el
 | Validación y errores | La entrada se valida en el servidor (anotaciones de validación y reglas de cada servicio). Los errores se devuelven como `ProblemDetail` (RFC 9457) sin trazas internas. | RF-07 |
 | Secretos | `AUTH_JWT_SECRET` y la contraseña de la base llegan por variables de entorno. `.env` no se versiona y la integración continua rechaza archivos de configuración secretos. | Plan del equipo |
 | Exposición de red | Nginx reenvía `/api/` al backend, así que los usuarios solo necesitan el puerto del frontend. El backend publica `BACKEND_PORT` (8080 por defecto) para diagnóstico; MT-01 §11 recomienda `127.0.0.1:8080` para que no quede expuesto fuera del equipo. | MT-01 |
-| Evidencias | Validación de tipo y tamaño de archivos. | RF-08, pendiente en #16 |
+| Evidencias | Validación de tipo y tamaño de archivos. | RF-08, #16 |
+| Administración | `/api/v1/admin/**` exige rol `ADMINISTRADOR` en `SecurityConfig` y `@PreAuthorize`; la API no depende de ocultar botones. Las bajas de normas/apartados/ítems son lógicas. | RF-15, M7 |
+| Contraseñas de usuario | Alta y restablecimiento con BCrypt; mínimo 12 caracteres y límite de 72 bytes UTF-8. La API nunca devuelve el hash ni refleja contraseñas rechazadas. | RNF-03 |
+| Auditoría | `administracion_auditoria` registra actor, acción, recurso y resumen; no guarda contraseñas, tokens ni valores completos. | RF-15 |
+| Contraseña generada de Spring | Se excluyó `UserDetailsServiceAutoConfiguration`: la autenticación es JWT propia y no debe aparecer una contraseña aleatoria en los registros. | #52, RNF-03 |
+| Cabeceras del navegador | Nginx agrega CSP, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` y `Permissions-Policy`; Spring envía `Cache-Control: no-store` en las respuestas autenticadas. | RNF-03, RNF-07 |
+| Pipeline verificable | CI ejecuta pruebas backend, lint/pruebas/build frontend, validación OpenAPI, Gitleaks (contenido e historia), Trivy y revisión de dependencias. Los resultados deben consultarse en la ejecución real del PR. | Plan del equipo |
 
 ### 4.2 Permisos por rol
 
@@ -289,7 +295,8 @@ Confirmados en el código (`SecurityConfig` y servicios) en `develop` `9e9a012`:
 | Crear evaluaciones, responder, finalizar y reabrir | Sí, todas (vía API) | Sí, las propias | No |
 | Métricas, brechas, tablero, historial y comparación | Sí, todas | Sí, las propias | Sí, todas (solo lectura) |
 | Exportar reportes PDF y XLSX | Sí | Sí, las propias | No (403) |
-| Gestionar normas, ítems y usuarios | Pendiente en #23 | No | No |
+| Gestionar normas, ítems y usuarios | Sí (`/admin/**`) | No (403) | No (403) |
+| Consultar auditoría administrativa | Sí | No | No |
 
 En la interfaz, la pantalla de evaluaciones solo aparece para el evaluador; el administrador conserva el acceso por API.
 
@@ -338,7 +345,7 @@ La instalación de referencia usa Docker Compose con el proyecto `isoguia`; los 
 
 | Servicio | Imagen | Función |
 |---|---|---|
-| `frontend` | Nginx 1.27 con la compilación de React | Sirve la aplicación y reenvía `/api/` al backend. Puerto `FRONTEND_PORT`. |
+| `frontend` | `nginxinc/nginx-unprivileged:1.27-alpine` con la compilación de React | Sirve la aplicación en el puerto interno 8080 y reenvía `/api/` al backend. Corre sin privilegios de root. Puerto `FRONTEND_PORT`. |
 | `backend` | Eclipse Temurin 21 JRE; usuario sin privilegios (uid 10001) | API REST. Al arrancar aplica las migraciones Flyway. Puerto `BACKEND_PORT` (8080 por defecto), recomendado en `127.0.0.1`. |
 | `db` | `postgres:16-alpine` | Base de datos, con volumen `db_data`. |
 | Volúmenes | `db_data`, `evidence_data` | Persistencia de la base y de los archivos de evidencia (este último, preparado para #16). |
@@ -436,6 +443,7 @@ La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](ht
 - [x] Revisión técnica de la v1.0 (Carlos Caiza, PR #32).
 - [x] Tabla de permisos por rol confirmada en el código (§4.2).
 - [ ] M7 Administración: gestión de normas, ítems y usuarios ([#23](https://github.com/Tenkenoz/ISO-Guia-29110/issues/23)).
+  Implementación en rama `feature/jonathan-s3-integral`; pendiente revisión ajena y merge a `develop`.
 - [ ] Evidencias y acciones de mejora en la lista de verificación ([#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16)).
 - [ ] Checklist normativo en lugar del checklist sintético de demostración ([#20](https://github.com/Tenkenoz/ISO-Guia-29110/issues/20)).
 - [ ] Observaciones de despliegue O-02 y O-05 del MT-01 §15.1.
@@ -450,3 +458,59 @@ La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](ht
 - Caiza, C. (2026). *REQ-01 Especificación de requisitos y modelo de datos*. Repositorio `Tenkenoz/ISO-Guia-29110`.
 - Escuela Superior Politécnica del Ejército. (2026). *Guía de actividad práctica, proyecto final parcial 2*, §4.8.
 - Jaguaco, J. (2026). *ARQ-01 Arquitectura inicial* (v1.0). Repositorio `Tenkenoz/ISO-Guia-29110`, PR #32.
+
+---
+
+## 11. Actualización Sprint 3 — administración, accesibilidad y CI (#23)
+
+Esta sección documenta la entrega de Jonathan Jaguaco sobre
+`feature/jonathan-s3-integral`, sin reescribir el historial anterior.
+
+### 11.1 Administración y RBAC
+
+- API `/api/v1/admin/**` con CRUD de familias, normas, apartados, ítems y
+  usuarios/roles. `SecurityConfig` exige `ROLE_ADMINISTRADOR` y cada controlador
+  repite la restricción con `@PreAuthorize`; evaluador y consultor reciben 403.
+- La baja de normas, apartados e ítems es lógica (`activo=false`) para conservar
+  respuestas, evaluaciones y evidencias. Una familia solo se elimina si no tiene
+  normas (si las tiene, 409).
+- Las contraseñas se cifran con el `PasswordEncoder` BCrypt existente. El
+  servidor impide la auto-baja del administrador y la eliminación del último
+  administrador activo.
+- `administracion_auditoria` (V9) guarda actor, acción, recurso, identificador y
+  un resumen; no guarda contraseñas ni tokens.
+- La interfaz `/administracion` usa pestañas y formularios accesibles. No es la
+  autoridad: cualquier intento directo a la API se valida en el servidor.
+
+### 11.2 Frontend y accesibilidad
+
+- Enlace «Saltar al contenido principal», foco visible, foco programático al
+  contenido en cada navegación SPA y `document.title` por ruta.
+- Pestañas con `role="tablist"`, navegación por flechas/Home/End y paneles
+  etiquetados.
+- Formularios con `label`, `aria-invalid`, `aria-describedby`, mensajes
+  `role="alert"` y estados `role="status"`. Tablas con `caption` y `scope`.
+- Estados vacíos, error y carga explícitos en administración; tablas con
+  desplazamiento local en móvil y rejillas que colapsan a una columna.
+- Se conserva el flujo RNF-01: marcar un ítem desde la ficha sigue requiriendo
+  menos de tres clics.
+
+### 11.3 Pipeline y endurecimiento
+
+- CI: pruebas backend con PostgreSQL real (Testcontainers), lint/pruebas/build
+  frontend, validación de los tres contratos OpenAPI, Gitleaks sobre contenido e
+  historia, Trivy y revisión de cambios de dependencias.
+- Nginx no privilegiado, cabeceras de seguridad, CSP y fallback SPA conservado;
+  Spring mantiene `no-store` en las respuestas autenticadas.
+- Se excluyó `UserDetailsServiceAutoConfiguration` para no generar la contraseña
+  aleatoria de Spring que se anotó en #52.
+- `deploy/verificar-despliegue.sh` comprueba salud, recarga SPA, login y 403/401
+  de RBAC sin imprimir secretos.
+
+**Límites:** esta sección no declara una auditoría de vulnerabilidades ejecutada
+en el equipo local; los escáneres se ejecutan en CI. La revisión de pares y el
+merge a `develop` son el gate J y deben registrarse con SHA/PR. El contenido
+normativo completo y el QA global siguen en #16/#20/#17.
+
+
+---

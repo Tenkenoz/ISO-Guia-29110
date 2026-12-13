@@ -1,0 +1,36 @@
+{
+  "fecha": "2026-12-13T04:23:00Z",
+  "entorno": "Docker 29, imagen nginx-unprivileged 1.27-alpine construida desde frontend/Dockerfile",
+  "comprobaciones": [
+    {
+      "nombre": "Build de la imagen no privilegiada",
+      "comando": "docker build -t isoguia-frontend-test frontend",
+      "resultado": "OK; Dockerfile declara USER 101"
+    },
+    {
+      "nombre": "Healthcheck de nginx",
+      "comando": "GET http://127.0.0.1:15173/healthz",
+      "status": 200,
+      "detalle": "ok"
+    },
+    {
+      "nombre": "Fallback SPA en ruta profunda",
+      "comando": "GET http://127.0.0.1:15173/administracion",
+      "status": 200,
+      "detalle": "Devuelve el documento con <div id=\"root\">; no 404"
+    },
+    {
+      "nombre": "Cabeceras de seguridad",
+      "comando": "HEAD http://127.0.0.1:15173/",
+      "detalle": [
+        "X-Content-Type-Options: nosniff",
+        "X-Frame-Options: DENY",
+        "Referrer-Policy: strict-origin-when-cross-origin",
+        "Permissions-Policy: geolocation=(), microphone=(), camera=()",
+        "Content-Security-Policy con frame-ancestors 'none'",
+        "Sin versión de nginx expuesta (server_tokens off)"
+      ]
+    }
+  ],
+  "limitacion": "La prueba se hizo con nginx aislado y --add-host backend:127.0.0.1; el flujo completo con backend, PostgreSQL y login se validó por separado en evidencia-http.json y browser-evidence.json."
+}

@@ -10,6 +10,26 @@ S2 está publicado por PR #57. La base `develop` integra catálogo/fuentes (#53)
 
 Base `/api/v1`. JWT real, no tokens simulados. Errores `application/problem+json`; ResponseStatusException 404 y organizaciones usan URI `/errors/not-found`.
 
+## Administración (#23, rama `feature/jonathan-s3-integral`)
+
+- `openapi-admin-implemented.yaml`: 12 rutas y 25 operaciones reales de
+  administración (familias, normas, apartados, ítems, usuarios/roles y
+  auditoría). Todas exigen rol `ADMINISTRADOR`; el contrato marca con
+  `x-required-roles`. Las rutas de consulta y la baja de familia/usuarios son
+  aditivas respecto de `openapi.yaml` y se identifican como tales.
+- La baja de normas, apartados e ítems es lógica. Una familia con normas
+  responde 409. La API no devuelve hashes ni refleja contraseñas rechazadas.
+- Validación reproducible de los tres documentos:
+
+```bash
+python3 scripts/validar-contrato.py
+```
+
+El script comprueba YAML, campos mínimos, `$ref` locales y `operationId`
+únicos. No sustituye una prueba de integración: las rutas se ejercitan en
+`AdminApiIntegrationTest` y en `deploy/verificar-despliegue.sh`.
+
+
 ## Ficha de norma (#15)
 
 - GET `/standards/{standardId}`: ficha pública con propósito, audiencia, introducción, contenido resumido, cita, URL oficial, tipo de acceso, estado de verificación y normas relacionadas. Las relaciones entrantes usan la forma inversa del tipo (p. ej. `GUIADA_POR`). Norma inactiva: 404; id no numérico: 400.

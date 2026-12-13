@@ -1,0 +1,20 @@
+{
+  "fecha": "2026-12-13T04:21:45Z",
+  "entorno": "Linux, Docker 29, imágenes gitleaks v8.24.0 y trivy 0.59.1",
+  "gitleaks": {
+    "comando": "docker run --rm -v \"$PWD:/repo\" zricethezav/gitleaks:v8.24.0 dir /repo --config=/repo/.gitleaks.toml",
+    "resultado": "Solo se detectó deploy/.env local, archivo ignorado por Git y no versionado. Los fixtures sintéticos de pruebas/documentación están en la lista de permitidos; el código de producción no se excluye.",
+    "nota": "La ejecución de CI usa 'detect' sobre la historia Git con fetch-depth: 0 y el mismo .gitleaks.toml."
+  },
+  "trivy": {
+    "comando": "docker run --rm -v \"$PWD:/repo\" aquasec/trivy:0.59.1 fs /repo --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed",
+    "hallazgo_inicial": "AVD-DS-0002 (HIGH): frontend/Dockerfile no declaraba USER no-root.",
+    "correccion": "Se añadió 'USER 101' a frontend/Dockerfile (imagen nginx-unprivileged).",
+    "reejecucion": "Sin hallazgos HIGH/CRITICAL de vulnerabilidad, secreto o configuración. Se omitió deploy/.env local con --skip-files; CI no lo recibe porque está ignorado.",
+    "limitacion": "Trivy advirtió que no pudo determinar algunas versiones hijas del POM; no se declara una auditoría total de dependencias."
+  },
+  "npm_audit": {
+    "comando": "npm audit --json (frontend)",
+    "resultado": "0 vulnerabilidades informadas en el lockfile, incluido el conjunto de desarrollo."
+  }
+}
