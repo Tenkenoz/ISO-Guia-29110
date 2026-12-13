@@ -1,7 +1,9 @@
--- Checklists normativos trazables para las 14 partes de la Tabla 6.
+-- Checklists académicos trazables para las 14 partes de la Tabla 6.
+-- Derivados de la guía docente y de fichas públicas; no sustituyen las normas completas.
+-- La carga no acredita una validación normativa independiente.
 --
 -- El texto de los ítems es paráfrasis propia: no reproduce documentos ISO.
--- La guía de actividad exige una lista por parte, diez ítems mínimos para el
+-- Esta carga cubre una lista por parte y las trece filas del ejemplo obligatorio del
 -- Perfil Básico (todas las filas GP.1--GP.4 e IS.1--IS.6 de la Tabla 7) y al menos cinco para cada otra
 -- parte. Cada fila conserva la ficha oficial y la referencia de la guía para
 -- que el docente pueda revisar el origen y la evidencia esperada.
@@ -29,7 +31,7 @@ JOIN (VALUES
 ) AS s(norma_codigo,codigo,nombre,descripcion,orden) ON s.norma_codigo=n.codigo
 ON CONFLICT (norma_id, codigo) DO UPDATE SET
     nombre=EXCLUDED.nombre, descripcion=EXCLUDED.descripcion,
-    orden=EXCLUDED.orden, activo=TRUE;
+    orden=EXCLUDED.orden;
 
 -- Perfil Básico: Tabla 7 de la guía de actividad (GP.1--GP.4 e IS.1--IS.6).
 WITH datos(norma_codigo,apartado_codigo,codigo,enunciado,producto,rol,proceso,actividad,tarea,evidencia,referencia,orden) AS (VALUES
@@ -49,13 +51,13 @@ WITH datos(norma_codigo,apartado_codigo,codigo,enunciado,producto,rol,proceso,ac
 )
 INSERT INTO item_verificacion(apartado_id,codigo,enunciado,producto_esperado,rol_responsable,orden,activo,proceso,actividad,tarea,evidencia_esperada,fuente_documental,referencia_documental,fuente_url,estado_validacion)
 SELECT a.id,d.codigo,d.enunciado,d.producto,d.rol,d.orden,TRUE,d.proceso,d.actividad,d.tarea,d.evidencia,
-       'Guía de actividad práctica ISO/IEC 29110 ESPE1; ficha oficial ISO/IEC 29110-5-1-2',d.referencia,n.enlace_oficial,'VALIDADO'
+       'Guía de actividad práctica ISO/IEC 29110 ESPE1; ficha oficial ISO/IEC 29110-5-1-2',d.referencia,n.enlace_oficial,'PENDIENTE_VALIDACION'
 FROM datos d JOIN norma n ON n.codigo=d.norma_codigo JOIN apartado a ON a.norma_id=n.id AND a.codigo=d.apartado_codigo
 ON CONFLICT (apartado_id,codigo) DO UPDATE SET
  enunciado=EXCLUDED.enunciado,producto_esperado=EXCLUDED.producto_esperado,rol_responsable=EXCLUDED.rol_responsable,
- orden=EXCLUDED.orden,activo=TRUE,proceso=EXCLUDED.proceso,actividad=EXCLUDED.actividad,tarea=EXCLUDED.tarea,
+ orden=EXCLUDED.orden,proceso=EXCLUDED.proceso,actividad=EXCLUDED.actividad,tarea=EXCLUDED.tarea,
  evidencia_esperada=EXCLUDED.evidencia_esperada,fuente_documental=EXCLUDED.fuente_documental,
- referencia_documental=EXCLUDED.referencia_documental,fuente_url=EXCLUDED.fuente_url,estado_validacion=EXCLUDED.estado_validacion;
+ referencia_documental=EXCLUDED.referencia_documental,fuente_url=EXCLUDED.fuente_url;
 
 -- Las otras partes requieren como mínimo cinco verificaciones propias. Son
 -- controles de preparación y conocimiento del documento, no una reproducción
@@ -130,10 +132,22 @@ WITH datos(norma_codigo,codigo,enunciado,producto,rol,proceso,actividad,tarea,re
 INSERT INTO item_verificacion(apartado_id,codigo,enunciado,producto_esperado,rol_responsable,orden,activo,proceso,actividad,tarea,evidencia_esperada,fuente_documental,referencia_documental,fuente_url,estado_validacion)
 SELECT a.id,d.codigo,d.enunciado,d.producto,d.rol,d.orden,TRUE,d.proceso,d.actividad,d.tarea,
        d.producto,'Guía de actividad práctica ISO/IEC 29110 ESPE1; ficha oficial ISO/IEC '||d.norma_codigo,
-       d.referencia,n.enlace_oficial,'VALIDADO'
+       d.referencia,n.enlace_oficial,'PENDIENTE_VALIDACION'
 FROM datos d JOIN norma n ON n.codigo=d.norma_codigo JOIN apartado a ON a.norma_id=n.id AND a.codigo='NORM-01'
 ON CONFLICT (apartado_id,codigo) DO UPDATE SET
  enunciado=EXCLUDED.enunciado,producto_esperado=EXCLUDED.producto_esperado,rol_responsable=EXCLUDED.rol_responsable,
- orden=EXCLUDED.orden,activo=TRUE,proceso=EXCLUDED.proceso,actividad=EXCLUDED.actividad,tarea=EXCLUDED.tarea,
+ orden=EXCLUDED.orden,proceso=EXCLUDED.proceso,actividad=EXCLUDED.actividad,tarea=EXCLUDED.tarea,
  evidencia_esperada=EXCLUDED.evidencia_esperada,fuente_documental=EXCLUDED.fuente_documental,
- referencia_documental=EXCLUDED.referencia_documental,fuente_url=EXCLUDED.fuente_url,estado_validacion=EXCLUDED.estado_validacion;
+ referencia_documental=EXCLUDED.referencia_documental,fuente_url=EXCLUDED.fuente_url;
+
+
+-- Conservar fixtures y respuestas históricas sin mezclarlos con el conjunto académico activo.
+-- No se eliminan respuestas, evidencias ni la membresía congelada de cierres anteriores.
+UPDATE item_verificacion i SET activo=FALSE
+FROM apartado a JOIN norma n ON n.id=a.norma_id
+WHERE i.apartado_id=a.id AND a.codigo='DEMO-01'
+  AND i.estado_validacion='DEMO_NO_NORMATIVO'
+  AND EXISTS (SELECT 1 FROM apartado ac WHERE ac.norma_id=n.id AND ac.codigo='NORM-GP');
+UPDATE apartado a SET activo=FALSE
+WHERE a.codigo='DEMO-01' AND EXISTS (SELECT 1 FROM apartado ac
+    WHERE ac.norma_id=a.norma_id AND ac.codigo='NORM-GP');

@@ -10,7 +10,7 @@ ROOT=Path(os.environ.get('ISOGUIA_QA_DIR',str(Path.home()/'.hermes/cache/scratch
 ROOT.mkdir(parents=True,exist_ok=True)
 OUT=ROOT/'acceptance';OUT.mkdir(exist_ok=True)
 container='isoguia-s3-qa-'+secrets.token_hex(4)
-children=[];opened=[];result={'checks':[],'limits':['Datos sintéticos DEMO/no normativos; acciones/evidencias creadas por API real.','No valida equipo físico distinto, fuentes normativas definitivas ni laboratorio externo.']}
+children=[];opened=[];result={'checks':[],'limits':['Respuestas y organización sintéticas sobre 78 ítems académicos trazables; no certificación ni validación normativa independiente.','No valida equipo físico distinto, texto íntegro de normas ni laboratorio externo.']}
 password=secrets.token_urlsafe(24)
 
 def run(*args,**kwargs):
@@ -41,7 +41,7 @@ try:
         time.sleep(.5)
     else:raise TimeoutError('PostgreSQL')
     bp,fp=port(),port();base=f'http://127.0.0.1:{bp}';front=f'http://127.0.0.1:{fp}'
-    env=os.environ.copy();env.update(DB_URL=f'jdbc:postgresql://127.0.0.1:{mapping}/isoguia',DB_USERNAME='isoguia',DB_PASSWORD=dbpass,AUTH_JWT_SECRET=secrets.token_urlsafe(48),AUTH_DEMO_ENABLED='true',AUTH_DEMO_PASSWORD=password,AUTH_REFRESH_COOKIE_SECURE='false',CORS_ALLOWED_ORIGINS=front,SERVER_PORT=str(bp),SPRING_PROFILES_ACTIVE='demo',EVIDENCE_STORAGE_PATH=str(ROOT/'evidence-storage'))
+    env=os.environ.copy();env.update(DB_URL=f'jdbc:postgresql://127.0.0.1:{mapping}/isoguia',DB_USERNAME='isoguia',DB_PASSWORD=dbpass,AUTH_JWT_SECRET=secrets.token_urlsafe(48),AUTH_DEMO_ENABLED='true',AUTH_DEMO_PASSWORD=password,AUTH_REFRESH_COOKIE_SECURE='false',CORS_ALLOWED_ORIGINS=front,SERVER_PORT=str(bp),SPRING_PROFILES_ACTIVE='',EVIDENCE_STORAGE_MODE='database',EVIDENCE_STORAGE_PATH=str(ROOT/'evidence-storage'))
     def start_backend():
         log=open(OUT/'backend-runtime.log','a');opened.append(log)
         proc=subprocess.Popen([str(Path(os.environ['JAVA_HOME'])/'bin/java'),'-jar',str(APP/'backend/target/iso-guia-0.0.1-SNAPSHOT.jar')],cwd=APP/'backend',env=env,stdout=log,stderr=subprocess.STDOUT);children.append(proc)
@@ -61,14 +61,21 @@ try:
         r=s.request(method,base+'/api/v1'+path,timeout=30,**kwargs);assert r.status_code==status,(method,path,r.status_code,r.text[:500]);return r
     org=api(evaluator,'POST','/organizations',201,json={'name':'QA Sprint 3 — organización sintética','teamSize':4,'targetProfile':'BASICO'}).json();oid=org['id']
     standards=api(evaluator,'GET','/standards?page=0&size=100').json()['content'];standard=next(n for n in standards if n['code']=='29110-5-1-2');sid=standard['id']
-    sections=api(evaluator,'GET',f'/standards/{sid}/checklist').json();items=[item for section in sections for item in section['items']];check('four_demo_items',len(items)==4)
+    sections=api(evaluator,'GET',f'/standards/{sid}/checklist').json();items=[item for section in sections for item in section['items']];check('basic_13_academic_items',len(items)==13 and all(not i['code'].startswith('DEMO-') for i in items))
+    coverage=[]
+    for st in standards:
+        ss=api(evaluator,'GET',f'/standards/{st["id"]}/checklist').json()
+        ii=[i for sec in ss for i in sec['items']]
+        coverage.append({'code':st['code'],'items':len(ii)})
+    check('fourteen_parts_78_items',len(coverage)==14 and sum(c['items'] for c in coverage)==78 and all(c['items']==(13 if c['code']=='29110-5-1-2' else 5) for c in coverage),coverage)
+    (OUT/'checklist-coverage.json').write_text(json.dumps(coverage,ensure_ascii=False,indent=2))
     def assessment(s):return api(s,'POST','/assessments',201,json={'organizationId':oid,'standardId':sid}).json()['id']
     noanswers=assessment(evaluator);m0=api(evaluator,'GET',f'/assessments/{noanswers}/metrics').json();check('no_answers_zero',m0['percentage']==0 and m0['state']=='NO_INICIADO',m0['counts'])
     allna=assessment(evaluator)
     for item in items:api(evaluator,'PUT',f'/assessments/{allna}/responses/{item["id"]}',json={'value':'NA','observation':'Fuera del alcance sintético'})
     mna=api(evaluator,'GET',f'/assessments/{allna}/metrics').json();check('all_na_null',mna['percentage'] is None and mna['state']=='SIN_ITEMS_APLICABLES',mna['counts'])
     aid=assessment(evaluator)
-    for item,value in zip(items,['C','P','NC','NA']):
+    for item,value in zip(items,['C','P','NC']+['NA']*(len(items)-3)):
         api(evaluator,'PUT',f'/assessments/{aid}/responses/{item["id"]}',json={'value':value,'observation':'Observación sintética con acentos áéíóú — '+value})
     m=api(evaluator,'GET',f'/assessments/{aid}/metrics').json();check('mixed_metrics',m['percentage']==50 and m['state']=='EN_PROGRESO',m['counts'])
     # Real evidence/action APIs, not SQL substitutes.
@@ -112,7 +119,7 @@ try:
     latency=[]
     for _ in range(10):
         t=time.perf_counter();api(evaluator,'GET',f'/standards/{sid}/checklist');latency.append((time.perf_counter()-t)*1000)
-    result['timing']={'checklist_samples_ms':latency,'scope':'Local QA host; no acredita RNF04 en laboratorio ni ficha completa aún pendiente'}
+    result['timing']={'checklist_samples_ms':latency,'scope':'Local QA host sobre checklist académico de 13 ítems; no acredita RNF04 de laboratorio'}
     # Administration on real PostgreSQL, including search and 401/403 errors.
     api(requests.Session(),'GET','/admin/users',401)
     api(evaluator,'GET','/admin/users',403);api(consultor,'GET','/admin/users',403)
@@ -171,6 +178,10 @@ try:
         cc.close();browser.close()
     check('browser_no_js_or_500_errors',not browser_errors and not http_errors,{'pageErrors':browser_errors,'http500':http_errors})
     result['ids']={'organizationId':oid,'standardId':sid,'assessmentId':aid,'allNaId':allna}
+    if os.environ.get('ISOGUIA_MEASURE_RNF04') == '1':
+        from measure_rnf04 import measure
+        measured=measure(base,front,sid,password,evaluator,OUT)
+        result['measurementSummary']=measured['summary']
     result['passed']=True
 except Exception as e:
     result['passed']=False;result['error']=str(e);result['traceback']=traceback.format_exc();raise
