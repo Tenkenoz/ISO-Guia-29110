@@ -4,11 +4,11 @@ Proyecto: ISO-Guía 29110, Grupo 1. Fecha de preparación: 13/12/2026. Estado: P
 
 ## Candidata
 
-Base develop `d40aaf9`; correcciones #17 desde código `1b0b32f`. Incluye fuentes, pruebas, manual técnico, manual de usuario, manual administrador, informe, reportes sintéticos y guion de demostración.
+Base develop `b00a7b6`; correcciones #17 desde código `9441b38`. Incluye fuentes, pruebas, manual técnico, manual de usuario, manual administrador, informe, reportes sintéticos y guion de demostración.
 
 ## Evidencia disponible
 
-IP01, AV02, resultados de 120 pruebas backend/140 frontend, evidencia HTTP/navegador, regresiones y PDFs. Se distingue candidato de versión integrada/publicada.
+IP01, AV02, resultados de 125 pruebas backend/140 frontend, evidencia HTTP/navegador, regresiones y PDFs. Se distingue candidato de versión integrada/publicada.
 
 ## Condiciones pendientes
 

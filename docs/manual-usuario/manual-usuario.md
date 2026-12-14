@@ -1,11 +1,11 @@
 # Manual de usuario — ISO-Guía 29110
 
-**Versión:** candidata 0.2, integración final de Sprint 3 (13/12/2026)
+**Versión:** 0.3, ampliación académica de checklists (13/12/2026)
 **Audiencia:** evaluadores y consultores  
 **Entorno:** aplicación web ISO-Guía 29110  
 **Datos de demostración:** sintéticos y no normativos
 
-> Actualizado por Erick sobre develop `d40aaf9` (Jonathan integrado) y la candidata de correcciones `1b0b32f`. Incluye capturas reales y pruebas automatizadas con PostgreSQL/Chromium local y datos sintéticos. La revisión y ejecución de este manual por otra persona, la instalación en otro equipo y las fuentes normativas definitivas siguen pendientes; no se declaran aceptación final.
+> Base publicada: main `b00a7b6` con V11. Este manual describe la ampliación de 78 ítems académicos probada en `9441b38`, PR #72 en revisión. Las capturas y reportes son ejecuciones locales con respuestas sintéticas; no afirman que esa ampliación ya esté desplegada ni aceptada por el docente.
 
 ## 1. Acceso
 
@@ -43,9 +43,9 @@ El sistema guarda la evaluación y sus respuestas en el servidor. Al regresar a 
 
 Para cada ítem, marque **Cumple**, **Parcial**, **No cumple** o **No aplica**. Escriba una observación si corresponde. Al guardar, la aplicación asocia la identidad autenticada como responsable y registra la fecha. Los valores son datos de evaluación del usuario; no constituyen una certificación.
 
-En los datos de demo cada ítem se identifica visiblemente como **DEMO / NO NORMATIVO** y no se debe usar para evaluar conformidad.
+El conjunto ampliado tiene trece ítems del ejemplo obligatorio del Perfil Básico y cinco por cada otra parte: 78 en total. La carga conserva fuentes y muestra el estado de revisión del contenido; no es una certificación ni una validación normativa independiente. Los cuatro fixtures demo anteriores permanecen inactivos y no se mezclan con las nuevas evaluaciones.
 
-![Figura 2. Controles reales de respuesta y observación; ítem DEMO no normativo.](capturas/responder-item.png)
+![Figura 2. Controles reales de respuesta y observación; ítem académico trazable con estado de revisión visible.](capturas/responder-item.png)
 
 ## 6. Adjuntar evidencia
 
@@ -78,9 +78,9 @@ Un evaluador administra sus evaluaciones; el administrador puede consultar y ges
 
 No suba archivos ejecutables, secretos, certificados privados ni datos personales innecesarios. La ruta física de almacenamiento no se expone en la interfaz ni en las respuestas de la API.
 
-## 10. Límite del checklist
+## 10. Inventario y procedencia del checklist
 
-El repositorio no contiene, y el responsable no dispone todavía, la fuente aprobada para completar las 14 partes de Tabla 6 ni el mínimo de otros ítems solicitado por Issue #16. Hasta contar con la referencia aprobada y validarla, ese contenido queda pendiente. Los fixtures que empiezan con `DEMO-` son sintéticos y no normativos.
+La carga ampliada ofrece una lista por cada una de las catorce partes: trece filas de Tabla 7 para 29110-5-1-2 y cinco controles de preparación por cada otra parte. Se deriva de la guía docente y referencias públicas; no equivale a todas las tareas del texto íntegro ISO. La carga inicial no se autoetiqueta VALIDADO: la revisión suficiente se registra después en administración. Para operar esta versión, confirmar que se desplegó el PR #72; la existencia de este manual no sustituye esa comprobación.
 
 ## 11. Tablero, exportaciones e historial
 
@@ -92,6 +92,6 @@ En **Historial** consulte los registros autorizados de la organización/norma. P
 
 ## 12. Evidencia y validación pendiente
 
-Las cuatro figuras son recortes de capturas reales de Chromium del 13/12/2026 sobre datos sintéticos; se conservan originales y resultados en `docs/testing/evidence/s3-final/`. Se ejecutaron 35 comprobaciones integradas con PostgreSQL real, archivos y acciones por API, reinicio del backend, lectura independiente de PDF/XLSX, roles y navegación. Las imágenes no son prueba de validación humana.
+Las figuras proceden de Chromium del 13/12/2026 sobre el conjunto académico y respuestas sintéticas; originales y resultados en `docs/testing/evidence/s3-checklists/`. Se ejecutaron 36 comprobaciones integradas con PostgreSQL real y evidencias en modo database de V11, además de 220 muestras de rendimiento local. Las imágenes no son prueba de validación humana ni de rendimiento de laboratorio.
 
 La ejecución del procedimiento por otra persona y la aceptación académica siguen pendientes. No se inventan ejecutores, firmas ni resultados del laboratorio externo.

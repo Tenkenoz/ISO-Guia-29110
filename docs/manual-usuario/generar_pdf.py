@@ -78,9 +78,9 @@ def decorate(canvas, doc):
     canvas.line(20 * mm, height - 15 * mm, width - 20 * mm, height - 15 * mm)
     canvas.setFont("Helvetica", 8)
     canvas.setFillColor(colors.HexColor("#657087"))
-    canvas.drawString(20 * mm, height - 12 * mm, "ISO-Guía 29110 · Manual de usuario · Candidata 0.2")
+    canvas.drawString(20 * mm, height - 12 * mm, "ISO-Guía 29110 · Manual de usuario · Versión 0.3")
     canvas.line(20 * mm, 15 * mm, width - 20 * mm, 15 * mm)
-    canvas.drawString(20 * mm, 10 * mm, "Datos de demostración: sintéticos y no normativos")
+    canvas.drawString(20 * mm, 10 * mm, "Respuestas sintéticas · Lista académica · No certificación")
     canvas.drawRightString(width - 20 * mm, 10 * mm, f"Página {doc.page}")
     canvas.restoreState()
 

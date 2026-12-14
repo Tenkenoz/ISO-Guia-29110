@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="730" viewBox="0 0 1460 730"><rect width="100%" height="100%" fill="#F6F8FB"/>
+<text x="40" y="55" font-family="DejaVu Sans,sans-serif" font-size="31" font-weight="700" fill="#15253B">Arquitectura: capas, seguridad y persistencia</text>
+<text x="40" y="91" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#556477">ISO-Guía 29110 · PR72 · diagrama didáctico · no acredita aceptación</text>
+<polyline points="410,232.5 550,232.5" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="550,232.5 537.1051460839597,237.9518567923211 537.1051460839597,227.0481432076789" fill="#63778B"/>
+<rect x="424.015625" y="204.5" width="111.96875" height="25" fill="#F6F8FB"/>
+<text x="429.015625" y="223.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">HTTP / JSON</text>
+<polyline points="915,232.5 1050,232.5" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="1050,232.5 1037.1051460839597,237.9518567923211 1037.1051460839597,227.0481432076789" fill="#63778B"/>
+<rect x="960.6796875" y="204.5" width="43.640625" height="25" fill="#F6F8FB"/>
+<text x="965.6796875" y="223.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">SQL</text>
+<polyline points="732.5,295 732.5,430" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="732.5,430 727.0481432076789,417.1051460839596 737.9518567923211,417.1051460839596" fill="#63778B"/>
+<rect x="701.5703125" y="334.5" width="61.859375" height="25" fill="#F6F8FB"/>
+<text x="706.5703125" y="353.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">reglas</text>
+<polyline points="915,492.5 1050,492.5" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="1050,492.5 1037.1051460839597,497.9518567923211 1037.1051460839597,487.0481432076789" fill="#63778B"/>
+<rect x="925.96875" y="464.5" width="113.0625" height="25" fill="#F6F8FB"/>
+<text x="930.96875" y="483.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">persistencia</text>
+<polyline points="410,492.5 550,232.5" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="550,232.5 548.686754386896,246.43827055124353 539.0863496937897,241.26882187034016" fill="#63778B"/>
+<rect x="441.90625" y="334.5" width="76.1875" height="25" fill="#F6F8FB"/>
+<text x="446.90625" y="353.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">protege</text>
+<rect x="45" y="170" width="365" height="125" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="63" y="204" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Presentación</text>
+<text x="63" y="233" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Navegador / React</text>
+<text x="63" y="257" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">TypeScript + Router</text>
+<rect x="550" y="170" width="365" height="125" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="568" y="204" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Aplicación</text>
+<text x="568" y="233" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Spring Boot · Java 21</text>
+<text x="568" y="257" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">API, reglas y permisos</text>
+<rect x="1050" y="170" width="365" height="125" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="1068" y="204" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Datos</text>
+<text x="1068" y="233" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">PostgreSQL 16</text>
+<text x="1068" y="257" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Flyway e integridad</text>
+<rect x="45" y="430" width="365" height="125" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="63" y="464" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Transversal</text>
+<text x="63" y="493" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">JWT/RBAC · validación</text>
+<text x="63" y="517" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Manejo de errores</text>
+<rect x="550" y="430" width="365" height="125" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="568" y="464" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Servicios internos</text>
+<text x="568" y="493" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Controlador → servicio</text>
+<text x="568" y="517" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">JPA / JdbcTemplate</text>
+<rect x="1050" y="430" width="365" height="125" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="1068" y="464" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Evidencias</text>
+<text x="1068" y="493" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">V11: bytes en PostgreSQL</text>
+<text x="1068" y="517" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Descarga autorizada</text>
+<text x="40" y="706" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#556477">Fuente: PR72 · detalles, excepciones y permisos en la guía de estudio.</text>
+</svg>

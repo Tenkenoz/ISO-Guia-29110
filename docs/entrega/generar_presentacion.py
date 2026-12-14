@@ -1,4 +1,4 @@
-"""Genera la presentación candidata desde JSON; no acredita un ensayo realizado."""
+"""Generador alternativo simplificado desde el JSON de10 diapositivas; no acredita ensayo."""
 import json
 from pathlib import Path
 from pptx import Presentation
@@ -37,7 +37,7 @@ for number, data in enumerate(spec['slides'], 1):
         scale = min(4.1 / width, 4.5 / height)
         slide.shapes.add_picture(str(image), Inches(8.5), Inches(1.7), width=Inches(width * scale), height=Inches(height * scale))
     footer = slide.shapes.add_textbox(Inches(.65), Inches(6.95), Inches(12), Inches(.3))
-    footer.text_frame.paragraphs[0].text = f"ISO-Guía 29110 · Candidata técnica · 13/12/2026                              {number}/8"
+    footer.text_frame.paragraphs[0].text = f"ISO-Guía 29110 · Autoevaluación académica · 13/12/2026                              {number}/{len(spec['slides'])}"
     footer.text_frame.paragraphs[0].font.size = Pt(11)
     slide.notes_slide.notes_text_frame.text = data['notes']
 output = HERE / 'presentacion-candidata.pptx'

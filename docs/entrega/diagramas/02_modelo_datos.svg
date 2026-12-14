@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="950" viewBox="0 0 1460 950"><rect width="100%" height="100%" fill="#F6F8FB"/>
+<text x="40" y="55" font-family="DejaVu Sans,sans-serif" font-size="31" font-weight="700" fill="#15253B">Datos: relaciones normativas y ciclo de evaluación</text>
+<text x="40" y="91" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#556477">ISO-Guía 29110 · PR72 · diagrama didáctico · no acredita aceptación</text>
+<polyline points="335,220.0 395,220.0" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="395,220.0 382.1051460839596,225.4518567923211 382.1051460839596,214.5481432076789" fill="#63778B"/>
+<polyline points="695,220.0 755,220.0" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="755,220.0 742.1051460839597,225.4518567923211 742.1051460839597,214.5481432076789" fill="#63778B"/>
+<polyline points="1055,220.0 1115,220.0" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="1115,220.0 1102.1051460839597,225.4518567923211 1102.1051460839597,214.5481432076789" fill="#63778B"/>
+<polyline points="695,505.0 755,505.0" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="755,505.0 742.1051460839597,510.4518567923211 742.1051460839597,499.5481432076789" fill="#63778B"/>
+<polyline points="1055,505.0 1115,505.0" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="1115,505.0 1102.1051460839597,510.4518567923211 1102.1051460839597,499.5481432076789" fill="#63778B"/>
+<polyline points="1265.0,280 1265.0,445" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="1265.0,445 1259.548143207679,432.1051460839596 1270.451856792321,432.1051460839596" fill="#63778B"/>
+<rect x="1235.703125" y="334.5" width="58.59375" height="25" fill="#F6F8FB"/>
+<text x="1240.703125" y="353.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">1 → N</text>
+<polyline points="545.0,280 545,350 905,350 905.0,445" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="905.0,445 899.5481432076789,432.1051460839596 910.4518567923211,432.1051460839596" fill="#63778B"/>
+<rect x="695.703125" y="322.0" width="58.59375" height="25" fill="#F6F8FB"/>
+<text x="700.703125" y="341.0" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">1 → N</text>
+<polyline points="185.0,565 185,650 905,650 905.0,565" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="905.0,565 910.4518567923211,577.8948539160403 899.5481432076789,577.8948539160403" fill="#63778B"/>
+<rect x="465.0703125" y="622.0" width="159.859375" height="25" fill="#F6F8FB"/>
+<text x="470.0703125" y="641.0" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">evaluador · 1 → N</text>
+<polyline points="1265.0,565 1265.0,730" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="1265.0,730 1259.548143207679,717.1051460839597 1270.451856792321,717.1051460839597" fill="#63778B"/>
+<rect x="1235.703125" y="619.5" width="58.59375" height="25" fill="#F6F8FB"/>
+<text x="1240.703125" y="638.5" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">1 → N</text>
+<polyline points="1115,505.0 1060,505 1060,675 905,675 905.0,730" fill="none" stroke="#63778B" stroke-width="3"/>
+<polygon points="905.0,730 899.5481432076789,717.1051460839597 910.4518567923211,717.1051460839597" fill="#63778B"/>
+<rect x="1020.84375" y="562.0" width="78.3125" height="25" fill="#F6F8FB"/>
+<text x="1025.84375" y="581.0" font-family="DejaVu Sans,sans-serif" font-size="17" font-weight="400" fill="#15253B">1 → 0..1</text>
+<rect x="35" y="160" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="53" y="194" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Familia</text>
+<text x="53" y="223" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Agrupa el catálogo</text>
+<rect x="395" y="160" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="413" y="194" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Norma</text>
+<text x="413" y="223" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Una parte del perfil</text>
+<rect x="755" y="160" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="773" y="194" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Apartado</text>
+<text x="773" y="223" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Organiza ítems</text>
+<rect x="1115" y="160" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="1133" y="194" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Ítem</text>
+<text x="1133" y="223" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Unidad verificable</text>
+<rect x="35" y="445" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="53" y="479" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Usuario</text>
+<text x="53" y="508" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Identidad + rol</text>
+<rect x="395" y="445" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="413" y="479" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Organización</text>
+<text x="413" y="508" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Nombre, tamaño, perfil</text>
+<rect x="755" y="445" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="773" y="479" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Evaluación</text>
+<text x="773" y="508" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Norma, dueño y estado</text>
+<rect x="1115" y="445" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="1133" y="479" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Respuesta</text>
+<text x="1133" y="508" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">C / P / NC / NA</text>
+<rect x="755" y="730" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="773" y="764" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Acción de mejora</text>
+<text x="773" y="793" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">0..1 por respuesta</text>
+<text x="773" y="817" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Con historial</text>
+<rect x="1115" y="730" width="300" height="120" rx="16" fill="white" stroke="#087F8C" stroke-width="3"/>
+<text x="1133" y="764" font-family="DejaVu Sans,sans-serif" font-size="22" font-weight="700" fill="#087F8C">Evidencias</text>
+<text x="1133" y="793" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">0..N por respuesta</text>
+<text x="1133" y="817" font-family="DejaVu Sans,sans-serif" font-size="18" font-weight="400" fill="#15253B">Archivo o enlace</text>
+<text x="40" y="926" font-family="DejaVu Sans,sans-serif" font-size="16" font-weight="400" fill="#556477">Fuente: PR72 · detalles, excepciones y permisos en la guía de estudio.</text>
+</svg>

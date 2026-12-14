@@ -1,24 +1,22 @@
-# Checklist de entrega candidata
+# Checklist de entrega técnica
 
-## Preparado y verificado localmente
+## Verificado
 
-- [x] Jonathan integrado en develop, CI aprobado; remanentes transferidos a #17.
-- [x] Correcciones de admin, responsive, historial/V10, acciones y XLSX conservadas.
-- [x] Backend 120 y frontend 140 aprobados; lint 19 advertencias, sin errores; build correcto.
-- [x] Evidencia real PostgreSQL/HTTP/Chromium; archivos/acciones por API y reinicio.
-- [x] Manuales técnico y usuario actualizados; capturas reales y fuente editable.
-- [x] Informe técnico candidato con declaración de asistencia de IA y límites.
-- [x] Uso de Codex por Sebastián registrado como confirmado por Erick, no como declaración directa de Sebastián.
-- [x] ACT-ACE preparada sin firmas; riesgos, trazabilidad y solicitud de cambio documentados.
-- [x] Guion y diapositivas preparados; no se presentan como ensayo ejecutado.
+- [x] PR #68/#69 revisados e integrados; PR #70/#71 publicaron V11 en main b00a7b6.
+- [x] Carga académica probada:78 ítems de14 partes,13 de Tabla7 y cinco por otra parte.
+- [x] Tres regresiones PostgreSQL:procedencia sin autovalidación, reaplicación sin reactivar ni revocar revisión, fixtures demo conservados inactivos.
+- [x] Backend125 y frontend140; lint19 advertencias sin errores y build correcto.
+- [x]36 comprobaciones PostgreSQL/HTTP/Chromium; reportes de13 ítems generados por el propio sistema.
+- [x]220 muestras de rendimiento con entorno local identificado y datos brutos; no equivalen a laboratorio.
+- [x] Declaración de Sebastián sobre Codex registrada por comunicación de Erick; dirección propia de la programación, sin inventar modelo/prompts/archivos.
+- [x] Manuales, informe y preparación sincronizados con el conjunto ampliado y su estado real de publicación.
 
-## No confundir con terminado
+## Controles que requieren evidencia real
 
-- [ ] Confirmación directa de Sebastián y alcance detallado de su asistencia con Codex; solicitados en #68. Modelo, prompts y partes asistidas no conocidos.
-- [ ] Validación normativa de las 14 partes con fuentes autorizadas.
-- [ ] Segundo equipo físico y otra persona verificando manuales.
-- [ ] RNF04 en laboratorio real con contenido requerido.
-- [ ] Revisión independiente y merge de #17.
-- [ ] Promoción revisada a main, aceptación y ensayo reales.
+- [ ] Revisión e integración de la ampliación #72; promoción y verificación del despliegue con78 ítems.
+- [ ] Contraste normativo independiente de las tareas completas; una ficha o paráfrasis académica no lo certifica.
+- [ ] Segundo equipo físico y otra persona ejecutando manuales.
+- [ ] RNF04 en laboratorio; el diagnóstico local no se transforma en PASA.
+- [ ] Acceso docente comprobado, ensayo de10 minutos y aceptación real.
 
-No cerrar milestone ni afirmar entrega final aceptada mientras falten estos controles.
+La presentación cierra con logros y trabajos futuros; este control interno conserva únicamente pendientes sustentados, no PR antiguos ya integrados.
