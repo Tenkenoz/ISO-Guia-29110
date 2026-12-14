@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import isoLogo from '../assets/iso-logo.svg'
-import { SearchIcon } from '../components/FieldIcons'
+import { LibraryIcon, SearchIcon } from '../components/FieldIcons'
 import { Speechmark } from '../components/Speechmark'
 import { AccessBadge } from './AccessBadge'
 import { etiqueta, relationTypeLabels } from './catalogLabels'
@@ -183,7 +182,7 @@ export function LibraryPage() {
   const visibleIds = new Set(all.map(s => s.id))
   const relations = visibleMap?.relations.filter(r => visibleIds.has(r.fromStandardId) && visibleIds.has(r.toStandardId)) ?? []
   return <div className="page">
-    <section className="page-head library-head"><div className="page-head-inner library-head-inner"><div className="library-head-copy"><p className="eyebrow">M1 · Biblioteca y guía</p><h1 className="display-lg">Biblioteca</h1><p className="lead">Explora las familias de normas, sus partes y relaciones.</p><div className="tag-row"><span className="badge-chip">Buscador por palabra clave</span><span className="badge-chip">Mapa de la familia</span></div></div><div className="library-head-logo"><img src={isoLogo} alt="Logo ISO" /></div></div></section>
+    <section className="page-head library-head"><div className="page-head-inner library-head-inner"><div className="library-head-copy"><p className="eyebrow">M1 · Biblioteca y guía</p><h1 className="display-lg">Biblioteca</h1><p className="lead">Explora las familias de normas, sus partes y relaciones.</p><div className="tag-row"><span className="badge-chip">Buscador por palabra clave</span><span className="badge-chip">Mapa de la familia</span></div></div><span className="page-head-icon library-head-icon" aria-hidden="true"><LibraryIcon /></span></div></section>
     <section className="content-band library-toolbar-band" aria-label="Buscador de la biblioteca"><div className="library-toolbar"><div className="library-search" role="search"><div className="field"><label className="field-label" htmlFor="library-search">Buscar en la biblioteca</label><span className="field-control"><SearchIcon className="field-icon" /><input id="library-search" type="search" maxLength={120} placeholder="Código, título o palabra clave" value={query} onChange={e => { setQuery(e.target.value); setPage(0) }} /></span></div>{query && <button className="button button-outline-dark button-sm" onClick={() => { setQuery(''); setPage(0) }}>Limpiar</button>}</div>
     {families.state === 'ready' && <div className="field"><label htmlFor="family-filter" className="field-label">Familia</label><select id="family-filter" value={familyId} onChange={e => { setFamilyId(e.target.value); setPage(0) }}><option value="">Todas las familias</option>{families.data.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></div>}
     {families.state === 'error' && <p role="alert">No se pudieron cargar las familias.</p>}</div></section>

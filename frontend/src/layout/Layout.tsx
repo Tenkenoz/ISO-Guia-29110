@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import isoLogo from '../assets/iso-logo.svg'
+import { UserIcon } from '../components/FieldIcons'
 import { Speechmark } from '../components/Speechmark'
 import { useAuth } from '../auth/useAuth'
 import { modulosPermitidos } from '../auth/permisos'
@@ -16,15 +18,6 @@ const TITULOS: Record<string, string> = {
   '/historial': 'Historial',
   '/administracion': 'Administración',
   '/no-autorizado': 'Acceso denegado',
-}
-
-function iniciales(nombre: string) {
-  return nombre
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase() ?? '')
-    .join('')
 }
 
 export function Layout() {
@@ -57,7 +50,7 @@ export function Layout() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <Speechmark size="sm" />
+            <img className="brand-logo" src={isoLogo} alt="Logo ISO" />
             <span className="brand-copy">
               <span className="brand-name">
                 ISO-Guía <span>29110</span>
@@ -69,7 +62,7 @@ export function Layout() {
           <div className="topbar-actions">
             <div className="user-chip">
               <span className="user-avatar" aria-hidden="true">
-                {iniciales(usuario.nombre)}
+                <UserIcon className="user-avatar-icon" />
               </span>
               <span className="user-meta">
                 <span className="user-name">{usuario.nombre}</span>
@@ -78,7 +71,7 @@ export function Layout() {
             </div>
             <button
               type="button"
-              className="button button-outline-light button-sm"
+              className="button button-primary button-sm"
               onClick={() => void logout()}
             >
               Cerrar sesión
@@ -103,7 +96,6 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <p className="sidebar-note">Acceso según tu rol · ARQ-01</p>
         </aside>
 
         <main className="main-content" id="contenido" ref={contenido} tabIndex={-1}>

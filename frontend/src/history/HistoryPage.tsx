@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
+import { HistoryIcon } from '../components/FieldIcons'
 import { reopenAssessment } from '../assessments/assessmentsApi'
 import type { AssessmentStatus } from '../assessments/assessmentsApi'
 import { loadTableroOptions } from '../dashboard/dashboardApi'
@@ -287,14 +288,19 @@ export function HistoryPage() {
   return (
     <div className="page">
       <section className="page-head">
-        <div className="page-head-inner">
-          <p className="eyebrow">M5 · RF-14</p>
-          <h1 className="display-lg">Historial de evaluaciones</h1>
-          <p className="lead">
-            Consulta las evaluaciones por organización, norma y fecha de inicio, y compara dos de la misma organización
-            y norma. Las finalizadas conservan el resultado con el que se cerraron; las que siguen en curso se
-            calculan con el checklist actual.
-          </p>
+        <div className="page-head-inner page-head-inner--split">
+          <div className="page-head-copy">
+            <p className="eyebrow">M5 · RF-14</p>
+            <h1 className="display-lg">Historial de evaluaciones</h1>
+            <p className="lead">
+              Consulta las evaluaciones por organización, norma y fecha de inicio, y compara dos de la misma organización
+              y norma. Las finalizadas conservan el resultado con el que se cerraron; las que siguen en curso se
+              calculan con el checklist actual.
+            </p>
+          </div>
+          <span className="page-head-icon" aria-hidden="true">
+            <HistoryIcon />
+          </span>
         </div>
       </section>
 

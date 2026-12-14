@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth/useAuth'
-import { SearchIcon } from '../components/FieldIcons'
+import { OrganizationsIcon, SearchIcon } from '../components/FieldIcons'
 import {
   createOrganization,
   deactivateOrganization,
@@ -180,18 +180,23 @@ export function OrganizationsPage() {
   return (
     <div className="page">
       <section className="page-head">
-        <div className="page-head-inner">
-          <p className="eyebrow">Gestión organizacional</p>
-          <h1 className="display-lg">Organizaciones</h1>
-          <p className="lead">
-            Registre y consulte las organizaciones o proyectos que se evaluarán. Los
-            consultores acceden en modo lectura; la baja lógica conserva el historial.
-          </p>
-          <div className="tag-row">
-            <span className="badge-chip">M7 · Administración</span>
-            <span className="badge-chip">{puedeEscribir ? 'Edición habilitada' : 'Solo lectura'}</span>
-            {esAdministrador && <span className="badge-chip">Acceso administrador</span>}
+        <div className="page-head-inner page-head-inner--split">
+          <div className="page-head-copy">
+            <p className="eyebrow">Gestión organizacional</p>
+            <h1 className="display-lg">Organizaciones</h1>
+            <p className="lead">
+              Registre y consulte las organizaciones o proyectos que se evaluarán. Los
+              consultores acceden en modo lectura; la baja lógica conserva el historial.
+            </p>
+            <div className="tag-row">
+              <span className="badge-chip">M7 · Administración</span>
+              <span className="badge-chip">{puedeEscribir ? 'Edición habilitada' : 'Solo lectura'}</span>
+              {esAdministrador && <span className="badge-chip">Acceso administrador</span>}
+            </div>
           </div>
+          <span className="page-head-icon" aria-hidden="true">
+            <OrganizationsIcon />
+          </span>
         </div>
       </section>
 

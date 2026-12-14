@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { MODULOS } from '../auth/permisos'
+import { DashboardIcon } from '../components/FieldIcons'
 import {
   downloadReport,
   getDashboard,
@@ -442,13 +443,18 @@ export function DashboardPage() {
   return (
     <div className="page">
       <section className="page-head">
-        <div className="page-head-inner">
-          <p className="eyebrow">M5 · M6 · RF-09 / RF-10 / RF-11 / RF-13</p>
-          <h1 className="display-lg">Tablero y reportes</h1>
-          <p className="lead">
-            Consulta el cumplimiento por organización y norma, revisa brechas y descarga los
-            reportes de la última evaluación.
-          </p>
+        <div className="page-head-inner page-head-inner--split">
+          <div className="page-head-copy">
+            <p className="eyebrow">M5 · M6 · RF-09 / RF-10 / RF-11 / RF-13</p>
+            <h1 className="display-lg">Tablero y reportes</h1>
+            <p className="lead">
+              Consulta el cumplimiento por organización y norma, revisa brechas y descarga los
+              reportes de la última evaluación.
+            </p>
+          </div>
+          <span className="page-head-icon" aria-hidden="true">
+            <DashboardIcon />
+          </span>
         </div>
       </section>
 
