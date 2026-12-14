@@ -1,6 +1,6 @@
 # Entrega conjunta — ISO-Guía 29110
 
-Carpeta preparada para entregar la actividad práctica de ISO/IEC 29110. Contiene los seis entregables solicitados por la guía y un índice PDF con accesos rápidos.
+Carpeta preparada para entregar la actividad práctica de ISO/IEC 29110. Contiene los siete entregables solicitados por la guía y un índice PDF con accesos rápidos.
 
 ## Integrantes
 
@@ -23,6 +23,7 @@ Erick Obando · Carlos Caiza · Sebastián Lasso · Jonathan Jaguaco
 | 4 | Evidencias del Perfil Básico | `04_Evidencias_Perfil_Basico/` |
 | 5 | Manual de usuario y manual técnico | `05_Manuales/` |
 | 6 | Reporte de evaluación de una organización de ejemplo | `06_Reporte_organizacion_ejemplo/` |
+| 7 | Presentación y demostración en vivo de 10 minutos por equipo | `07_Presentacion/` |
 
 ## Estado y alcance
 
