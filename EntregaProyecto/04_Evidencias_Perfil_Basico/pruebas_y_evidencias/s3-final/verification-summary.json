@@ -1,6 +1,5 @@
 {
-  "codeCommit": "1b0b32f9af4823715e5b15c9f7b8513f50e6256c",
-  "developBase": "d40aaf966b80c93adcbb69056d27395118375f69",
+  "developBase": "",
   "backend": {
     "tests": 120,
     "failures": 0,

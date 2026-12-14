@@ -1,23 +1,23 @@
 {
   "pdfs": [
     {
-      "path": "docs/manual-tecnico/MT-01-manual-tecnico.pdf",
+      "path": "",
       "pages": 34
     },
     {
-      "path": "docs/manual-usuario/manual-usuario.pdf",
+      "path": "",
       "pages": 7
     },
     {
-      "path": "docs/manual-administrador/MANUAL-ADMINISTRADOR.pdf",
+      "path": "",
       "pages": 7
     },
     {
-      "path": "docs/informe-tecnico/informe-integracion-candidato.pdf",
+      "path": "",
       "pages": 4
     },
     {
-      "path": "docs/entrega/presentacion-candidata.pdf",
+      "path": "",
       "pages": 8
     }
   ],

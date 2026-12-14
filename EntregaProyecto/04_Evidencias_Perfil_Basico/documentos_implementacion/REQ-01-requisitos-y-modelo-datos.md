@@ -9,11 +9,9 @@
 | Revisor | Jonathan Jaguaco |
 | Aprobación | Erick Obando |
 | Sprint | 1 — Inicio y base del proyecto |
-| Rama | `docs/carlos-requisitos-modelo` |
 | Issue | [#4 — docs(requirements): especificar requisitos y modelo de datos](https://github.com/Tenkenoz/ISO-Guia-29110/issues/4) |
 | Fecha | 30 de noviembre de 2026 |
-| Estado | Línea base integrada; validación académica pendiente. |
-| Nota de entrega | Integrado en `develop` mediante PR #34; las futuras revisiones deben conservar la trazabilidad con la matriz de pruebas. |
+| Nota de entrega | Integrado en `develop` mediante registro de cambio; las futuras revisiones deben conservar la trazabilidad con la matriz de pruebas. |
 
 ## Contenido
 
@@ -483,27 +481,27 @@ erDiagram
 
 | Requisito | Módulo | Issue | Rama prevista | Dueño | Sprint |
 |---|---|---|---|---|---|
-| RF-01 | M1 | [#12](https://github.com/Tenkenoz/ISO-Guia-29110/issues/12) | `feature/jonathan-library` | Jonathan | 2 |
-| RF-02 | M2 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) | `feature/carlos-standard-detail-links` | Carlos | 3A |
-| RF-03 | M1 | [#12](https://github.com/Tenkenoz/ISO-Guia-29110/issues/12) | `feature/jonathan-library` | Jonathan | 2 |
-| RF-04 | M3 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) | `feature/carlos-standard-detail-links` | Carlos | 3A |
-| RF-05 | M5 | [#10](https://github.com/Tenkenoz/ISO-Guia-29110/issues/10) | `feature/erick-organizations` | Erick | 2 |
-| RF-06 | M4 | [#13](https://github.com/Tenkenoz/ISO-Guia-29110/issues/13) | `feature/sebastian-evaluation-checklist` | Sebastián | 2 |
-| RF-07 | M4 | [#13](https://github.com/Tenkenoz/ISO-Guia-29110/issues/13) | `feature/sebastian-evaluation-checklist` | Sebastián | 2 |
-| RF-08 | M4 | [#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16) | `feature/sebastian-evidence-gaps` | Sebastián | 3A |
-| RF-09 | M5 | [#17](https://github.com/Tenkenoz/ISO-Guia-29110/issues/17) | `feature/erick-metrics-service` | Erick | 3A |
-| RF-10 | M5 | [#17](https://github.com/Tenkenoz/ISO-Guia-29110/issues/17) | `feature/erick-metrics-service` | Erick | 3A |
-| RF-11 | M5 | [#19](https://github.com/Tenkenoz/ISO-Guia-29110/issues/19) | `feature/erick-dashboard` | Erick | 3A |
-| RF-12 | M5 | [#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16) | `feature/sebastian-evidence-gaps` | Sebastián | 3A |
-| RF-13 | M6 | [#25](https://github.com/Tenkenoz/ISO-Guia-29110/issues/25) | `feature/erick-reports` | Erick | 3B |
-| RF-14 | M5 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) (absorbe #24) | `feature/carlos-s3-historial` | Carlos | 3B |
-| RF-15 | M7 | [#23](https://github.com/Tenkenoz/ISO-Guia-29110/issues/23) | `feature/jonathan-admin-rbac` | Jonathan | 3B |
+| RF-01 | M1 | [#12](https://github.com/Tenkenoz/ISO-Guia-29110/issues/12) | el repositorio | Jonathan | 2 |
+| RF-02 | M2 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) | el repositorio | Carlos | 3A |
+| RF-03 | M1 | [#12](https://github.com/Tenkenoz/ISO-Guia-29110/issues/12) | el repositorio | Jonathan | 2 |
+| RF-04 | M3 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) | el repositorio | Carlos | 3A |
+| RF-05 | M5 | [#10](https://github.com/Tenkenoz/ISO-Guia-29110/issues/10) | el repositorio | Erick | 2 |
+| RF-06 | M4 | [#13](https://github.com/Tenkenoz/ISO-Guia-29110/issues/13) | el repositorio | Sebastián | 2 |
+| RF-07 | M4 | [#13](https://github.com/Tenkenoz/ISO-Guia-29110/issues/13) | el repositorio | Sebastián | 2 |
+| RF-08 | M4 | [#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16) | el repositorio | Sebastián | 3A |
+| RF-09 | M5 | [#17](https://github.com/Tenkenoz/ISO-Guia-29110/issues/17) | el repositorio | Erick | 3A |
+| RF-10 | M5 | [#17](https://github.com/Tenkenoz/ISO-Guia-29110/issues/17) | el repositorio | Erick | 3A |
+| RF-11 | M5 | [#19](https://github.com/Tenkenoz/ISO-Guia-29110/issues/19) | el repositorio | Erick | 3A |
+| RF-12 | M5 | [#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16) | el repositorio | Sebastián | 3A |
+| RF-13 | M6 | [#25](https://github.com/Tenkenoz/ISO-Guia-29110/issues/25) | el repositorio | Erick | 3B |
+| RF-14 | M5 | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15) (absorbe #24) | el repositorio | Carlos | 3B |
+| RF-15 | M7 | [#23](https://github.com/Tenkenoz/ISO-Guia-29110/issues/23) | el repositorio | Jonathan | 3B |
 | RNF-01 | Transversal | [#26](https://github.com/Tenkenoz/ISO-Guia-29110/issues/26) | `test/sebastian-e2e` | Sebastián | 3B |
-| RNF-02 | Transversal | [#8](https://github.com/Tenkenoz/ISO-Guia-29110/issues/8) | `feature/carlos-database-schema` | Carlos | 2 |
-| RNF-03 | Transversal | [#9](https://github.com/Tenkenoz/ISO-Guia-29110/issues/9) | `feature/jonathan-ui-auth` | Jonathan | 2 |
+| RNF-02 | Transversal | [#8](https://github.com/Tenkenoz/ISO-Guia-29110/issues/8) | el repositorio | Carlos | 2 |
+| RNF-03 | Transversal | [#9](https://github.com/Tenkenoz/ISO-Guia-29110/issues/9) | el repositorio | Jonathan | 2 |
 | RNF-04 | Transversal | — | `test/erick-performance` | Erick | 3B |
-| RNF-05 | Transversal | [#27](https://github.com/Tenkenoz/ISO-Guia-29110/issues/27) | `docs/carlos-manual-tecnico` | Carlos | 3B |
-| RNF-06 | Transversal | [#27](https://github.com/Tenkenoz/ISO-Guia-29110/issues/27) | `docs/carlos-manual-tecnico` | Carlos | 3B |
+| RNF-05 | Transversal | [#27](https://github.com/Tenkenoz/ISO-Guia-29110/issues/27) | el repositorio | Carlos | 3B |
+| RNF-06 | Transversal | [#27](https://github.com/Tenkenoz/ISO-Guia-29110/issues/27) | el repositorio | Carlos | 3B |
 | RNF-07 | Transversal | [#21](https://github.com/Tenkenoz/ISO-Guia-29110/issues/21) | `test/jonathan-auth-roles` | Jonathan | 3A |
 
 Requisitos habilitantes sin requisito funcional directo: [#8](https://github.com/Tenkenoz/ISO-Guia-29110/issues/8) esquema y migraciones (modelo de la sección 6), [#11](https://github.com/Tenkenoz/ISO-Guia-29110/issues/11) catálogo inicial (RF-01 a RF-04) y [#20](https://github.com/Tenkenoz/ISO-Guia-29110/issues/20) contenido de listas (RF-06).

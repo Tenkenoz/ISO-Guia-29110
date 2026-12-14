@@ -78,7 +78,7 @@ txt(c, "Erick Obando · Carlos Caiza · Sebastián Lasso · Jonathan Jaguaco", 4
 txt(c, "Índice de entregables", 48, H - 242, 16, INK, True)
 
 rows = [
-    ("1", "Código fuente completo", "Repositorio Git con historial de commits de los integrantes.", "01_Codigo_fuente/README.md"),
+    ("1", "Código fuente completo", "Repositorio Git con historial de contribuciones de los integrantes.", "01_Codigo_fuente/README.md"),
     ("2", "Sistema funcional", "URLs de frontend/backend, salud del servicio y guía reproducible local.", "02_Sistema_funcional/README.md"),
     ("3", "Informe técnico", "Introducción, requisitos, arquitectura, datos, tecnología y pruebas.", "03_Informe_tecnico/Informe_tecnico_ISO_Guia_29110.pdf"),
     ("4", "Evidencias del Perfil Básico", "Gestión, implementación, pruebas, trazabilidad y evidencias de ejecución.", "04_Evidencias_Perfil_Basico/README.md"),
@@ -104,7 +104,7 @@ c.showPage()
 # Página 2: accesos rápidos y qué incluye cada carpeta.
 header(c, "Mapa de la entrega", "Cada carpeta corresponde a un requisito de la guía")
 sections = [
-    ("01 · Código fuente", "El código no se duplica: esta carpeta vive dentro del repositorio raíz. El README conserva URL, rama y commit para comprobar el historial.", "01_Codigo_fuente/README.md"),
+    ("01 · Código fuente", "El código no se duplica: esta carpeta vive dentro del repositorio raíz. El README conserva la URL para comprobar el historial.", "01_Codigo_fuente/README.md"),
     ("02 · Sistema funcional", "Frontend publicado en Render, backend y endpoint de salud. Las credenciales de prueba se entregan de forma privada y no se versionan.", "02_Sistema_funcional/README.md"),
     ("03 · Informe técnico", "PDF de entrega y fuente editable con alcance, requisitos, arquitectura, modelo físico, pruebas, defectos, limitaciones y declaración de IA.", "03_Informe_tecnico/Informe_tecnico_ISO_Guia_29110.pdf"),
     ("04 · Perfil Básico", "Actas, enunciado, plan, riesgos, requisitos, arquitectura, checklist, matriz, informe de pruebas y evidencias de ejecución.", "04_Evidencias_Perfil_Basico/README.md"),

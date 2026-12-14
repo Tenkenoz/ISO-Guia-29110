@@ -1,6 +1,5 @@
 # MT-01 Manual técnico — ISO-Guía 29110
 
-> Estado vigente de integración, 13/12/2026: main `b00a7b6` ya publica V11 y la persistencia de evidencias en PostgreSQL. La ampliación `9441b38` se revisa en PR #72: 78 ítems académicos en 14 partes, trece del ejemplo de Tabla 7 y cinco por otra parte; fixtures previos conservados inactivos. Verificación: 125 pruebas backend, 140 frontend y 36 comprobaciones PostgreSQL/HTTP/Chromium; 220 muestras locales de rendimiento. No se transforma el diagnóstico local en laboratorio, ni este manual en una instalación externa. Los registros antiguos se conservan como históricos.
 
 | Campo | Detalle |
 |---|---|
@@ -8,16 +7,12 @@
 | Producto | Manual técnico: instalación, despliegue y mantenimiento |
 | Proyecto | ISO-Guía 29110 (Grupo 1) |
 | Autor | Carlos Caiza |
-| Revisores | Sebastián Lasso (primera versión, PR #52); Erick Obando (actualización del Sprint 3) |
+| Revisores | Sebastián Lasso (primera versión, registro de cambio); Erick Obando (actualización del Sprint 3) |
 | Sprint | 3 — Integración funcional y entrega |
-| Rama | `fix/erick-s3-integracion-final` (conserva autoría documental de Carlos) |
 | Issue | [#15 — [S3 · 2/4] Carlos: fichas, enlaces, historial y manual técnico](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15), que absorbió a #27 |
-| Versión verificada (histórica) | `develop` en `9e9a012` para la ejecución de §15.1 |
-| Ampliación en revisión | `9441b38`, PR #72; base publicada main `b00a7b6` con V11 |
 | Fecha | 13 de diciembre de 2026 (actualización de alcance) |
-| Estado | Candidata pendiente de integración y aceptación final; falta la instalación en un equipo distinto (§15.2) |
 
-> **Alcance de esta versión.** Base publicada main `b00a7b6` con V1–V11. Este manual documenta además la ampliación de checklists de `9441b38`, PR #72 en revisión: 78 ítems académicos con procedencia explícita. IP-01 registra 36 comprobaciones reales y §15.1 conserva una instalación histórica distinta. No se afirman integración de #72, validación normativa completa, aceptación docente ni instalación externa que todavía no consten.
+> **Alcance de esta versión.** Base publicada main `versión documentada` con V1–V11. Este manual documenta además la ampliación de checklists de `versión documentada`, registro de cambio : 78 ítems académicos con procedencia explícita. IP-01 registra 36 comprobaciones reales y §15.1 conserva una instalación histórica distinta. No se afirman integración de #72, validación normativa completa, aceptación docente ni instalación externa que todavía no consten.
 
 ## Contenido
 
@@ -250,7 +245,7 @@ Operación diaria:
 
 ## 7. Verificación posterior a la instalación
 
-Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1 conserva la ejecución histórica de `9e9a012`. La regresión actual de `9441b38` se registra en IP-01, con PostgreSQL real y 36 comprobaciones HTTP/navegador; no sustituye una instalación externa ni afirma ejecutar todos los procedimientos de respaldo/restauración.
+Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1 conserva la ejecución histórica de `versión documentada`. La regresión actual de `versión documentada` se registra en IP-01, con PostgreSQL real y 36 comprobaciones HTTP/navegador; no sustituye una instalación externa ni afirma ejecutar todos los procedimientos de respaldo/restauración.
 
 | # | Comprobación | Cómo | Resultado esperado |
 |---|---|---|---|
@@ -294,13 +289,13 @@ el esquema, el backend no inicia.
 | `V3__organizaciones.sql` | Versionada | Ampliación de organización y bloqueo optimista | #10 |
 | `V4__fichas_normas.sql` | Versionada | Datos de ficha de norma, cita de la fuente y relaciones del catálogo | #15 |
 | `V5__reapertura_evaluacion.sql` | Versionada | Tabla `evaluacion_reapertura`: reaperturas auditadas con el resultado anterior | #15 |
-| `V6__evidence_metadata.sql` | Versionada | Metadatos de evidencia: observación, responsable y fecha de actualización | #16; integrada en `develop` `3302e51` |
-| `V7__structured_improvement_actions.sql` | Versionada | Tablas `accion_mejora` y `accion_mejora_historial` para acciones estructuradas | #16; integrada en `develop` `3302e51` |
-| `V8__checklist_traceability.sql` | Versionada | Trazabilidad del ítem (proceso, actividad, tarea, evidencia y fuentes) y estado de validación | #16; integrada en `develop` `3302e51` |
-| `V9__administracion_contenido_rbac.sql` | Versionada | Orden de familia y norma, descripción de apartado y tabla `administracion_auditoria` | #23; integrada en develop `d40aaf9` mediante #66 |
+| `V6__evidence_metadata.sql` | Versionada | Metadatos de evidencia: observación, responsable y fecha de actualización | #16; integrada en `develop` `versión documentada` |
+| `V7__structured_improvement_actions.sql` | Versionada | Tablas `accion_mejora` y `accion_mejora_historial` para acciones estructuradas | #16; integrada en `develop` `versión documentada` |
+| `V8__checklist_traceability.sql` | Versionada | Trazabilidad del ítem (proceso, actividad, tarea, evidencia y fuentes) y estado de validación | #16; integrada en `develop` `versión documentada` |
+| `V9__administracion_contenido_rbac.sql` | Versionada | Orden de familia y norma, descripción de apartado y tabla `administracion_auditoria` | #23; integrada en develop `versión documentada` mediante #66 |
 | `V10__membresia_congelada_evaluacion.sql` | Versionada | Miembros exactos del checklist de cada cierre; relleno histórico solo si todas las respuestas y sus conteos coinciden con el resultado congelado | #17; integrado mediante #68/#69 |
-| `V11__evidencia_persistente_en_base.sql` | Versionada | Contenido BYTEA de archivos, persistencia database para hosting | PR #70/#71 integrado en main b00a7b6 |
-| `R__04_checklists_normativos.sql` | Repetible | 78 ítems académicos en 14 partes; no autovalida fuentes ni reactiva bajas | PR #72 en revisión |
+| `V11__evidencia_persistente_en_base.sql` | Versionada | Contenido BYTEA de archivos, persistencia database para hosting | registro de cambio integrado en main versión documentada |
+| `R__04_checklists_normativos.sql` | Repetible | 78 ítems académicos en 14 partes; no autovalida fuentes ni reactiva bajas | registro de cambio  |
 | `R__01_familia_iso29110.sql` | Repetible | Familia ISO/IEC 29110 | #11, #15 |
 | `R__02_catalogo_iso29110.sql` | Repetible | Catálogo de 14 normas, fichas, fuentes y tipo de acceso | #11, #15 |
 | `R__02z_mapa_relaciones.sql` | Repetible | Relaciones básicas del mapa del catálogo | #12 |
@@ -317,7 +312,7 @@ Reglas de mantenimiento:
 - V6–V9 son aditivas y no crean contenido normativo. V8 deja el contenido existente en
   `PENDIENTE_VALIDACION` y los fixtures `demo` en `DEMO_NO_NORMATIVO`; la validación
   humana del contenido sigue pendiente (#20).
-- Main `b00a7b6` incluye V1–V11. V11 añade contenido BYTEA para evidencia en modo database. La ampliación de datos R__04 se revisa en #72; no es una nueva migración versionada ni está desplegada por existir este documento.
+- Main `versión documentada` incluye V1–V11. V11 añade contenido BYTEA para evidencia en modo database.
 
 ### Persistencia V11 para hosting gratuito
 
@@ -325,10 +320,10 @@ Configurar `EVIDENCE_STORAGE_MODE=database` almacena los bytes de nuevos archivo
 
 ### 8.2 Semillas
 
-| Semilla | Estado en la ampliación `9441b38` |
+| Semilla | Estado en la ampliación `versión documentada` |
 |---|---|
 | Familia y catálogo de normas | Cargados automáticamente: 1 familia, 14 normas con su ficha y 19 relaciones. |
-| Apartados e ítems de verificación | Ampliación PR #72: 78 ítems académicos para 14 partes (13 del ejemplo del Perfil Básico y cinco por otra parte). Se cargan sin perfil demo, con fuentes y revisión pendiente; no equivalen al texto íntegro ISO. Los fixtures previos se conservan inactivos. |
+| Apartados e ítems de verificación | Ampliación registro de cambio: 78 ítems académicos para 14 partes (13 del ejemplo del Perfil Básico y cinco por otra parte). Se cargan sin perfil demo, con fuentes y revisión pendiente; no equivalen al texto íntegro ISO. Los fixtures previos se conservan inactivos. |
 | Evidencias y acciones de mejora | Sin datos iniciales; se crean desde la aplicación con las tablas de V6 y V7. |
 | Usuarios | Ninguno por migración; ver §9. |
 
@@ -367,7 +362,7 @@ su contraseña. Para regenerarlas en desarrollo, reiniciar la base (§8.3). En p
 
 ### 9.2 Primer administrador sin modo demostración (servidor)
 
-Develop `d40aaf9` ya integra la pantalla de administración de usuarios y contenido (#23, PR #66). En un servidor vacío sin cuentas demo, el primer administrador se crea con SQL; la UI requiere una cuenta administrativa existente. Esta instrucción de arranque inicial no depende de que el PR esté pendiente. `pgcrypto` genera un hash bcrypt compatible con el
+Develop `versión documentada` ya integra la pantalla de administración de usuarios y contenido (#23, registro de cambio). En un servidor vacío sin cuentas demo, el primer administrador se crea con SQL; la UI requiere una cuenta administrativa existente. Esta instrucción de arranque inicial no depende de que el PR esté pendiente. `pgcrypto` genera un hash bcrypt compatible con el
 `BCryptPasswordEncoder` del backend. La contraseña se lee sin eco y se pasa al
 contenedor como variable de entorno, no como argumento de la línea de comandos.
 
@@ -478,7 +473,7 @@ Lista de control del servidor:
 | Elemento | Contiene | Método |
 |---|---|---|
 | Base de datos (`isoguia_db_data`) | Usuarios, organizaciones, evaluaciones, respuestas, reaperturas, catálogo | `pg_dump` en formato personalizado |
-| Evidencias (`isoguia_evidence_data`) | Archivos adjuntos de evidencias (#16, disponibles desde `develop` `3302e51`; revisión de seguridad pendiente) | Archivo `tar.gz` del volumen |
+| Evidencias (`isoguia_evidence_data`) | Archivos adjuntos de evidencias (#16, disponibles desde `develop` `versión documentada`; revisión de seguridad pendiente) | Archivo `tar.gz` del volumen |
 | `deploy/.env` | Secretos y configuración | Copia cifrada fuera del repositorio |
 
 La carpeta `respaldos/` de la raíz está en `.gitignore`. Los respaldos contienen datos
@@ -584,13 +579,13 @@ respaldo es de la misma versión, o aplicar solo las migraciones nuevas si es an
 
 5. Ejecutar §7.
 
-Desde la versión del Sprint 2 (`main` en `8c57750`), el arranque aplica V4 y V5, vuelve
+Desde la versión del Sprint 2 (`main` en `versión documentada`), el arranque aplica V4 y V5, vuelve
 a aplicar las repetibles que cambiaron y conserva los datos (verificado en §15.1). La
 candidata incorpora además V6–V9; su aplicación sobre una instalación del Sprint 2 está
 pendiente de la verificación de integración y no se deduce de la ejecución histórica.
 
-**Reversión.** Volver al commit anterior no deshace las migraciones ya aplicadas. Para
-revertir: `git switch --detach <commit-anterior>`, restaurar el respaldo del paso 1
+**Reversión.** Volver al contribuciones anterior no deshace las migraciones ya aplicadas. Para
+revertir: `git switch --detach <contribuciones-anterior>`, restaurar el respaldo del paso 1
 (§12.4) y reconstruir.
 
 ### 13.2 Tareas periódicas
@@ -654,7 +649,7 @@ configurar la rotación del controlador de registros del daemon (`max-size`,
 | Ejecutor | Carlos Caiza |
 | Equipo | Arch Linux (kernel 7.3), 8 núcleos, 15 GiB de RAM |
 | Herramientas | Docker 29.10.1, Compose 5.8.1, Git 2.56, Chromium (Playwright) para la parte de navegador |
-| Código | Clon nuevo desde GitHub en una carpeta temporal y `.env` nuevo con secretos generados. Primero `main` en `8c57750` (Sprint 2); después `develop` en `9e9a012` con el ajuste de Compose de esta rama |
+| Código | Clon nuevo desde GitHub en una carpeta temporal y `.env` nuevo con secretos generados. Primero `main` en `versión documentada` (Sprint 2); después `develop` en `versión documentada` con el ajuste de Compose de esta rama |
 | Puertos | `FRONTEND_PORT=15173` y `BACKEND_PORT=127.0.0.1:18080`, porque 8080 estaba ocupado en el equipo; `CORS_ALLOWED_ORIGINS` ajustado al puerto del frontend |
 | Tiempos | Construcción sin caché de las imágenes del proyecto: 2 min 5 s, con las imágenes base ya descargadas; `up` de una instalación limpia hasta servicios saludables: 28 s; arranque del backend: 7 s |
 
@@ -673,7 +668,7 @@ configurar la rotación del controlador de registros del daemon (`max-size`,
 | §12 respaldo y restauración | Aprobado con el esquema del Sprint 3: tras `down -v` y restauración coinciden organizaciones, evaluaciones, respuestas, reaperturas, usuarios e ítems; el archivo de evidencia sintético se restaura y el backend puede escribir en el volumen |
 | §14 perfil `demo` retirado | Reproducido: sin `demo`, una base que arrancó con él deja el backend en reinicio con `Detected applied migration not resolved locally: 03 checklist demo`; al volver a `demo` arranca de nuevo |
 
-La ejecución del 9 de diciembre (clon de `develop` en `231f4e0`) verificó además §9.2
+La ejecución del 9 de diciembre (clon de `develop` en `versión documentada`) verificó además §9.2
 (primer administrador y cuenta inactiva), §10 (ejecución nativa), el cambio de
 contraseña de la base de §13.2 y los mensajes de §14. Esos procedimientos no cambiaron
 en el Sprint 3, salvo la variable opcional del perfil `demo` en §10, y no se repitieron.
@@ -682,14 +677,14 @@ Observaciones de la verificación:
 
 | Código | Observación | Tratamiento |
 |---|---|---|
-| O-01 | El volumen `evidence_data` se creaba a nombre de `root` y el usuario del backend (uid 10001) no podía escribir evidencias. | Corregido en `backend/Dockerfile` (PR #52). Un volumen creado antes de la corrección requiere `chown -R 10001` (§12.4). |
+| O-01 | El volumen `evidence_data` se creaba a nombre de `root` y el usuario del backend (uid 10001) no podía escribir evidencias. | Corregido en `backend/Dockerfile` (registro de cambio). Un volumen creado antes de la corrección requiere `chown -R 10001` (§12.4). |
 | O-02 | Spring Boot registra `Using generated security password` al arrancar: configura un usuario en memoria que no se usa. | Sigue presente el 12 de diciembre. No explotable (sin HTTP Basic ni formulario), pero imprime una contraseña en los registros. Se propone excluir esa autoconfiguración en la tarea de seguridad. |
 | O-03 | Sin `-p`, el proyecto de Compose se llama `deploy`. | El manual y el README usan `-p isoguia` (§4). |
 | O-04 | Compose no pasaba `SPRING_PROFILES_ACTIVE` al backend: una instalación con Docker no podía cargar el checklist sintético y no había ítems que evaluar. | Corregido en esta rama: `deploy/docker-compose.yml` y `deploy/.env.example` incluyen la variable, vacía por defecto. |
 | O-05 | El perfil `demo` no se puede retirar de una base que ya arrancó con él (Flyway falla la validación). | Documentado en §8.2 y §14. Una corrección posible es permitir repetibles ausentes en Flyway (`ignore-migration-patterns`); queda a decisión del equipo. |
 
-Esta ejecución es **histórica** (`develop` `9e9a012`) y no cubre V6–V9 ni la candidata
-`ede7d00`. No se reutiliza como evidencia de la integración final ni de la administración.
+Esta ejecución es **histórica** (`develop` `versión documentada`) y no cubre V6–V9 ni la candidata
+`versión documentada`. No se reutiliza como evidencia de la integración final ni de la administración.
 
 ### 15.2 Ejecución 2 — equipo distinto (criterio de aceptación de #27)
 
@@ -702,7 +697,6 @@ Esta ejecución es **histórica** (`develop` `9e9a012`) y no cubre V6–V9 ni la
 | Ejecutor | |
 | Sistema operativo y versión | |
 | Docker / Compose | |
-| Commit | |
 | Tiempo total | |
 | Pasos con dudas o fallos | |
 | Resultado (Aprobado / Rechazado) | |
@@ -714,8 +708,8 @@ Esta ejecución es **histórica** (`develop` `9e9a012`) y no cubre V6–V9 ni la
 | RNF-06 Portabilidad / CA-12 | Instalación limpia: §6, §7 y §15 | Ejecución del autor aprobada el 12/12 sobre el Sprint 3; falta la del equipo distinto (§15.2) |
 | RNF-05 Mantenibilidad / CA-13 | README e instrucciones de instalación, actualización y mantenimiento | Este documento y el README actualizados |
 | R-08 Instalación no reproducible (RSK-01) | Mitigación: procedimiento verificado desde un clon limpio y actualización desde el Sprint 2 | Mitigado parcialmente hasta §15.2 |
-| #27 | Primera versión: PR #52 (integrada) | Cerrado; su seguimiento pasó a #15 |
-| #15 | Actualización del Sprint 3: rama `docs/carlos-s3-manual-tecnico` | En revisión |
+| #27 | Primera versión: registro de cambio (integrada) | Cerrado; su seguimiento pasó a #15 |
+| #15 | Actualización del Sprint 3: rama el repositorio |  |
 | #17 | Ejecución en un equipo distinto (§15.2) y revalidación final del manual | Pendiente, a cargo de Erick Obando |
 
 ## 17. Pendientes

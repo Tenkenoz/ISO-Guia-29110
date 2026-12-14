@@ -16,4 +16,4 @@ Los cuatro fixtures DEMO previos se conservan pero se desactivan junto a su apar
 
 ## Evidencia
 
-Tres regresiones nuevas en ChecklistsAcademicosPostgresTest (RED/GREEN real); backend125, frontend140 y36 comprobaciones API/navegador. Resultado y cobertura por parte en docs/testing/evidence/s3-checklists/. Base V11 conservada. Código9441b38; PR72 en revisión, sin afirmar despliegue previo.
+Tres regresiones nuevas en ChecklistsAcademicosPostgresTest (RED/GREEN real); backend125, frontend140 y36 comprobaciones API/navegador. Resultado y cobertura por parte en docs/testing/evidence/s3-checklists/. Base V11 conservada. Código9441b38; registro de cambio , sin afirmar despliegue previo.

@@ -9,7 +9,6 @@ personales ni documentos ISO protegidos; usar datos ficticios y evidencia depura
 
 ## Estados
 
-| Estado | Uso |
 |---|---|
 | Nuevo | Detectado y registrado; aún no triado |
 | Aceptado | Reproducido y priorizado para corrección |
@@ -41,7 +40,7 @@ Fecha de detección (AAAA-MM-DD):
 Módulo afectado:
 Requisito relacionado (RF/RNF):
 Caso de prueba relacionado:
-Versión / commit probado:
+Versión / contribuciones probado:
 Ambiente (SO, navegador, configuración):
 Descripción:
 Pasos para reproducir:
@@ -55,7 +54,7 @@ Prioridad (acordada en triage):
 Evidencia (ruta/enlace depurado):
 Responsable:
 Estado:
-Commit relacionado con la corrección:
+contribuciones relacionado con la corrección:
 Resultado de la prueba de regresión (caso, fecha, ejecutor, resultado):
 Notas / dependencia:
 ```
@@ -71,7 +70,7 @@ Fecha de detección (AAAA-MM-DD): 2026-11-29 (fecha ilustrativa del ejemplo)
 Módulo afectado: M1 Biblioteca
 Requisito relacionado (RF/RNF): RF-01 (catálogo canónico de REQ-01)
 Caso de prueba relacionado: CP-15 (escenario hipotético)
-Versión / commit probado: no aplica; ejemplo sin ejecución
+Versión / contribuciones probado: no aplica; ejemplo sin ejecución
 Ambiente (SO, navegador, configuración): no aplica
 Descripción: Al cambiar el texto de búsqueda hipotético, se mostrarían resultados previos.
 Pasos para reproducir:
@@ -85,7 +84,7 @@ Prioridad (acordada en triage): no asignada; ejemplo
 Evidencia (ruta/enlace depurado): ninguna; ejemplo sin ejecución
 Responsable: no asignado
 Estado: Ficticio — no registrar como defecto real
-Commit relacionado con la corrección: no aplica
+contribuciones relacionado con la corrección: no aplica
 Resultado de la prueba de regresión: no ejecutada
 Notas / dependencia: reemplazar únicamente con observación reproducible real
 ```
@@ -94,12 +93,12 @@ Notas / dependencia: reemplazar únicamente con observación reproducible real
 
 Antes de aceptar un defecto, comprobar que los pasos lo reproducen y que el
 resultado esperado proviene de un requisito o decisión aprobada. Para cerrar,
-vincular el commit de corrección y una regresión ejecutada; si falta alguno, mantener
+vincular el contribuciones de corrección y una regresión ejecutada; si falta alguno, mantener
 el estado correspondiente y no declarar el defecto resuelto.
 
 ## Registros reales — integración de Sprint 2
 
-Ejecución 2026-12-11, commit candidato `e5802a0a913a57b28556bf955be82d686c306f30`.
+Ejecución 2026-12-11, contribuciones candidato `versión documentada`.
 Los pasos de reproducción, causa, corrección y evidencia se documentan en
 [EVALUACION-S2-ACEPTACION](EVALUACION-S2-ACEPTACION.md). Estas correcciones
 están verificadas localmente; su aceptación remota y merge siguen pendientes.
@@ -117,7 +116,7 @@ entrega es resolver los bloqueos de Sprint 2 antes de iniciar Sprint 3.
 
 ## Candidata final de Erick — 13/12/2026
 
-Código `1b0b32f`, base `d40aaf9`; todas las correcciones siguientes tienen regresión local aprobada, pero requieren revisión e integración. No se marcan cerradas por mero resultado local.
+Código `versión documentada`, base `versión documentada`; todas las correcciones siguientes tienen regresión local aprobada, pero requier e integración. No se marcan cerradas por mero resultado local.
 
 | ID | Hallazgo | Corrección y evidencia | Estado |
 |---|---|---|---|

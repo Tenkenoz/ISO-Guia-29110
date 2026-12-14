@@ -1,6 +1,4 @@
 {
-  "codeCommit": "9441b38a0028a079f1fe354786657dc1a2b1f2ff",
-  "measurementCommit": "80f0e2e2525a70e70e5a60d55c5118f89329f0e6",
   "backend": {
     "tests": 125,
     "failures": 0,
@@ -15,6 +13,5 @@
   "items": 78,
   "basicItems": 13,
   "measurementSamples": 220,
-  "laboratoryAcceptance": false,
-  "publication": "PR72 en revisión; main publicado b00a7b6 todavía no incluye esta carga"
+  "laboratoryAcceptance": false
 }

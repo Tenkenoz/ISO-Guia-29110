@@ -2,8 +2,7 @@
 
 Versión 0.2 · Sprint 3 · Autor original: Jonathan Jaguaco; actualización de integración: Erick Obando
 
-Base publicada: main b00a7b6/V11. Ampliación de checklists en PR #72, probada localmente: 78 ítems académicos para 14 partes. La importación no marca VALIDADO automáticamente y su reaplicación conserva las bajas y estados de revisión. Los fixtures DEMO quedan guardados pero inactivos; no se borran respuestas ni evidencias históricas.
-Módulo M7 / RF-15 · Rama `feature/jonathan-s3-integral`
+Módulo M7 / RF-15 · Rama el repositorio
 
 ## 1. Propósito
 
@@ -203,5 +202,5 @@ contraseña queda cifrada y que la auto-baja se rechaza.
   restante depende de una fuente aprobada; no se inventa en este manual.
 - La revisión de pares, el PR y el merge a `develop` son el gate J. Este manual
   no declara aceptación docente ni certificación ISO.
-- Evidencia de ejecución: `docs/testing/JONATHAN-S3-ENTREGA.md` y
-  `docs/testing/evidence/s3-jonathan/`.
+- Evidencia de ejecución: el repositorio y
+  el repositorio.

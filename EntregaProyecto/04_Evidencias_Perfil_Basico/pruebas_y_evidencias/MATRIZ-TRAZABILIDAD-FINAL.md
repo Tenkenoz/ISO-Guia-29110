@@ -1,6 +1,6 @@
 # Matriz final de trazabilidad — integración #17
 
-Fecha 13/12/2026; código `9441b38`, base publicada `b00a7b6`; ampliación en PR #72. «Verificado local» no equivale a aceptación independiente. REQ01 es la fuente de requisitos; no se elimina alcance pendiente.
+Fecha 13/12/2026; código `versión documentada`, base publicada `versión documentada`; ampliación en registro de cambio. «Verificado local» no equivale a aceptación independiente. REQ01 es la fuente de requisitos; no se elimina alcance pendiente.
 
 | Requisito | Implementación / evidencia | Estado y límite |
 |---|---|---|
@@ -25,4 +25,4 @@ Fecha 13/12/2026; código `9441b38`, base publicada `b00a7b6`; ampliación en PR
 
 ## Rúbrica M1–M7
 
-Según REQ01: M1 biblioteca/mapa, M2 ficha y M3 acceso oficial están integrados funcionalmente, con limitaciones de fuentes/enlaces declaradas. M4 tiene mecánica y78 ítems académicos probados; no acredita el texto normativo completo. M5 organizaciones/resultados/acciones/historial tiene pruebas locales reales. M6 reportes dispone de PDF/XLSX sintéticos regenerados. M7 administración tiene roles y operaciones probados. Los entregables transversales están actualizados. PR68–71 ya se integraron; la ampliación PR72 requiere su propia revisión/promoción. Aceptación, instalación externa, laboratorio y ensayo no se inventan. No asignar puntuación docente ni un porcentaje global ficticio.
+Según REQ01: M1 biblioteca/mapa, M2 ficha y M3 acceso oficial están integrados funcionalmente, con limitaciones de fuentes/enlaces declaradas. M4 tiene mecánica y78 ítems académicos probados; no acredita el texto normativo completo. M5 organizaciones/resultados/acciones/historial tiene pruebas locales reales. M6 reportes dispone de PDF/XLSX sintéticos regenerados. M7 administración tiene roles y operaciones probados. Los entregables transversales están actualizados. registro de cambio–71 ya se integraron; la ampliación registro de cambio requiere su propia revisión/promoción. Aceptación, instalación externa, laboratorio y ensayo no se inventan. No asignar puntuación docente ni un porcentaje global ficticio.

@@ -3,8 +3,6 @@
 El código fuente completo es el repositorio raíz que contiene esta carpeta. Conserva el historial Git de todos los integrantes.
 
 - Repositorio: https://github.com/Tenkenoz/ISO-Guia-29110
-- Rama de entrega/PR: `fix/checklists-validacion-final`
-- Último commit documental: `066dd3d`
 - Código: `backend/`, `frontend/`, `database/`, `deploy/`, `tests/`
 - Historial: disponible con `git log --all --decorate --oneline`
 

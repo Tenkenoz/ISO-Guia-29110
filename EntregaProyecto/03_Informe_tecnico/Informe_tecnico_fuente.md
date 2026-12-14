@@ -8,7 +8,6 @@ Aseguramiento de la Calidad del Software
 
 13 de diciembre de 2026
 
-Estado: base técnica publicada en main `b00a7b6` con V11; ampliación de checklists `9441b38` en revisión mediante PR #72. No se confunde la ampliación probada localmente con una versión ya desplegada.
 
 ## Resumen
 
@@ -101,11 +100,11 @@ La ejecución central se realizó en el equipo local de desarrollo, con JDK 21 c
 - Frontend: 140 pruebas en 13 archivos; lint sin errores y con advertencias; TypeScript y build de producción correctos.
 - Integración: 36 comprobaciones reales sobre API y navegador. Se verificaron roles, C/P/NC/NA, métricas, creación de evidencias y acciones por API, archivo UTF-8, conservación del responsable, descarga, reinicio del backend, persistencia, PDF y XLSX mediante parsers independientes, administración y navegación.
 - RNF-01 local: dos clics instrumentados desde una ficha hasta una respuesta guardada por HTTP, partiendo de una sesión y una organización existentes. No incluye registro ni autenticación.
-- Responsive: las cinco pestañas administrativas se probaron a 390 px con desplazamiento local de tablas y sin ensanchar la página. La prueba independiente de PR #66 registra cinco comprobaciones.
+- Responsive: las cinco pestañas administrativas se probaron a 390 px con desplazamiento local de tablas y sin ensanchar la página. La prueba independiente de registro de cambio registra cinco comprobaciones.
 - Contratos: tres documentos OpenAPI validados; la validación estructural no prueba por sí sola la semántica de todas las rutas.
 - Documentación: manual técnico fuente/PDF sincronizado y manual de usuario con cuatro capturas reales; prueba automatizada de incrustación de imágenes en PDF.
 
-Las 220 muestras se recogieron en 80f0e2e antes del endurecimiento de reaplicación de 9441b38; la carga inicial es la misma. Se recogieron además 220 muestras reales: dos ciclos de diez cargas frías y treinta calientes por pantalla y treinta llamadas a cada API. En el primer ciclo, p95 de ficha fría/caliente: 572,43/172,77 ms; checklist frío/caliente: 1479,65/320,57 ms; API ficha/checklist: 5,32/2,32 ms. Son mediciones locales de Chromium/Vite con dataset académico de trece ítems del Perfil Básico; no son una validación del laboratorio ni tiempos del hosting público. Los datos brutos y el entorno quedan en `docs/testing/evidence/s3-checklists/`.
+Las 220 muestras se recogieron en versión documentada antes del endurecimiento de reaplicación de versión documentada; la carga inicial es la misma. Se recogieron además 220 muestras reales: dos ciclos de diez cargas frías y treinta calientes por pantalla y treinta llamadas a cada API. En el primer ciclo, p95 de ficha fría/caliente: 572,43/172,77 ms; checklist frío/caliente: 1479,65/320,57 ms; API ficha/checklist: 5,32/2,32 ms. Son mediciones locales de Chromium/Vite con dataset académico de trece ítems del Perfil Básico; no son una validación del laboratorio ni tiempos del hosting público. Los datos brutos y el entorno quedan en el repositorio.
 
 Los escáneres del CI y sus resultados deben consultarse en el SHA de cada PR. No se afirma cero vulnerabilidades. El XLSX continúa generando una advertencia de estilo predeterminado al abrirse con openpyxl, aunque el archivo se abre y su contenido se verifica.
 
@@ -121,9 +120,9 @@ Las regresiones RED y GREEN se ejecutaron realmente. Los resúmenes de trabajado
 
 ## 9. Entrega y contribuciones
 
-Erick implementó inicialmente métricas, tablero y reportes, y realizó las correcciones y verificación transversal de esta candidata. Carlos aportó fichas, historial, manual técnico, ARQ-01 v2, datos del catálogo (V4, citas y relaciones) y material de requisitos, modelo de datos y justificación para el informe; Sebastián aportó evidencias, acciones y el borrador del manual de usuario; Jonathan aportó administración, roles, accesibilidad y controles de CI/despliegue. Los commits y PR conservan la autoría real; esta síntesis no acredita que cada integrante haya ejecutado la aceptación final.
+Erick implementó inicialmente métricas, tablero y reportes, y realizó las correcciones y verificación transversal de esta candidata. Carlos aportó fichas, historial, manual técnico, ARQ-01 v2, datos del catálogo (V4, citas y relaciones) y material de requisitos, modelo de datos y justificación para el informe; Sebastián aportó evidencias, acciones y el borrador del manual de usuario; Jonathan aportó administración, roles, accesibilidad y controles de CI/despliegue. Los contribuciones y PR conservan la autoría real; esta síntesis no acredita que cada integrante haya ejecutado la aceptación final.
 
-El PR #66 se fusionó a develop mediante `d40aaf9`, con CI aprobado. Por instrucción de Erick se integró el árbol funcional original de Jonathan y se trasladaron las correcciones administrativas a #17. El PR #67 usaba la misma rama hacia main y fue cerrado como publicación prematura/duplicada, no fusionado. Los PR #68/#69 se revisaron e integraron; #70/#71 publicaron V11 en main `b00a7b6`. La ampliación de checklists se prueba en `9441b38` y se revisa en #72. No se reutiliza una aprobación anterior para autoaprobar esta ampliación.
+El registro de cambio se fusionó a develop mediante `versión documentada`, con CI aprobado. Por instrucción de Erick se integró el árbol funcional original de Jonathan y se trasladaron las correcciones administrativas a #17. El registro de cambio usaba la misma rama hacia main y fue cerrado como publicación prematura/duplicada, no fusionado. No se reutiliza una aprobación anterior para autoaprobar esta ampliación.
 
 ## 10. Limitaciones y aceptación pendiente
 
@@ -133,10 +132,10 @@ Esta candidata prepara código probado, manuales y evidencia reproducible para r
 
 ## Declaración de asistencia de IA
 
-La declaración se consolida por integrante a partir de los registros disponibles, sin inferir herramientas por la autoría de un commit.
+La declaración se consolida por integrante a partir de los registros disponibles, sin inferir herramientas por la autoría de un contribuciones.
 
 - **Erick Obando:** utilizó Hermes para coordinación, revisión, ejecución y consolidación documental. Trabajadores OpenCode con modelos publicados con precio cero apoyaron revisiones, regresiones y un borrador documental; al agotarse la cuota gratuita no se habilitó una alternativa de pago. La coordinación corrigió una propuesta heurística insuficiente y completó/verificó los artefactos. Esta corrección del informe y sus comprobaciones documentales también fueron asistidas por Hermes.
-- **Carlos Caiza:** utilizó T3 Code con agentes de desarrollo con IA (OpenCode, Claude Code y Antigravity) como apoyo para redactar código, pruebas y documentación técnica, ejecutar verificaciones y asistir en revisiones de PR. Las decisiones de alcance, validación y aceptación son responsabilidad del integrante; las revisiones asistidas no sustituyen la revisión de pares. Fuente: texto proporcionado por Carlos en su revisión de #68 del 13 de diciembre de 2026.
+- **Carlos Caiza:** utilizó T3 Code con agentes de desarrollo con IA (OpenCode, Claude Code y Antigravity) como apoyo para redactar código, pruebas y documentación técnica, ejecutar verificaciones y asistir es de PR. Las decisiones de alcance, validación y aceptación son responsabilidad del integrante; las revisiones asistidas no sustituyen la revisión de pares. Fuente: texto proporcionado por Carlos en su revisión de #68 del 13 de diciembre de 2026.
 - **Jonathan Jaguaco:** declaró OpenCode con un modelo de lenguaje como apoyo para redactar código, pruebas y documentación y ejecutar comandos de verificación. Las decisiones de alcance, revisión de riesgos, aceptación y firma corresponden a las personas; los resultados declarados provienen de ejecuciones reales de su entrega. Fuente: `aporte-jonathan-jaguaco.md`, §6.
 - **Sebastián Lasso — declaración directa comunicada por Erick:** según la comunicación transmitida por Erick el 13 de diciembre de 2026, Sebastián utilizó Codex como asistencia para programar bajo sus propias instrucciones y dirección. No se conocen el modelo ni los prompts; no se atribuye asistencia de Codex a todo su código ni a archivos concretos no declarados. La confirmación recibida sustituye la solicitud histórica de confirmación pendiente, sin inventar detalle adicional.
 
@@ -144,13 +143,13 @@ La aceptación y revisión siguen siendo responsabilidad de los integrantes. La 
 
 ## Referencias
 
-Caiza, C. (2026). *Aporte de Carlos Caiza al informe técnico final*, §§1–4 [Documento interno: `docs/informe-tecnico/aporte-carlos-caiza.md`; inventario actualizado aquí a V11].
+Caiza, C. (2026). *Aporte de Carlos Caiza al informe técnico final*, §§1–4 [Documento interno: el repositorio; inventario actualizado aquí a V11].
 
-Caiza, C. (2026). *Revisión del PR #68*, 13 de diciembre [Declaración de herramientas de IA y observaciones del informe en GitHub].
+Caiza, C. (2026). *Revisión del registro de cambio*, 13 de diciembre [Declaración de herramientas de IA y observaciones del informe en GitHub].
 
 Equipo ISO-Guía 29110. (2026). *DIS-01: Modelo físico* y migraciones V1–V11 [Documentos y SQL del repositorio].
 
-Jaguaco, J. (2026). *Aporte de Jonathan Jaguaco al informe técnico final*, §6 [Declaración de IA: `docs/informe-tecnico/aporte-jonathan-jaguaco.md`].
+Jaguaco, J. (2026). *Aporte de Jonathan Jaguaco al informe técnico final*, §6 [Declaración de IA: el repositorio].
 
 Equipo ISO-Guía 29110. (2026). REQ-01: Especificación de requisitos [Documento interno del repositorio].
 
@@ -158,7 +157,7 @@ Equipo ISO-Guía 29110. (2026). ARQ-01: Arquitectura del sistema [Documento inte
 
 Caiza, C. (2026). MT-01: Manual técnico de ISO-Guía 29110 [Manual y registro histórico de instalación; actualización de integración por E. Obando].
 
-Jaguaco, J. (2026). Entrega de administración, roles, accesibilidad y CI: Sprint 3 [PR #66 y documentación de pruebas].
+Jaguaco, J. (2026). Entrega de administración, roles, accesibilidad y CI: Sprint 3 [registro de cambio y documentación de pruebas].
 
 Obando, E. (2026). IP-01: Regresión de integración final y evidencia ejecutable [tests/e2e/erick_final_integration.py; docs/testing/evidence/s3-final/].
 

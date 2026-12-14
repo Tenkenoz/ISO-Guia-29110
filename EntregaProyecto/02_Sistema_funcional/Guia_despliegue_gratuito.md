@@ -1,6 +1,6 @@
 # Despliegue gratuito de ISO-Guía 29110
 
-Este procedimiento usa Render Free para el servicio web y el proyecto PostgreSQL de Supabase Free. Render no ofrece disco persistente en el plan gratuito; por eso la versión publicada puede usar `EVIDENCE_STORAGE_MODE=database` después de integrar el PR #70. Los adjuntos quedan en PostgreSQL, protegidos por la autorización de la aplicación y limitados a 10 MiB.
+Este procedimiento usa Render Free para el servicio web y el proyecto PostgreSQL de Supabase Free. Render no ofrece disco persistente en el plan gratuito; por eso la versión publicada puede usar `EVIDENCE_STORAGE_MODE=database` después de integrar el registro de cambio. Los adjuntos quedan en PostgreSQL, protegidos por la autorización de la aplicación y limitados a 10 MiB.
 
 ## Supabase
 
@@ -34,7 +34,7 @@ AUTH_DEMO_ENABLED=true
 AUTH_DEMO_PASSWORD=<contraseña-demo-larga>
 ```
 
-No pegar estas variables en commits, issues, capturas ni diapositivas. `AUTH_DEMO_ENABLED` es solo para la demostración; los datos cargados por el perfil demo son sintéticos y no representan contenido normativo.
+No pegar estas variables en contribuciones, issues, capturas ni diapositivas. `AUTH_DEMO_ENABLED` es solo para la demostración; los datos cargados por el perfil demo son sintéticos y no representan contenido normativo.
 
 ## Frontend
 

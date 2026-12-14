@@ -9,16 +9,13 @@
 | Revisor técnico | Carlos Caiza (v1.0); Erick Obando (v2.0) |
 | Aprobación | Erick Obando |
 | Sprint | 1 — Inicio y base del proyecto (v1.0); 3 — Integración (v2.0) |
-| Rama | `docs/jonathan-arquitectura-base` (v1.0); `docs/carlos-s3-arquitectura-informe` (v2.0) |
 | Issue | [#15](https://github.com/Tenkenoz/ISO-Guia-29110/issues/15): aporte de arquitectura al informe técnico |
-| Versión verificada | `develop` en `9e9a012` (12 de diciembre de 2026) |
-| Estado | v2.0 en revisión. Describe la arquitectura implementada; los módulos aún no integrados se marcan como pendientes. |
 
 ## Historial de versiones
 
 | Versión | Fecha | Autor | Cambio |
 |---|---|---|---|
-| 1.0 | 29 de noviembre de 2026 | Jonathan Jaguaco | Arquitectura inicial: contexto, capas, módulos, seguridad y pila propuesta (PR #32). |
+| 1.0 | 29 de noviembre de 2026 | Jonathan Jaguaco | Arquitectura inicial: contexto, capas, módulos, seguridad y pila propuesta (registro de cambio). |
 | 2.0 | 12 de diciembre de 2026 | Carlos Caiza | Arquitectura implementada al Sprint 3: capas y módulos reales, ciclo de vida de la evaluación, permisos confirmados en el código, despliegue con Docker Compose y desviaciones respecto de la v1.0. |
 
 ## Contenido
@@ -125,7 +122,7 @@ La guía sugiere guardar el contenido de las normas y de las listas en la base d
 - **Dónde está:** tablas `familia`, `norma`, `relacion_norma`, `apartado` e `item_verificacion` (ver [DIS-01](DIS-01-modelo-fisico.md)). Otra familia de normas se agrega con filas nuevas, sin cambiar código.
 - **Cómo se carga:** scripts SQL repetibles de Flyway (`R__01` familia, `R__02` catálogo, `R__02z` mapa, `R__03` relaciones) versionados en Git. Flyway vuelve a aplicar un repetible cuando cambia su contenido.
 - **Cómo se revisa:** el texto de cada ficha y su cita están en `R__02_catalogo_iso29110.sql` y se leen sin compilar nada. Cambiar ese archivo no exige recompilar el código Java, pero sí reconstruir la imagen del backend, porque los scripts viajan dentro del JAR. La edición desde la aplicación corresponde a M7 (pendiente en #23).
-- **Listas académicas ampliadas:** R__04 carga78 ítems en14 partes (13 del ejemplo de Tabla7 y cinco por otra parte) sin perfil demo. Los fixtures antiguos se conservan inactivos; no se borran respuestas ni cierres históricos. Cada ítem conserva procedencia y revisión; la carga no se autoetiqueta VALIDADO ni equivale al texto íntegro ISO. Ampliación probada y en revisión PR72, no declarada desplegada.
+- **Listas académicas ampliadas:** R__04 carga78 ítems en14 partes (13 del ejemplo de Tabla7 y cinco por otra parte) sin perfil demo. Los fixtures antiguos se conservan inactivos; no se borran respuestas ni cierres históricos. Cada ítem conserva procedencia y revisión; la carga no se autoetiqueta VALIDADO ni equivale al texto íntegro ISO. Ampliación probada y  registro de cambio, no declarada desplegada.
 - **Persistencia V11:** hosting gratuito puede almacenar bytes de evidencias en PostgreSQL con EVIDENCE_STORAGE_MODE=database; local puede usar filesystem protegido. Cambiar el modo no importa automáticamente archivos antiguos.
 
 ### 2.3 Diagrama
@@ -190,17 +187,17 @@ La fórmula de cumplimiento vive solo en el backend, en `MetricsCalculator`: `10
 
 | Módulo | Frontend (ruta · carpeta `frontend/src`) | Backend (paquete · rutas bajo `/api/v1`) | Estado |
 |---|---|---|---|
-| Transversal: sesión y roles | `/login`, rutas protegidas · `auth/` | `auth`, `config` · `POST /auth/login`, `/auth/refresh`, `/auth/logout`; `GET /auth/me` | Integrado (PR #44, #47, #50) |
-| Organizaciones (RF-05) | `/organizaciones` · `organizations/` | `organizations` · `GET`/`POST /organizations`; `GET`/`PUT`/`DELETE /organizations/{id}` | Integrado (PR #48) |
-| M1 Biblioteca y mapa | `/biblioteca` · `library/LibraryPage` | `catalog` · `GET /families`, `/catalog/map`, `/standards` | Integrado (PR #54) |
-| M2 Fichas y M3 acceso oficial | `/biblioteca/:codigo` · `library/StandardPartPage` | `catalog` · `GET /standards/{id}` (ficha, fuentes, enlace, tipo de acceso y relaciones en ambos sentidos) | Integrado (PR #43, #53, #59, #60) |
-| M4 Lista de verificación | `/evaluaciones` · `assessments/` | `catalog` · `GET /standards/{id}/checklist`; `assessments` · `GET`/`POST /assessments`, `GET /assessments/{id}`, respuestas, `finalize`, `reopen` | Integrado (PR #55; cierre y reapertura PR #61). Evidencias pendientes en #16; checklist normativo en #20 |
-| M5 Métricas y tablero | `/tablero` · `dashboard/` | `reporting` · `GET /assessments/{id}/metrics`, `/assessments/{id}/gaps`, `/dashboard` | Integrado (PR #58) |
-| M5 Historial y comparación (RF-14) | `/historial` · `history/` | `reporting` · `GET /assessments/history`, `/assessments/compare` | Integrado (PR #61); paginación y ajustes en PR #62 (en revisión) |
-| M6 Reportes | Botón de exportación en `/tablero` | `reporting` · `GET /assessments/{id}/report?format=pdf\|xlsx` (PDFBox y Apache POI) | Integrado (PR #58) |
-| M7 Administración | `/administracion` · `admin/` | `admin` · `GET`/`POST/PUT/DELETE /admin/families`, `/admin/standards`, apartados e ítems; `GET`/`POST/PUT/PATCH/DELETE /admin/users`; `GET /admin/audit` | Implementado en #23 (rama `feature/jonathan-s3-integral`); requiere revisión y merge |
+| Transversal: sesión y roles | `/login`, rutas protegidas · `auth/` | `auth`, `config` · `POST /auth/login`, `/auth/refresh`, `/auth/logout`; `GET /auth/me` | Integrado (registro de cambio) |
+| Organizaciones (RF-05) | `/organizaciones` · `organizations/` | `organizations` · `GET`/`POST /organizations`; `GET`/`PUT`/`DELETE /organizations/{id}` | Integrado (registro de cambio) |
+| M1 Biblioteca y mapa | `/biblioteca` · `library/LibraryPage` | `catalog` · `GET /families`, `/catalog/map`, `/standards` | Integrado (registro de cambio) |
+| M2 Fichas y M3 acceso oficial | `/biblioteca/:codigo` · `library/StandardPartPage` | `catalog` · `GET /standards/{id}` (ficha, fuentes, enlace, tipo de acceso y relaciones en ambos sentidos) | Integrado (registro de cambio) |
+| M4 Lista de verificación | `/evaluaciones` · `assessments/` | `catalog` · `GET /standards/{id}/checklist`; `assessments` · `GET`/`POST /assessments`, `GET /assessments/{id}`, respuestas, `finalize`, `reopen` | Integrado (registro de cambio; cierre y reapertura registro de cambio). Evidencias pendientes en #16; checklist normativo en #20 |
+| M5 Métricas y tablero | `/tablero` · `dashboard/` | `reporting` · `GET /assessments/{id}/metrics`, `/assessments/{id}/gaps`, `/dashboard` | Integrado (registro de cambio) |
+| M5 Historial y comparación (RF-14) | `/historial` · `history/` | `reporting` · `GET /assessments/history`, `/assessments/compare` | Integrado (registro de cambio); paginación y ajustes en registro de cambio () |
+| M6 Reportes | Botón de exportación en `/tablero` | `reporting` · `GET /assessments/{id}/report?format=pdf\|xlsx` (PDFBox y Apache POI) | Integrado (registro de cambio) |
+| M7 Administración | `/administracion` · `admin/` | `admin` · `GET`/`POST/PUT/DELETE /admin/families`, `/admin/standards`, apartados e ítems; `GET`/`POST/PUT/PATCH/DELETE /admin/users`; `GET /admin/audit` | Implementado en #23 (rama el repositorio); requiere revisión y merge |
 
-El contrato de las 23 rutas implementadas está en [`docs/api/openapi-implemented.yaml`](../api/openapi-implemented.yaml); [`openapi.yaml`](../api/openapi.yaml) conserva el contrato completo planificado.
+El contrato de las 23 rutas implementadas está en [el repositorio](../api/openapi-implemented.yaml); [`openapi.yaml`](../api/openapi.yaml) conserva el contrato completo planificado.
 
 ### 3.2 Diagrama
 
@@ -284,7 +281,7 @@ La seguridad se aplica en el backend. La presentación oculta opciones según el
 
 ### 4.2 Permisos por rol
 
-Confirmados en el código (`SecurityConfig` y servicios) en `develop` `9e9a012`:
+Confirmados en el código (`SecurityConfig` y servicios) en `develop` `versión documentada`:
 
 | Acción | Administrador | Evaluador | Consultor |
 |---|---|---|---|
@@ -307,7 +304,6 @@ En la interfaz, la pantalla de evaluaciones solo aparece para el evaluador; el a
 
 Una evaluación relaciona una organización, una norma y el evaluador que la creó. Su resultado se trata de dos formas según su estado (REQ-01 RN-08, DIS-01 §3.8):
 
-| Estado | Resultado | Quién puede pasar al siguiente estado |
 |---|---|---|
 | En curso (`cerrada_en` nulo) | Se calcula en vivo sobre el checklist activo cada vez que se consulta. | Finalizar: el evaluador propietario o el administrador, solo con todos los ítems respondidos (si falta alguno, 409). |
 | Finalizada | Instantánea: porcentaje, estado y contadores se guardan al finalizar. Métricas, tablero, historial y reportes usan esos valores aunque después cambie el checklist. Editar respuestas devuelve 409. | Reabrir: el evaluador propietario o el administrador, con motivo obligatorio. |
@@ -399,7 +395,7 @@ flowchart TB
 
 ## 7. Decisiones de tecnología
 
-La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36), 2 de diciembre de 2026): **React + Spring Boot + PostgreSQL + JWT + Docker Compose**. La tabla registra lo implementado al Sprint 3, con las versiones de `develop` `9e9a012`.
+La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36), 2 de diciembre de 2026): **React + Spring Boot + PostgreSQL + JWT + Docker Compose**. La tabla registra lo implementado al Sprint 3, con las versiones de `develop` `versión documentada`.
 
 ### 7.1 Decisiones
 
@@ -411,9 +407,9 @@ La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](ht
 | Esquema y contenido | Flyway: migraciones versionadas V1 a V5 y semillas repetibles | Hibernate `ddl-auto=update`, archivos JSON o YAML | Cambios del esquema revisables en Git y reproducibles en cualquier equipo; el contenido queda en tablas con claves foráneas, no en el código | Implementada |
 | Autenticación | JWT (Nimbus JOSE) con token de renovación en cookie | Sesiones en servidor | Permite validar el rol en cada petición sin estado en el servidor (RNF-03) | Implementada |
 | Reportes | Apache PDFBox 3 (PDF) y Apache POI 5 (XLSX) | JasperReports, generación en el navegador | Bibliotecas Java maduras y sin servicios externos; el reporte sale del mismo cálculo que el tablero (RF-13) | Implementada |
-| Documentación de la API | Contrato OpenAPI 3 escrito a mano (`docs/api/`) | Swagger UI generado, Postman | Separa el contrato planificado del implementado y se revisa en cada PR | Implementada |
+| Documentación de la API | Contrato OpenAPI 3 escrito a mano (el repositorio) | Swagger UI generado, Postman | Separa el contrato planificado del implementado y se revisa en cada PR | Implementada |
 | Instalación | Docker Compose | Instalación manual | Instalación reproducible en otro equipo (RNF-06); la ejecución nativa queda documentada en MT-01 §10 | Implementada |
-| Control de versiones | Git y GitHub con ramas por tarea y PR hacia `develop` | — | Historial de commits por integrante y revisión por otro integrante | Implementada |
+| Control de versiones | Git y GitHub con ramas por tarea y PR hacia `develop` | — | Historial de contribuciones por integrante y revisión por otro integrante | Implementada |
 | Integración continua | GitHub Actions: pruebas del backend con PostgreSQL real (Testcontainers), lint, pruebas y compilación del frontend, y rechazo de secretos | — | Cada PR ejecuta las pruebas antes de la revisión | Implementada |
 | Pruebas | JUnit 5 y Testcontainers; Vitest y Testing Library; pruebas de navegador con Playwright | — | La guía valora pruebas automatizadas del cálculo (§4.8); el backend se prueba contra el mismo motor de producción | Implementada |
 
@@ -430,8 +426,8 @@ La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](ht
 | Tema | v1.0 (Sprint 1) | Implementado (Sprint 3) | Motivo |
 |---|---|---|---|
 | Contenido de las normas | Normas y checklists en JSON o YAML, o en tablas | En tablas de PostgreSQL, cargadas por scripts repetibles de Flyway (§2.2) | Una sola fuente con integridad referencial; las relaciones entre partes y las respuestas apuntan a filas, no a archivos |
-| Permisos | Propuesta inicial; el consultor veía tablero y reportes | Confirmados en el código (§4.2): el consultor consulta pero no exporta, y el evaluador solo ve sus evaluaciones | Decisión del equipo en la fase E (#17, PR #58) |
-| Catálogo | Consulta tras iniciar sesión | La API del catálogo es pública y de solo lectura; la interfaz sigue pidiendo sesión | Decisión de la API de autenticación (PR #47): el catálogo no contiene datos personales |
+| Permisos | Propuesta inicial; el consultor veía tablero y reportes | Confirmados en el código (§4.2): el consultor consulta pero no exporta, y el evaluador solo ve sus evaluaciones | Decisión del equipo en la fase E (#17, registro de cambio) |
+| Catálogo | Consulta tras iniciar sesión | La API del catálogo es pública y de solo lectura; la interfaz sigue pidiendo sesión | Decisión de la API de autenticación (registro de cambio): el catálogo no contiene datos personales |
 | Evaluaciones | Respuestas y cálculo | Se agregan finalizar (instantánea) y reabrir con motivo auditado (§5) | RF-14 exige comparar resultados que no cambien después |
 | Documentación de la API | Swagger/OpenAPI (propuesta) | Contrato OpenAPI escrito a mano | Sin dependencias adicionales en tiempo de ejecución |
 | Integración continua | Propuesta | GitHub Actions en cada PR | Plan del equipo |
@@ -441,10 +437,10 @@ La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](ht
 ## 9. Pendientes
 
 - [x] Pila base confirmada: React, Spring Boot, PostgreSQL, JWT y Docker Compose (Sprint 1, #36).
-- [x] Revisión técnica de la v1.0 (Carlos Caiza, PR #32).
+- [x] Revisión técnica de la v1.0 (Carlos Caiza, registro de cambio).
 - [x] Tabla de permisos por rol confirmada en el código (§4.2).
 - [ ] M7 Administración: gestión de normas, ítems y usuarios ([#23](https://github.com/Tenkenoz/ISO-Guia-29110/issues/23)).
-  Implementación en rama `feature/jonathan-s3-integral`; pendiente revisión ajena y merge a `develop`.
+  Implementación en rama el repositorio; pendiente revisión ajena y merge a `develop`.
 - [ ] Evidencias y acciones de mejora en la lista de verificación ([#16](https://github.com/Tenkenoz/ISO-Guia-29110/issues/16)).
 - [ ] Checklist normativo en lugar del checklist sintético de demostración ([#20](https://github.com/Tenkenoz/ISO-Guia-29110/issues/20)).
 - [ ] Observaciones de despliegue O-02 y O-05 del MT-01 §15.1.
@@ -458,14 +454,14 @@ La pila base fue confirmada por el equipo al cierre del Sprint 1 (issue [#36](ht
 - Caiza, C. (2026). *MT-01 Manual técnico de instalación*. Repositorio `Tenkenoz/ISO-Guia-29110`.
 - Caiza, C. (2026). *REQ-01 Especificación de requisitos y modelo de datos*. Repositorio `Tenkenoz/ISO-Guia-29110`.
 - Escuela Superior Politécnica del Ejército. (2026). *Guía de actividad práctica, proyecto final parcial 2*, §4.8.
-- Jaguaco, J. (2026). *ARQ-01 Arquitectura inicial* (v1.0). Repositorio `Tenkenoz/ISO-Guia-29110`, PR #32.
+- Jaguaco, J. (2026). *ARQ-01 Arquitectura inicial* (v1.0). Repositorio `Tenkenoz/ISO-Guia-29110`, registro de cambio.
 
 ---
 
 ## 11. Actualización Sprint 3 — administración, accesibilidad y CI (#23)
 
 Esta sección documenta la entrega de Jonathan Jaguaco sobre
-`feature/jonathan-s3-integral`, sin reescribir el historial anterior.
+el repositorio, sin reescribir el historial anterior.
 
 ### 11.1 Administración y RBAC
 

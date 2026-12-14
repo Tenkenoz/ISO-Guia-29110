@@ -8,10 +8,8 @@
 | Autor | Carlos Caiza |
 | Revisor | Jonathan Jaguaco |
 | Sprint | 2 — Módulos obligatorios iniciales |
-| Rama | `feature/carlos-database-schema` |
 | Issue | [#8 — feat(database): crear esquema y migraciones iniciales](https://github.com/Tenkenoz/ISO-Guia-29110/issues/8) |
 | Fecha | 3 de diciembre de 2026 |
-| Estado | Borrador para revisión |
 
 ## Contenido
 

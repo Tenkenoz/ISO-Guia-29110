@@ -9,7 +9,6 @@
 | Issue | [#36 — Consolidar decisiones, trazabilidad y evidencias de Sprint 1](https://github.com/Tenkenoz/ISO-Guia-29110/issues/36) |
 | Fecha | 2 de diciembre de 2026 |
 | Responsable de integración | Erick Obando (`Tenkenoz`) |
-| Estado | Cierre documental; sin aprobación académica registrada |
 | Alcance | Documentación y evidencias del Sprint 1; no incluye ejecución de pruebas de software |
 
 ## 1. Objetivo
@@ -23,13 +22,13 @@ atribuye aprobaciones que no consten en el repositorio.
 
 | Artefacto | Contenido integrado | Pull request | Integración |
 |---|---|---|---|
-| ACT-INI | Acta de inicio, roles, acuerdos y registro de aceptación de los integrantes | [#35](https://github.com/Tenkenoz/ISO-Guia-29110/pull/35) | Merge `c72986a` |
-| EDT-01, PP-01 y RSK-01 | Enunciado de trabajo, plan inicial y registro inicial de riesgos | [#2](https://github.com/Tenkenoz/ISO-Guia-29110/pull/2) | Merge `d73fb4e` |
-| ARQ-01 | Arquitectura por capas, módulos, seguridad, decisiones de tecnología y tres diagramas PNG | [#32](https://github.com/Tenkenoz/ISO-Guia-29110/pull/32) | Merge `2a41674` |
-| REQ-01 | Requisitos RF-01 a RF-15, RNF-01 a RNF-07, reglas de cálculo, modelo de datos y trazabilidad | [#34](https://github.com/Tenkenoz/ISO-Guia-29110/pull/34) | Merge `f032ce7` |
-| Plan y artefactos de pruebas | Plan de pruebas, matriz de trazabilidad, registro de defectos y aporte de Sebastián al acta | [#33](https://github.com/Tenkenoz/ISO-Guia-29110/pull/33) | Merge `4e39955` |
+| ACT-INI | Acta de inicio, roles, acuerdos y registro de aceptación de los integrantes | [#35](https://github.com/Tenkenoz/ISO-Guia-29110/pull/35) | Merge `versión documentada` |
+| EDT-01, PP-01 y RSK-01 | Enunciado de trabajo, plan inicial y registro inicial de riesgos | [#2](https://github.com/Tenkenoz/ISO-Guia-29110/pull/2) | Merge `versión documentada` |
+| ARQ-01 | Arquitectura por capas, módulos, seguridad, decisiones de tecnología y tres diagramas PNG | [#32](https://github.com/Tenkenoz/ISO-Guia-29110/pull/32) | Merge `versión documentada` |
+| REQ-01 | Requisitos RF-01 a RF-15, RNF-01 a RNF-07, reglas de cálculo, modelo de datos y trazabilidad | [#34](https://github.com/Tenkenoz/ISO-Guia-29110/pull/34) | Merge `versión documentada` |
+| Plan y artefactos de pruebas | Plan de pruebas, matriz de trazabilidad, registro de defectos y aporte de Sebastián al acta | [#33](https://github.com/Tenkenoz/ISO-Guia-29110/pull/33) | Merge `versión documentada` |
 
-Los binarios de los diagramas se integraron con ARQ-01 en el PR #32; este cierre no
+Los binarios de los diagramas se integraron con ARQ-01 en el registro de cambio; este cierre no
 modifica ni regenera binarios.
 
 ## 3. Decisiones registradas
@@ -57,7 +56,7 @@ en estado **Pendiente de implementación/ejecución**; el registro de defectos s
 contiene un ejemplo ficticio.
 
 No se registran aprobaciones académicas no documentadas. La revisión técnica de
-ARQ-01 por Carlos Caiza quedó aprobada en el PR #32; la integración por Erick se
+ARQ-01 por Carlos Caiza quedó aprobada en el registro de cambio; la integración por Erick se
 registró al fusionarlo. El ACT-INI registra la aceptación de roles y acuerdos por
 los integrantes, pero no una aprobación del docente.
 
@@ -84,9 +83,9 @@ cierre. No se modifican probabilidad ni impacto sin una nueva evaluación del eq
 | R-06 | Checklist incompleto o sin evidencia | Vigente; checklist aún no implementado | Sebastián |
 | R-07 | Secretos, datos personales o archivos protegidos en el repositorio | Vigente; hay reglas en CONTRIBUTING, sin verificación automatizada registrada | Todos |
 | R-08 | Instalación no reproducible | Vigente; manual técnico e instalación aún no disponibles | Carlos |
-| R-09 | Evidencia insuficiente de aportes individuales | Vigente; existen commits y PR, pero no se evaluó su suficiencia | Erick |
+| R-09 | Evidencia insuficiente de aportes individuales | Vigente; existen contribuciones y PR, pero no se evaluó su suficiencia | Erick |
 | R-10 | Gestión de tarjetas del tablero no verificable por API | Vigente: el tablero y sus columnas se verificaron públicamente, pero el token de CLI no tiene `read:project` para consultar o modificar tarjetas | Erick |
-| R-11 | Documentos de Sprint 1 sin aprobación académica registrada | Vigente; ARQ-01 tiene revisión técnica en PR #32, pero no hay aprobación docente | Erick |
+| R-11 | Documentos de Sprint 1 sin aprobación académica registrada | Vigente; ARQ-01 tiene revisión técnica en registro de cambio, pero no hay aprobación docente | Erick |
 | R-12 | Ausencia de ejecución de pruebas | Confirmado; la matriz es planificación y declara brechas para RF-14, RNF-04 y RNF-07 | Sebastián |
 
 ## 7. Pendientes verificables
@@ -108,6 +107,6 @@ cierre. No se modifican probabilidad ni impacto sin una nueva evaluación del eq
 ## 8. Conclusión
 
 El Sprint 1 cierra con los artefactos de planificación, arquitectura, requisitos,
-riesgos y pruebas integrados mediante los PR #2, #32, #33, #34 y #35. El cierre es
+riesgos y pruebas integrados mediante los registro de cambio y #35. El cierre es
 documental: no hay software implementado, pruebas ejecutadas ni aprobaciones
 técnicas o académicas registradas más allá de la aceptación de roles del ACT-INI.
