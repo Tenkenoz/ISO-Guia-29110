@@ -84,6 +84,7 @@ rows = [
     ("4", "Evidencias del Perfil Básico", "Gestión, implementación, pruebas, trazabilidad y evidencias de ejecución.", "04_Evidencias_Perfil_Basico/README.md"),
     ("5", "Manuales", "Manual de usuario, manual técnico y manual de administrador.", "05_Manuales/README.md"),
     ("6", "Reporte de organización de ejemplo", "PDF, XLSX y evidencias generadas por el sistema.", "06_Reporte_organizacion_ejemplo/README.md"),
+    ("7", "Presentación y demostración", "Presentación PDF/PPTX y guion para la exposición del equipo.", "07_Presentacion/Presentacion.pdf"),
 ]
 y = H - 278
 for n, title, body, target in rows:
@@ -94,7 +95,7 @@ for n, title, body, target in rows:
     wrap(c, body, 88, y - 35, 380, 9, 11, MUTED)
     txt(c, "Abrir", W - 100, y - 20, 9, TEAL, True)
     local_link(c, target, W - 105, y - 32, 52, 20)
-    y -= 70
+    y -= 60
 txt(c, "Repositorio público", 48, 92, 10, TEAL, True)
 txt(c, "https://github.com/Tenkenoz/ISO-Guia-29110", 48, 76, 9, INK)
 web_link(c, "https://github.com/Tenkenoz/ISO-Guia-29110", 48, 70, 300, 18)
@@ -110,6 +111,7 @@ sections = [
     ("04 · Perfil Básico", "Actas, enunciado, plan, riesgos, requisitos, arquitectura, checklist, matriz, informe de pruebas y evidencias de ejecución.", "04_Evidencias_Perfil_Basico/README.md"),
     ("05 · Manuales", "Manual de usuario, instalación técnica y administración, junto con sus fuentes editables.", "05_Manuales/README.md"),
     ("06 · Reporte de ejemplo", "Reporte PDF/XLSX generado por el sistema, exportaciones, resumen de verificación y capturas.", "06_Reporte_organizacion_ejemplo/README.md"),
+    ("07 · Presentación y demostración", "Diapositivas PDF/PPTX y guion por integrante. Duración exigida: 10 minutos por equipo, incluida la demostración en vivo.", "07_Presentacion/Presentacion.pdf"),
 ]
 y = H - 178
 for title, body, target in sections:
@@ -119,7 +121,7 @@ for title, body, target in sections:
     wrap(c, body, 58, y - 36, W - 170, 9, 12, INK)
     txt(c, "Abrir", W - 98, y - 18, 9, GOLD, True)
     local_link(c, target, W - 102, y - 30, 50, 20)
-    y -= 77
+    y -= 70
 txt(c, "Sistema publicado", 48, 77, 10, TEAL, True)
 txt(c, "https://iso-guia-29110-web.onrender.com", 48, 61, 9, INK)
 web_link(c, "https://iso-guia-29110-web.onrender.com", 48, 55, 270, 18)
