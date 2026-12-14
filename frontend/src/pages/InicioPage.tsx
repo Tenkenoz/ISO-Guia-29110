@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Speechmark } from '../components/Speechmark'
+import isoLogo from '../assets/iso-logo.svg'
 import { useAuth } from '../auth/useAuth'
 import { modulosPermitidos } from '../auth/permisos'
 
@@ -42,11 +42,8 @@ export function InicioPage() {
             </div>
           </div>
 
-          <div className="hero-visual" aria-hidden="true">
-            <span className="hero-orb-ring" />
-            <span className="hero-orb">
-              <Speechmark size="lg" />
-            </span>
+          <div className="hero-visual">
+            <img className="hero-logo" src={isoLogo} alt="Logo ISO/IEC 29110" />
           </div>
         </div>
 
@@ -69,15 +66,10 @@ export function InicioPage() {
       <section id="modulos" className="content-band" aria-labelledby="modulos-titulo">
         <div className="section-head">
           <div>
-            <p className="eyebrow">Tu espacio de trabajo</p>
             <h2 id="modulos-titulo" className="display-lg">
               Módulos disponibles
             </h2>
           </div>
-          <p className="section-note">
-            Las secciones visibles dependen de tu rol. La autorización definitiva se
-            aplicará en el servidor.
-          </p>
         </div>
 
         <div className="module-grid">

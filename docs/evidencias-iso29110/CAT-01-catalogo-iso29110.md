@@ -63,8 +63,8 @@ Los identificadores de las URLs se comprobaron uno a uno contra la ficha públic
 | 29110-3-1 | Guía de evaluación | 2020 | ISO/IEC TR 29110-3-1:2020 — Process assessment guide | https://www.iso.org/standard/71951.html | PAGO (CHF 227) |
 | 29110-3-2 | Esquema de certificación de conformidad | 2018 + Amd 1:2025 | ISO/IEC 29110-3-2:2018 — Conformity certification scheme | https://www.iso.org/standard/62732.html | PAGO (CHF 135, norma base) |
 | 29110-4-1 | Especificaciones de perfiles de software | 2018 | ISO/IEC 29110-4-1:2018 — Software engineering, profile specifications: Generic profile group | https://www.iso.org/standard/67223.html | PAGO (CHF 100) |
-| 29110-5-1-1 | Guía del Perfil de Entrada | 2012 | ISO/IEC TR 29110-5-1-1:2012 — Management and engineering guide: Generic profile group, Entry profile | https://www.iso.org/standard/60389.html | VERIFICAR (retirada) |
-| 29110-5-1-2 | Guía del Perfil Básico | 2011 | ISO/IEC TR 29110-5-1-2:2011 — Management and engineering guide: Generic profile group, Basic profile | https://www.iso.org/standard/51153.html | VERIFICAR (retirada) |
+| 29110-5-1-1 | Guía del Perfil de Entrada | 2012 | ISO/IEC TR 29110-5-1-1:2012 — Management and engineering guide: Generic profile group, Entry profile | https://www.iso.org/standard/60389.html | GRATUITO (retirada, edición gratuita) |
+| 29110-5-1-2 | Guía del Perfil Básico | 2011 | ISO/IEC TR 29110-5-1-2:2011 — Management and engineering guide: Generic profile group, Basic profile | https://www.iso.org/standard/51153.html | GRATUITO (retirada, edición gratuita) |
 | 29110-5-1-3 | Guía del Perfil Intermedio | 2017 | ISO/IEC TR 29110-5-1-3:2017 — Software engineering guidelines for the generic Intermediate profile | https://www.iso.org/standard/69603.html | PAGO (CHF 204) |
 | 29110-5-1-4 | Guía del Perfil Avanzado | 2018 | ISO/IEC TR 29110-5-1-4:2018 — Software engineering guidelines for the generic Advanced profile | https://www.iso.org/standard/72898.html | PAGO (CHF 227) |
 | 29110-5-3 | Guía de prestación de servicios | 2018 | ISO/IEC TR 29110-5-3:2018 — Service delivery guidelines | https://www.iso.org/standard/69049.html | PAGO (CHF 159) |
@@ -109,7 +109,7 @@ Decisión: se mantiene la edición de la Tabla 6 en el campo `edicion` para que 
 - No se almacenan copias de normas ISO o IEC. Los botones apuntan a la ficha oficial del catálogo ISO.
 - El tipo de acceso es un dato verificado, no una copia del texto de la guía. La Tabla 6 usa las expresiones «Catálogo ISO» y «Verificar»; en este catálogo se traducen a `PAGO`, `GRATUITO` o `VERIFICAR` según la ficha pública.
 - Cuatro partes marcadas en la guía como «Catálogo ISO» o «Verificar» resultaron gratuitas en la ficha oficial: 29110-1-2, 29110-5-4, 29110-5-6-1 y 29110-5-6-2. Se registra `GRATUITO` para reflejar el acceso real.
-- Las partes 29110-5-1-1 y 29110-5-1-2 no muestran precio por estar retiradas y quedan como `VERIFICAR` hasta que el equipo decida si se actualizan a las ediciones 2025.
+- Las partes retiradas 29110-5-1-1:2012 y 29110-5-1-2:2011 se distribuyen sin costo en el catálogo público de la serie (por ejemplo, upto25.net y BSB Edge), por lo que se registran como `GRATUITO` y dejan de quedar pendientes como `VERIFICAR`.
 - Las introducciones son paráfrasis propia. No se reproducen tablas, definiciones ni fragmentos de las normas.
 
 ## 7. Contenido de las fichas y fuentes
