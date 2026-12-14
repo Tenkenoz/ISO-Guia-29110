@@ -1,6 +1,6 @@
 # IP-01 — Integración con checklists ampliados
 
-Fecha:13/12/2026. Código probado:versión documentada; base publicada main versión documentada con V11. registro de cambio revisa la ampliación; no se declara desplegada antes de integración/promoción.
+Fecha:13/12/2026. Código probado:9441b38; base publicada main b00a7b6 con V11. PR #72 revisa la ampliación; no se declara desplegada antes de integración/promoción.
 
 ## Resultado actual
 
@@ -33,7 +33,7 @@ Con JAVA_HOME JDK21 y Docker:backend ./mvnw -B clean verify; frontend npm ci, np
 
 Fecha: 13/12/2026. Responsable técnico: Erick Obando con asistencia de Hermes. No se atribuye ejecución manual a otro integrante.
 
-Código probado: `versión documentada`; base integrada `versión documentada` (Jonathan #66, CI aprobado). Las modificaciones documentales posteriores no alteran el código probado.
+Código probado: `1b0b32f9af4823715e5b15c9f7b8513f50e6256c`; base integrada `d40aaf966b80c93adcbb69056d27395118375f69` (Jonathan #66, CI aprobado). Las modificaciones documentales posteriores no alteran el código probado.
 
 ## Entorno y ejecución
 

@@ -1,4 +1,5 @@
 {
+  "reviewedCommit": "80f0e2e2525a70e70e5a60d55c5118f89329f0e6",
   "passed": true,
   "humanApproval": false,
   "securityConcerns": [],
@@ -7,6 +8,7 @@
     "Materializar datos históricos en la prueba de reaplicación; SQL no los elimina ni modifica.",
     "Precalentar el contexto antes de muestras calientes, o aclarar que primera navegación no está precalentada. Se aclaró sin alterar muestras."
   ],
-  "subsequentHardening": "Preserva también nombre/enunciado/fuente mediante DO NOTHING; RED de regresión observado y125 pruebas backend aprobadas. Esta corrección posterior no se atribuye a la revisión asistida del registro anterior.",
+  "subsequentHardeningCommit": "9441b38a0028a079f1fe354786657dc1a2b1f2ff",
+  "subsequentHardening": "Preserva también nombre/enunciado/fuente mediante DO NOTHING; RED de regresión observado y125 pruebas backend aprobadas. Esta corrección posterior no se atribuye a la revisión asistida del commit anterior.",
   "gate": "Carlos o Jonathan deben revisar el HEAD publicado completo. Agente no aprueba PR."
 }

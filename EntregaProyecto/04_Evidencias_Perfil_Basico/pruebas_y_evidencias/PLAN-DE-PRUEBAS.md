@@ -86,7 +86,7 @@ de decisión técnica.
 ## 5. Criterios de entrada y salida
 
 **Entrada:** requisito y criterio de aceptación revisados; funcionalidad disponible
-en entorno identificable; versión/contribuciones registrado; datos de prueba preparados;
+en entorno identificable; versión/commit registrado; datos de prueba preparados;
 precondiciones satisfechas; resultado esperado verificable; responsable y evidencia
 definidos. Si falta una condición, el caso queda bloqueado/no ejecutable y se
 registra la causa, sin marcarlo como aprobado.
@@ -111,7 +111,7 @@ criterios no ejecutados no se consideran aprobados.
 | Base de datos | PostgreSQL confirmado (Sprint 1, #36); esquema y migraciones aún no implementados |
 | Datos | Datos ficticios y controlados: organizaciones, normas y respuestas de prueba; sin datos personales ni copias protegidas |
 | Herramientas de pruebas/API | Pendientes de selección; la API se implementará con Spring Boot |
-| Configuración | Documentar versión, contribuciones, variables de ejemplo no secretas, navegador y datos usados en cada ejecución |
+| Configuración | Documentar versión, commit, variables de ejemplo no secretas, navegador y datos usados en cada ejecución |
 
 La pila base está definida; antes de la primera ejecución técnica deben registrarse
 navegador, herramientas de prueba, infraestructura y umbrales.
@@ -158,7 +158,7 @@ sus significados se toman del catálogo canónico de
 
 ### Registro de ejecución
 
-Al ejecutar, añadir a cada caso: fecha/hora, ambiente, versión/contribuciones, resultado
+Al ejecutar, añadir a cada caso: fecha/hora, ambiente, versión/commit, resultado
 observado, estado, ejecutor, enlace a defecto y ubicación de evidencia. No se
 reemplaza el estado inicial hasta tener una ejecución documentada.
 
@@ -224,9 +224,9 @@ abiertos, reglas de negocio pendientes que afecten resultados o evidencia incomp
 ## 11. Defectos, evidencia y regresión
 
 Registrar defectos en [`REGISTRO-DE-DEFECTOS.md`](REGISTRO-DE-DEFECTOS.md). Cada
-ejecución debe identificar la versión (contribuciones), ambiente, caso, datos ficticios y
+ejecución debe identificar la versión (commit), ambiente, caso, datos ficticios y
 evidencia sin secretos ni documentos ISO protegidos. Después de una corrección se
-repite el caso fallido y los casos relacionados; anotar contribuciones de corrección y
+repite el caso fallido y los casos relacionados; anotar commit de corrección y
 resultado de regresión.
 
 ## 12. Trazabilidad

@@ -79,7 +79,7 @@ No suba archivos ejecutables, secretos, certificados privados ni datos personale
 
 ## 10. Inventario y procedencia del checklist
 
-La carga ampliada ofrece una lista por cada una de las catorce partes: trece filas de Tabla 7 para 29110-5-1-2 y cinco controles de preparación por cada otra parte. Se deriva de la guía docente y referencias públicas; no equivale a todas las tareas del texto íntegro ISO. La carga inicial no se autoetiqueta VALIDADO: la revisión suficiente se registra después en administración. Para operar esta versión, confirmar que se desplegó el registro de cambio; la existencia de este manual no sustituye esa comprobación.
+La carga ampliada ofrece una lista por cada una de las catorce partes: trece filas de Tabla 7 para 29110-5-1-2 y cinco controles de preparación por cada otra parte. Se deriva de la guía docente y referencias públicas; no equivale a todas las tareas del texto íntegro ISO. La carga inicial no se autoetiqueta VALIDADO: la revisión suficiente se registra después en administración. Para operar esta versión, confirmar que se desplegó el PR #72; la existencia de este manual no sustituye esa comprobación.
 
 ## 11. Tablero, exportaciones e historial
 
@@ -87,10 +87,10 @@ Abra **Tablero y reportes**, seleccione organización y norma y use **Ver desglo
 
 ![Figura 4. Tablero real con organización sintética, métricas y acceso al desglose.](capturas/tablero.png)
 
-En **Historial** consulte los registros autorizados de la organización/norma. Para corregir una evaluación finalizada, indique un motivo de reapertura y vuelva a finalizarla después de actualizarla. La candidata guarda los ítems exactos que integran cada nuevo cierre: desactivarlos posteriormente no añade respuestas antiguas al resultado. Los registros anteriores a V10 con respuestas sobrantes no tienen membresía histórica inferible; requier explícita y no se corrigen inventando datos.
+En **Historial** consulte los registros autorizados de la organización/norma. Para corregir una evaluación finalizada, indique un motivo de reapertura y vuelva a finalizarla después de actualizarla. La candidata guarda los ítems exactos que integran cada nuevo cierre: desactivarlos posteriormente no añade respuestas antiguas al resultado. Los registros anteriores a V10 con respuestas sobrantes no tienen membresía histórica inferible; requieren revisión explícita y no se corrigen inventando datos.
 
 ## 12. Evidencia y validación pendiente
 
-Las figuras proceden de Chromium del 13/12/2026 sobre el conjunto académico y respuestas sintéticas; originales y resultados en el repositorio. Se ejecutaron 36 comprobaciones integradas con PostgreSQL real y evidencias en modo database de V11, además de 220 muestras de rendimiento local. Las imágenes no son prueba de validación humana ni de rendimiento de laboratorio.
+Las figuras proceden de Chromium del 13/12/2026 sobre el conjunto académico y respuestas sintéticas; originales y resultados en `docs/testing/evidence/s3-checklists/`. Se ejecutaron 36 comprobaciones integradas con PostgreSQL real y evidencias en modo database de V11, además de 220 muestras de rendimiento local. Las imágenes no son prueba de validación humana ni de rendimiento de laboratorio.
 
 La ejecución del procedimiento por otra persona y la aceptación académica siguen pendientes. No se inventan ejecutores, firmas ni resultados del laboratorio externo.

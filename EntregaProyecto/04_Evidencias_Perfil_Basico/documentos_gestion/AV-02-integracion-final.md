@@ -1,5 +1,6 @@
 # AV-02 — Seguimiento de integración final de Sprint3
 
+> Estado vigente:base publicada b00a7b6/V11; ampliación78 ítems/14 partes en PR72. Ver IP-01 y evidence/s3-checklists para125 pruebas backend/140 frontend/36 integradas y220 muestras locales. El contenido inferior registra una ejecución anterior; no es el estado pendiente de los PR ya integrados.
 
 ## Registro histórico conservado
 
@@ -7,9 +8,9 @@ Fecha:13/12/2026. Responsable:Erick Obando. Estado:candidata de entrega, no cier
 
 ## Avance observado
 
-Jonathan #66 está integrado en develop (`versión documentada`), con aprobación asistida autorizada por Erick y CI del PR/develop aprobado. Los pendientes de #15/#16/#23 se concentran en #17 por decisión del titular; sus cierres administrativos no prueban cumplimiento de requisitos. Consulta reproducible del repositorio:30 PR fusionados y1 issue abierta (#17); datos exactos en el repositorio. No se usa la proporción de issues cerradas como porcentaje funcional.
+Jonathan #66 está integrado en develop (`d40aaf9`), con aprobación asistida autorizada por Erick y CI del PR/develop aprobado. Los pendientes de #15/#16/#23 se concentran en #17 por decisión del titular; sus cierres administrativos no prueban cumplimiento de requisitos. Consulta reproducible del repositorio:30 PR fusionados y1 issue abierta (#17); datos exactos en `docs/testing/evidence/s3-final/repository-state.json`. No se usa la proporción de issues cerradas como porcentaje funcional.
 
-La candidata #17 corrige admin, móvil, historial, acciones y XLSX; actualiza manuales e informe y añade evidencia ejecutable. Código probado `versión documentada`, 120 pruebas backend y140 frontend; IP-01 documenta entorno y alcance. No se inventan horas invertidas ni métricas de rendimiento externo.
+La candidata #17 corrige admin, móvil, historial, acciones y XLSX; actualiza manuales e informe y añade evidencia ejecutable. Código probado `1b0b32f`, 120 pruebas backend y140 frontend; IP-01 documenta entorno y alcance. No se inventan horas invertidas ni métricas de rendimiento externo.
 
 ## Riesgos vivos
 
@@ -29,4 +30,4 @@ Solicitante:Erick, instrucciones de13/12/2026. Cambio:integrar primero la entreg
 
 ## Cierre
 
-Sprint3 y #17 permanecen abiertos hasta revisión/integración/publicación y evidencias externas. El paquete candidato no debe presentarse como aceptación definitiva. ACT-ACE preparada en el repositorio.
+Sprint3 y #17 permanecen abiertos hasta revisión/integración/publicación y evidencias externas. El paquete candidato no debe presentarse como aceptación definitiva. ACT-ACE preparada en `docs/entrega/ACT-ACE-candidata.md`.

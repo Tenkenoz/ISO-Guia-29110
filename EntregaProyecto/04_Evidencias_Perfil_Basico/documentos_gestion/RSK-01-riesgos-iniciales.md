@@ -10,7 +10,7 @@
 | R-06 | Checklist incompleto o sin evidencia. | Alta | Alta | Mantener inventario de cobertura y pruebas de flujo completo. | Sebastián |
 | R-07 | Secretos, datos personales o archivos protegidos lleguen al repositorio. | Baja | Alta | `.gitignore`, revisión de PR y reglas de contribución. | Todos |
 | R-08 | Instalación no reproducible. | Media | Alta | Documentar y probar instalación limpia antes del cierre. | Carlos |
-| R-09 | Evidencia insuficiente de aportes individuales. | Media | Media | Issues, ramas, contribuciones personales y PR revisados. | Erick |
+| R-09 | Evidencia insuficiente de aportes individuales. | Media | Media | Issues, ramas, commits personales y PR revisados. | Erick |
 
 ## Revisión
 

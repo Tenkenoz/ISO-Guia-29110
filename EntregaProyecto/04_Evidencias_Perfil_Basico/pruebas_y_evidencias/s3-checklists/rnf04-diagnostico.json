@@ -20,6 +20,7 @@
     "timingDefinition": "Desde page.goto hasta contenido esperado visible, 13 ítems y dos frames; sesión preparada fuera del cronómetro",
     "network": "Loopback local; incluye navegación y API pero no simula red del laboratorio",
     "memoryTotal": "MemTotal:       15970128 kB",
+    "codeCommit": "80f0e2e2525a70e70e5a60d55c5118f89329f0e6",
     "browser": "Chromium 160.0.8195.19"
   },
   "samples": [
