@@ -256,8 +256,8 @@ function Desglose({
 
       <h3>Brechas y acciones</h3>
       <p className="tablero-pending">
-        La edición de acciones y evidencias está pendiente (Sebastian). Se muestra la lectura
-        persistida disponible; no se simula un módulo futuro.
+        Vista de solo lectura: las brechas y su acción de mejora se muestran tal como están
+        registradas. La edición de acciones y evidencias se realiza en la ficha de evaluación.
       </p>
       {gaps.gaps.length === 0 ? (
         <p className="tablero-muted">No hay brechas P/NC registradas para esta evaluación.</p>

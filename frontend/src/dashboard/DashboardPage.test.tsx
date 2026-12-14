@@ -151,7 +151,7 @@ describe('DashboardPage', () => {
     expect(within(brechas).getByText('ITEM-01')).toBeInTheDocument()
     expect(within(brechas).getByText('Revisar y aprobar el plan')).toBeInTheDocument()
     expect(within(brechas).getByText('Falta firma')).toBeInTheDocument()
-    expect(screen.getByText(/edición de acciones y evidencias está pendiente/i)).toBeInTheDocument()
+    expect(screen.getByText(/la edición de acciones y evidencias se realiza en la ficha de evaluación/i)).toBeInTheDocument()
     expect(screen.getAllByText(/DEMO/i).length).toBeGreaterThan(0)
   })
 
