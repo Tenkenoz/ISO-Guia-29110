@@ -3,11 +3,55 @@ import { Link } from 'react-router-dom'
 import isoLogo from '../assets/iso-logo.svg'
 import { SearchIcon } from '../components/FieldIcons'
 import { Speechmark } from '../components/Speechmark'
-import { publicGet, type CatalogMap, type Family, type StandardPage } from './libraryApi'
+import { etiqueta, relationTypeLabels } from './catalogLabels'
+import { publicGet, type CatalogMap, type Family, type MapStandard, type StandardPage } from './libraryApi'
 
 const typeLabels: Record<string, string> = { VISION_GENERAL: 'Visión general', PERFIL: 'Perfiles', EVALUACION_CERTIFICACION: 'Evaluación y certificación', GUIA: 'Guías' }
 
 type Load<T> = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: T }
+
+type MapRelation = CatalogMap['relations'][number]
+
+function RelacionNorma({ standard, id }: { standard: MapStandard | undefined; id: number }) {
+  if (!standard) return <span className="relation-node relation-node--unknown">ID {id}</span>
+  return (
+    <Link className="relation-node" to={`/biblioteca/${standard.id}`} aria-label={`${standard.code}: ${standard.title}`}>
+      <span className="relation-code">{standard.code}</span>
+      <span className="relation-title">{standard.title}</span>
+    </Link>
+  )
+}
+
+function RelacionesMapa({ relations, standards }: { relations: MapRelation[]; standards: MapStandard[] }) {
+  if (relations.length === 0) return null
+  const byId = new Map(standards.map((standard) => [standard.id, standard]))
+  return (
+    <section className="library-relations" aria-labelledby="relations-title">
+      <div className="library-relations-head">
+        <div>
+          <p className="eyebrow">Trazabilidad del catálogo</p>
+          <h3 id="relations-title">Relaciones entre normas</h3>
+        </div>
+        <span className="badge-chip">{relations.length === 1 ? '1 relación' : `${relations.length} relaciones`}</span>
+      </div>
+      <ul className="relations-grid">
+        {relations.map((relation, index) => (
+          <li
+            className="relation-card"
+            key={`${relation.fromStandardId}-${relation.toStandardId}-${relation.relationType}-${index}`}
+          >
+            <RelacionNorma standard={byId.get(relation.fromStandardId)} id={relation.fromStandardId} />
+            <span className={`relation-badge relation-badge--${relation.relationType.toLowerCase()}`}>
+              <span>{etiqueta(relationTypeLabels, relation.relationType)}</span>
+              <span className="relation-arrow" aria-hidden="true">→</span>
+            </span>
+            <RelacionNorma standard={byId.get(relation.toStandardId)} id={relation.toStandardId} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 export function LibraryPage() {
   const [query, setQuery] = useState('')
@@ -83,7 +127,7 @@ export function LibraryPage() {
     {map.state === 'loading' && <p role="status">Cargando mapa...</p>}{map.state === 'error' && <p role="alert">No se pudo cargar el mapa.</p>}
     <div aria-live="polite" aria-atomic="true">{filtering && <p>Actualizando mapa...</p>}{visibleMap && <p>{visibleMap.families.length === 0 ? (filtered ? 'No hay resultados en el mapa.' : 'No hay familias disponibles.') : `${all.length} documentos en el mapa.`}</p>}</div>{filtered && mapFilter.state === 'error' && <p role="alert">No se pudo filtrar el mapa.</p>}
     {visibleMap && (visibleMap.families.length === 0 ? null : <div className="family-map"><div className="family-map-hub"><strong>Catálogo</strong><Speechmark size="md" /></div><div className="family-map-groups">{visibleMap.families.map(group => <div className="family-map-group" key={group.family.id}><div className="family-map-group-head"><h3>{group.family.name}</h3></div>{group.family.description && <p>{group.family.description}</p>}<div className="family-map-nodes">{group.standards.map(s => <Link className="family-map-node" key={s.id} to={`/biblioteca/${s.id}`} aria-label={`Abrir ${s.code}: ${s.title}`}>{s.code}</Link>)}</div></div>)}</div></div>)}
-    {relations.length > 0 && <div><h3>Relaciones</h3><ul>{relations.map((r, i) => { const from = all.find(s => s.id === r.fromStandardId); const to = all.find(s => s.id === r.toStandardId); return <li key={`${r.fromStandardId}-${r.toStandardId}-${r.relationType}-${i}`}>{from ? <Link to={`/biblioteca/${from.id}`}>{from.code}</Link> : `ID ${r.fromStandardId}`} · {r.relationType} · {to ? <Link to={`/biblioteca/${to.id}`}>{to.code}</Link> : `ID ${r.toStandardId}`}</li> })}</ul></div>}</section>
+    <RelacionesMapa relations={relations} standards={all} /></section>
     <section id="catalogo" className="content-band library-catalog" aria-labelledby="catalog-title"><div className="section-head"><div><p className="eyebrow">Índice general</p><h2 className="display-lg" id="catalog-title">Catálogo</h2></div></div>
     <div aria-live="polite" aria-atomic="true">{results.state === 'loading' && <p>Cargando normas...</p>}{results.state === 'ready' && <p className="library-count">{results.data.totalElements} normas · Página {results.data.totalPages ? results.data.page + 1 : 0} de {results.data.totalPages}</p>}</div>{results.state === 'error' && <p role="alert">No se pudieron cargar las normas.</p>}
     {results.state === 'ready' && <>{results.data.content.length === 0 ? <div className="empty-state library-empty"><Speechmark size="md" /><p>Sin resultados.</p></div> : Object.entries(results.data.content.reduce<Record<string, typeof results.data.content>>((groups, s) => { (groups[s.documentType] ??= []).push(s); return groups }, {})).map(([type, standards], index) => <section className="library-group" key={type}><div className="library-group-head"><div className="library-group-title"><span className="library-group-number">{String(index + 1).padStart(2, '0')}</span><div><h3>{typeLabels[type] ?? type}</h3></div></div><span className="badge-chip">{standards?.length} documentos</span></div><div className="library-grid">{standards?.map(s => <Link key={s.id} className="library-card" to={`/biblioteca/${s.id}`}><div className="library-card-top"><span className="library-code">{s.code}</span><span className="access-pill">{s.accessType}</span></div><h4>{s.title}</h4><p>{s.family.name} · {s.edition}</p><span className="library-card-link">Abrir ficha →</span></Link>)}</div></section>)}</>}
