@@ -97,7 +97,7 @@ class StandardDetailApiTest {
                 .andExpect(jsonPath("$.title").value("Guía del Perfil Básico"))
                 .andExpect(jsonPath("$.edition").value("2011"))
                 .andExpect(jsonPath("$.documentType").value("GUIA"))
-                .andExpect(jsonPath("$.accessType").value("VERIFICAR"))
+                .andExpect(jsonPath("$.accessType").value("GRATUITO"))
                 .andExpect(jsonPath("$.sourceStatus").value("VERIFICADO"))
                 .andExpect(jsonPath("$.sourceVerifiedAt").value("2026-12-09T18:24:00Z"))
                 .andExpect(jsonPath("$.officialUrl").value("https://www.iso.org/standard/51153.html"))

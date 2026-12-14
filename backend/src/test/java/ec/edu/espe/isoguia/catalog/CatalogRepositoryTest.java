@@ -65,7 +65,7 @@ class CatalogRepositoryTest {
         assertEquals("29110-5-1-2", resumen.code());
         assertEquals("2011", resumen.edition());
         assertEquals(DocumentType.GUIA, resumen.documentType());
-        assertEquals(AccessType.VERIFICAR, resumen.accessType());
+        assertEquals(AccessType.GRATUITO, resumen.accessType());
         assertEquals(SourceStatus.VERIFICADO, resumen.sourceStatus());
         assertEquals(Instant.parse("2026-12-09T18:24:00Z"), resumen.sourceVerifiedAt());
         assertTrue(resumen.officialUrl().startsWith("https://www.iso.org/standard/"));

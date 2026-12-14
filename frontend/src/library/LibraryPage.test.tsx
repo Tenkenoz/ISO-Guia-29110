@@ -7,8 +7,8 @@ import { StandardPartPage } from './StandardPartPage'
 import { AuthContext } from '../auth/auth-context'
 
 const family = { id: 1, code: 'F', name: 'Familia real' }
-const one = { id: 1, code: 'A-1', title: 'Norma real', edition: '2024', documentType: 'STANDARD', accessType: 'FREE', sourceStatus: 'VERIFIED', family, active: true }
-const two = { ...one, id: 2, code: 'A-2', title: 'Otra norma' }
+const one = { id: 1, code: 'A-1', title: 'Norma real', edition: '2024', documentType: 'STANDARD', accessType: 'GRATUITO', sourceStatus: 'VERIFIED', family, active: true }
+const two = { ...one, id: 2, code: 'A-2', title: 'Otra norma', accessType: 'PAGO' }
 const map = { families: [{ family, standards: [one, two] }], relations: [{ fromStandardId: 1, toStandardId: 2, relationType: 'COMPLEMENTA' }] }
 const page = (content = [one], number = 0, totalPages = 2) => ({ content, page: number, size: 1, totalElements: totalPages, totalPages })
 function response(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } }) }
@@ -31,10 +31,26 @@ test('carga datos públicos reales, relaciones y páginas del servidor', async (
   renderLibrary()
   expect(await screen.findByRole('heading', { name: 'Familia real' })).toBeInTheDocument()
   const catalog = screen.getByRole('region', { name: 'Catálogo' })
-  expect(within(catalog).getByText('A-1')).toBeInTheDocument()
-  expect(screen.getByText(/COMPLEMENTA/)).toBeInTheDocument()
+  const primeraTarjeta = within(catalog).getByText('A-1').closest('a')!
+  expect(within(primeraTarjeta).getByText('GRATUITO').parentElement).toHaveClass('access-pill', 'access-gratuito')
+  expect(primeraTarjeta.querySelector('.access-pill-icon')).not.toBeNull()
+  const relaciones = screen.getByRole('region', { name: 'Relaciones entre normas' })
+  expect(within(relaciones).getByText('1 relación')).toBeInTheDocument()
+  expect(within(relaciones).queryByText('Complementa a')).not.toBeInTheDocument()
+  const selector = within(relaciones).getByLabelText('Norma')
+  await userEvent.selectOptions(selector, '1')
+  expect(within(relaciones).getByText('Complementa a')).toBeInTheDocument()
+  expect(within(relaciones).getByText('1 norma relacionada')).toBeInTheDocument()
+  expect(within(relaciones).getByRole('link', { name: 'A-2: Otra norma' })).toBeInTheDocument()
+  expect(within(relaciones).queryByRole('link', { name: 'A-1: Norma real' })).not.toBeInTheDocument()
+  await userEvent.selectOptions(selector, '2')
+  expect(within(relaciones).getByText('Complementada por')).toBeInTheDocument()
+  expect(within(relaciones).getByRole('link', { name: 'A-1: Norma real' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: /siguiente/i }))
   expect(await within(catalog).findByText('A-2')).toBeInTheDocument()
+  const segundaTarjeta = within(catalog).getByText('A-2').closest('a')!
+  expect(within(segundaTarjeta).getByText('PAGO').parentElement).toHaveClass('access-pill', 'access-pago')
+  expect(segundaTarjeta.querySelector('.access-pill-icon')).not.toBeNull()
   expect(fetcher.mock.calls.some(([url]) => String(url).includes('page=1'))).toBe(true)
 })
 
@@ -104,8 +120,11 @@ test('el mapa usa todos los resultados filtrados, no solo la página visible', a
   const region = screen.getByRole('region', { name: 'Mapa del catálogo' })
   await waitFor(() => expect(within(region).getByRole('link', { name: /Abrir A-3/ })).toBeInTheDocument())
   expect(within(region).queryByRole('link', { name: /Abrir A-1/ })).not.toBeInTheDocument()
-  expect(within(region).queryByText(/COMPLEMENTA/)).not.toBeInTheDocument()
+  expect(within(region).queryByText(/Complementa a/)).not.toBeInTheDocument()
+  expect(within(region).queryByText(/OTRA/)).not.toBeInTheDocument()
+  await userEvent.selectOptions(within(region).getByLabelText('Norma'), '2')
   expect(within(region).getByText(/OTRA/)).toBeInTheDocument()
+  expect(within(region).queryByText(/Complementa a/)).not.toBeInTheDocument()
 })
 
 
