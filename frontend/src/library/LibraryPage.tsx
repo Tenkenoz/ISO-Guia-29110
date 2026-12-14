@@ -12,19 +12,52 @@ type Load<T> = { state: 'loading' } | { state: 'error' } | { state: 'ready'; dat
 
 type MapRelation = CatalogMap['relations'][number]
 
-function RelacionNorma({ standard, id }: { standard: MapStandard | undefined; id: number }) {
-  if (!standard) return <span className="relation-node relation-node--unknown">ID {id}</span>
-  return (
-    <Link className="relation-node" to={`/biblioteca/${standard.id}`} aria-label={`${standard.code}: ${standard.title}`}>
-      <span className="relation-code">{standard.code}</span>
-      <span className="relation-title">{standard.title}</span>
-    </Link>
-  )
+const inverseRelationTypes: Record<string, string> = {
+  COMPLEMENTA: 'COMPLEMENTADA_POR',
+  SE_BASA_EN: 'BASE_DE',
+  GUIA_DE: 'GUIADA_POR',
+  AMPLIA: 'AMPLIADA_POR',
+  EVALUA: 'EVALUADA_POR',
+  CERTIFICA: 'CERTIFICADA_POR',
 }
 
 function RelacionesMapa({ relations, standards }: { relations: MapRelation[]; standards: MapStandard[] }) {
+  const [selectedId, setSelectedId] = useState('')
   if (relations.length === 0) return null
   const byId = new Map(standards.map((standard) => [standard.id, standard]))
+  const selectedKey = byId.has(Number(selectedId)) ? selectedId : ''
+  const selected = byId.get(Number(selectedKey))
+  const relacionadas = selected
+    ? relations.flatMap((relation) => {
+        if (relation.fromStandardId === selected.id) {
+          const other = byId.get(relation.toStandardId)
+          return other
+            ? [{
+                key: `${relation.fromStandardId}-${relation.toStandardId}-${relation.relationType}-out`,
+                label: etiqueta(relationTypeLabels, relation.relationType),
+                typeClass: relation.relationType.toLowerCase(),
+                other,
+              }]
+            : []
+        }
+        if (relation.toStandardId === selected.id) {
+          const other = byId.get(relation.fromStandardId)
+          return other
+            ? [{
+                key: `${relation.fromStandardId}-${relation.toStandardId}-${relation.relationType}-in`,
+                label: etiqueta(
+                  relationTypeLabels,
+                  inverseRelationTypes[relation.relationType] ?? relation.relationType,
+                ),
+                typeClass: relation.relationType.toLowerCase(),
+                other,
+              }]
+            : []
+        }
+        return []
+      })
+    : []
+
   return (
     <section className="library-relations" aria-labelledby="relations-title">
       <div className="library-relations-head">
@@ -34,21 +67,55 @@ function RelacionesMapa({ relations, standards }: { relations: MapRelation[]; st
         </div>
         <span className="badge-chip">{relations.length === 1 ? '1 relación' : `${relations.length} relaciones`}</span>
       </div>
-      <ul className="relations-grid">
-        {relations.map((relation, index) => (
-          <li
-            className="relation-card"
-            key={`${relation.fromStandardId}-${relation.toStandardId}-${relation.relationType}-${index}`}
+      <div className="relation-selector">
+        <label htmlFor="relation-standard">Norma</label>
+        <div className="relation-select-control">
+          <select
+            id="relation-standard"
+            value={selectedKey}
+            onChange={(event) => setSelectedId(event.target.value)}
           >
-            <RelacionNorma standard={byId.get(relation.fromStandardId)} id={relation.fromStandardId} />
-            <span className={`relation-badge relation-badge--${relation.relationType.toLowerCase()}`}>
-              <span>{etiqueta(relationTypeLabels, relation.relationType)}</span>
-              <span className="relation-arrow" aria-hidden="true">→</span>
-            </span>
-            <RelacionNorma standard={byId.get(relation.toStandardId)} id={relation.toStandardId} />
-          </li>
-        ))}
-      </ul>
+            <option value="">Selecciona una norma...</option>
+            {standards.map((standard) => (
+              <option key={standard.id} value={standard.id}>
+                {standard.code} · {standard.title}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {selected && (
+        <div className="relation-results" aria-live="polite">
+          <div className="relation-results-head">
+            <h4>Relaciones de {selected.code}</h4>
+            <span>{relacionadas.length === 1 ? '1 norma relacionada' : `${relacionadas.length} normas relacionadas`}</span>
+          </div>
+          {relacionadas.length === 0 ? (
+            <p className="relation-empty">Esta norma no tiene relaciones visibles en el mapa.</p>
+          ) : (
+            <ul className="relation-list">
+              {relacionadas.map((relacion) => (
+                <li className="relation-item" key={relacion.key}>
+                  <span className={`relation-badge relation-badge--${relacion.typeClass}`}>
+                    {relacion.label}
+                  </span>
+                  <Link
+                    className="relation-target"
+                    to={`/biblioteca/${relacion.other.id}`}
+                    aria-label={`${relacion.other.code}: ${relacion.other.title}`}
+                  >
+                    <span className="relation-target-copy">
+                      <span className="relation-code">{relacion.other.code}</span>
+                      <span className="relation-title">{relacion.other.title}</span>
+                    </span>
+                    <span className="relation-open" aria-hidden="true">Ver ficha →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </section>
   )
 }
