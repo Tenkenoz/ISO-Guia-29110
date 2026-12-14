@@ -7,8 +7,8 @@ import { StandardPartPage } from './StandardPartPage'
 import { AuthContext } from '../auth/auth-context'
 
 const family = { id: 1, code: 'F', name: 'Familia real' }
-const one = { id: 1, code: 'A-1', title: 'Norma real', edition: '2024', documentType: 'STANDARD', accessType: 'FREE', sourceStatus: 'VERIFIED', family, active: true }
-const two = { ...one, id: 2, code: 'A-2', title: 'Otra norma' }
+const one = { id: 1, code: 'A-1', title: 'Norma real', edition: '2024', documentType: 'STANDARD', accessType: 'GRATUITO', sourceStatus: 'VERIFIED', family, active: true }
+const two = { ...one, id: 2, code: 'A-2', title: 'Otra norma', accessType: 'PAGO' }
 const map = { families: [{ family, standards: [one, two] }], relations: [{ fromStandardId: 1, toStandardId: 2, relationType: 'COMPLEMENTA' }] }
 const page = (content = [one], number = 0, totalPages = 2) => ({ content, page: number, size: 1, totalElements: totalPages, totalPages })
 function response(data: unknown, status = 200) { return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } }) }
@@ -31,7 +31,9 @@ test('carga datos públicos reales, relaciones y páginas del servidor', async (
   renderLibrary()
   expect(await screen.findByRole('heading', { name: 'Familia real' })).toBeInTheDocument()
   const catalog = screen.getByRole('region', { name: 'Catálogo' })
-  expect(within(catalog).getByText('A-1')).toBeInTheDocument()
+  const primeraTarjeta = within(catalog).getByText('A-1').closest('a')!
+  expect(within(primeraTarjeta).getByText('GRATUITO').parentElement).toHaveClass('access-pill', 'access-gratuito')
+  expect(primeraTarjeta.querySelector('.access-pill-icon')).not.toBeNull()
   const relaciones = screen.getByRole('region', { name: 'Relaciones entre normas' })
   expect(within(relaciones).getByText('1 relación')).toBeInTheDocument()
   expect(within(relaciones).queryByText('Complementa a')).not.toBeInTheDocument()
@@ -46,6 +48,9 @@ test('carga datos públicos reales, relaciones y páginas del servidor', async (
   expect(within(relaciones).getByRole('link', { name: 'A-1: Norma real' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: /siguiente/i }))
   expect(await within(catalog).findByText('A-2')).toBeInTheDocument()
+  const segundaTarjeta = within(catalog).getByText('A-2').closest('a')!
+  expect(within(segundaTarjeta).getByText('PAGO').parentElement).toHaveClass('access-pill', 'access-pago')
+  expect(segundaTarjeta.querySelector('.access-pill-icon')).not.toBeNull()
   expect(fetcher.mock.calls.some(([url]) => String(url).includes('page=1'))).toBe(true)
 })
 

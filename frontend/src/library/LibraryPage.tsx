@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import isoLogo from '../assets/iso-logo.svg'
 import { SearchIcon } from '../components/FieldIcons'
 import { Speechmark } from '../components/Speechmark'
+import { AccessBadge } from './AccessBadge'
 import { etiqueta, relationTypeLabels } from './catalogLabels'
 import { publicGet, type CatalogMap, type Family, type MapStandard, type StandardPage } from './libraryApi'
 
@@ -35,7 +36,6 @@ function RelacionesMapa({ relations, standards }: { relations: MapRelation[]; st
             ? [{
                 key: `${relation.fromStandardId}-${relation.toStandardId}-${relation.relationType}-out`,
                 label: etiqueta(relationTypeLabels, relation.relationType),
-                typeClass: relation.relationType.toLowerCase(),
                 other,
               }]
             : []
@@ -49,7 +49,6 @@ function RelacionesMapa({ relations, standards }: { relations: MapRelation[]; st
                   relationTypeLabels,
                   inverseRelationTypes[relation.relationType] ?? relation.relationType,
                 ),
-                typeClass: relation.relationType.toLowerCase(),
                 other,
               }]
             : []
@@ -96,9 +95,7 @@ function RelacionesMapa({ relations, standards }: { relations: MapRelation[]; st
             <ul className="relation-list">
               {relacionadas.map((relacion) => (
                 <li className="relation-item" key={relacion.key}>
-                  <span className={`relation-badge relation-badge--${relacion.typeClass}`}>
-                    {relacion.label}
-                  </span>
+                  <span className="relation-badge">{relacion.label}</span>
                   <Link
                     className="relation-target"
                     to={`/biblioteca/${relacion.other.id}`}
@@ -197,7 +194,7 @@ export function LibraryPage() {
     <RelacionesMapa relations={relations} standards={all} /></section>
     <section id="catalogo" className="content-band library-catalog" aria-labelledby="catalog-title"><div className="section-head"><div><p className="eyebrow">Índice general</p><h2 className="display-lg" id="catalog-title">Catálogo</h2></div></div>
     <div aria-live="polite" aria-atomic="true">{results.state === 'loading' && <p>Cargando normas...</p>}{results.state === 'ready' && <p className="library-count">{results.data.totalElements} normas · Página {results.data.totalPages ? results.data.page + 1 : 0} de {results.data.totalPages}</p>}</div>{results.state === 'error' && <p role="alert">No se pudieron cargar las normas.</p>}
-    {results.state === 'ready' && <>{results.data.content.length === 0 ? <div className="empty-state library-empty"><Speechmark size="md" /><p>Sin resultados.</p></div> : Object.entries(results.data.content.reduce<Record<string, typeof results.data.content>>((groups, s) => { (groups[s.documentType] ??= []).push(s); return groups }, {})).map(([type, standards], index) => <section className="library-group" key={type}><div className="library-group-head"><div className="library-group-title"><span className="library-group-number">{String(index + 1).padStart(2, '0')}</span><div><h3>{typeLabels[type] ?? type}</h3></div></div><span className="badge-chip">{standards?.length} documentos</span></div><div className="library-grid">{standards?.map(s => <Link key={s.id} className="library-card" to={`/biblioteca/${s.id}`}><div className="library-card-top"><span className="library-code">{s.code}</span><span className="access-pill">{s.accessType}</span></div><h4>{s.title}</h4><p>{s.family.name} · {s.edition}</p><span className="library-card-link">Abrir ficha →</span></Link>)}</div></section>)}</>}
+    {results.state === 'ready' && <>{results.data.content.length === 0 ? <div className="empty-state library-empty"><Speechmark size="md" /><p>Sin resultados.</p></div> : Object.entries(results.data.content.reduce<Record<string, typeof results.data.content>>((groups, s) => { (groups[s.documentType] ??= []).push(s); return groups }, {})).map(([type, standards], index) => <section className="library-group" key={type}><div className="library-group-head"><div className="library-group-title"><span className="library-group-number">{String(index + 1).padStart(2, '0')}</span><div><h3>{typeLabels[type] ?? type}</h3></div></div><span className="badge-chip">{standards?.length} documentos</span></div><div className="library-grid">{standards?.map(s => <Link key={s.id} className="library-card" to={`/biblioteca/${s.id}`}><div className="library-card-top"><span className="library-code">{s.code}</span><AccessBadge accessType={s.accessType} /></div><h4>{s.title}</h4><p>{s.family.name} · {s.edition}</p><span className="library-card-link">Abrir ficha →</span></Link>)}</div></section>)}</>}
     {lastPage && <nav aria-label="Paginación"><button className="button button-outline-dark button-sm" aria-disabled={results.state !== 'ready' || page === 0} onClick={() => { if (results.state === 'ready' && page > 0) setPage(p => p - 1) }}>Anterior</button> <button className="button button-outline-dark button-sm" aria-disabled={results.state !== 'ready' || page + 1 >= lastPage.totalPages} onClick={() => { if (results.state === 'ready' && page + 1 < lastPage.totalPages) setPage(p => p + 1) }}>Siguiente</button></nav>}
     {(results.state === 'error' || map.state === 'error' || families.state === 'error' || (filtered && mapFilter.state === 'error')) && <button className="button button-outline-dark button-sm" onClick={() => setRetry(n => n + 1)}>Reintentar</button>}</section>
   </div>

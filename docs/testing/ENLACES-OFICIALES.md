@@ -69,7 +69,7 @@ Observaciones:
 - 29110-1-1 y 29110-5-3 necesitaron un segundo intento porque el sitio respondió 403 al primero;
   por eso el script reintenta antes de concluir.
 - 29110-5-1-1 y 29110-5-1-2 están retiradas en el catálogo ISO; se conservan por exigirlas la
-  Tabla 6 y su tipo de acceso es `VERIFICAR` (CAT-01 §5 y §6).
+  Tabla 6 y su tipo de acceso es `GRATUITO` por su distribución pública sin costo (CAT-01 §5 y §6).
 - Prueba negativa del script en la misma fecha: un enlace de otra norma se informó como
   `TITULO_DISTINTO` y una URL inexistente como `ROTO`, con código de salida 1.
 

@@ -9,6 +9,7 @@ Los tokens se declaran en `src/index.css`. Usar variables, no duplicar colores:
 | Token | Valor | Uso |
 | --- | --- | --- |
 | `--color-primary` | `#e60000` | Acciones principales y acentos |
+| `--color-success` | `#166534` | Indicador de acceso de pago (texto e icono verde) |
 | `--color-ink` | `#25282b` | Texto principal y superficies oscuras |
 | `--color-body` | `#626262` | Texto secundario en superficies claras |
 | `--color-mute` | `#666666` | Notas y placeholders en superficies claras |

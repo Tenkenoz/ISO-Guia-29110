@@ -13,7 +13,7 @@ const basica = {
   title: 'Guía del Perfil Básico',
   edition: '2011',
   documentType: 'GUIA',
-  accessType: 'VERIFICAR',
+  accessType: 'GRATUITO',
   sourceStatus: 'VERIFICADO',
   family,
   officialUrl: 'https://www.iso.org/standard/51153.html',
@@ -103,9 +103,10 @@ test('el botón oficial abre el sitio de forma segura y muestra el tipo de acces
   expect(enlace).toHaveAttribute('target', '_blank')
   expect(enlace).toHaveAttribute('rel', expect.stringContaining('noopener'))
   expect(enlace).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
-  expect(within(acceso).getByText('Acceso por verificar')).toBeInTheDocument()
+  expect(within(acceso).getByText('Acceso gratuito')).toBeInTheDocument()
   expect(within(acceso).getByText('Fuente verificada')).toBeInTheDocument()
   expect(within(acceso).getByText('09/12/2026 13:24')).toBeInTheDocument()
+  expect(within(acceso).queryByText('Se abre en una pestaña nueva, en el sitio oficial.')).not.toBeInTheDocument()
 })
 
 test('lista las normas relacionadas en ambos sentidos y navega a su ficha', async () => {
@@ -115,7 +116,12 @@ test('lista las normas relacionadas en ambos sentidos y navega a su ficha', asyn
   const relacionadas = await screen.findByRole('region', { name: 'Normas relacionadas' })
   expect(within(relacionadas).getByText(/Es guía de/)).toBeInTheDocument()
   expect(within(relacionadas).getByText(/Ampliada por/)).toBeInTheDocument()
-  expect(within(relacionadas).getByText('El Perfil Intermedio amplía el Básico.')).toBeInTheDocument()
+  const chipAmpliada = within(relacionadas).getByRole('link', { name: '29110-5-1-3: Guía del Perfil Intermedio' })
+  const tooltipId = chipAmpliada.getAttribute('aria-describedby')
+  expect(tooltipId).toBeTruthy()
+  const tooltip = within(relacionadas).getByRole('tooltip', { name: /El Perfil Intermedio amplía el Básico/ })
+  expect(tooltip).toHaveAttribute('id', tooltipId)
+  expect(tooltip).toHaveTextContent('Guía del Perfil Intermedio')
 
   await userEvent.click(within(relacionadas).getByRole('link', { name: '29110-4-1: Especificaciones de perfiles' }))
 

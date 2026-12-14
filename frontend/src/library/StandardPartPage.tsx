@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { formatFechaHora } from '../fechas'
 import { NoEncontradaPage } from '../pages/NoEncontradaPage'
+import { AccessBadge } from './AccessBadge'
 import {
   accessTypeHints,
   accessTypeLabels,
@@ -78,12 +79,9 @@ function AccesoOficial({ norma }: { norma: StandardDetail }) {
       </dl>
       {accessTypeHints[norma.accessType] && <p>{accessTypeHints[norma.accessType]}</p>}
       {enlace ? (
-        <>
-          <a className="button button-primary" href={enlace} target="_blank" rel="noopener noreferrer">
-            Abrir sitio oficial
-          </a>
-          <p className="library-source-note">Se abre en una pestaña nueva, en el sitio oficial.</p>
-        </>
+        <a className="button button-primary" href={enlace} target="_blank" rel="noopener noreferrer">
+          Abrir sitio oficial
+        </a>
       ) : (
         <p>Enlace oficial no disponible.</p>
       )}
@@ -99,18 +97,29 @@ function NormasRelacionadas({ norma }: { norma: StandardDetail }) {
       {relacionadas.length === 0 ? (
         <p>Sin normas relacionadas.</p>
       ) : (
-        <ul>
-          {relacionadas.map((relacion) => (
-            <li key={`${relacion.id}-${relacion.relationType}`}>
-              {etiqueta(relationTypeLabels, relacion.relationType)}{' '}
-              <Link to={`/biblioteca/${relacion.id}`} aria-label={`${relacion.code}: ${relacion.title}`}>
-                {relacion.code}
-              </Link>
-              {' · '}
-              {relacion.title}
-              {relacion.description && <p>{relacion.description}</p>}
-            </li>
-          ))}
+        <ul className="related-chip-list">
+          {relacionadas.map((relacion, index) => {
+            const tooltipId = `norma-relacionada-${relacion.id}-${index}`
+            return (
+              <li className="related-chip-item" key={`${relacion.id}-${relacion.relationType}`}>
+                <Link
+                  className="related-chip"
+                  to={`/biblioteca/${relacion.id}`}
+                  aria-label={`${relacion.code}: ${relacion.title}`}
+                  aria-describedby={tooltipId}
+                >
+                  <span className="related-chip-type">
+                    {etiqueta(relationTypeLabels, relacion.relationType)}
+                  </span>
+                  <span className="related-chip-code">{relacion.code}</span>
+                </Link>
+                <span className="related-chip-tooltip" id={tooltipId} role="tooltip">
+                  <strong>{relacion.title}</strong>
+                  {relacion.description && <span>{relacion.description}</span>}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       )}
     </section>
@@ -170,7 +179,7 @@ export function StandardPartPage() {
           <h1 className="display-lg">{norma.title}</h1>
           <div className="tag-row">
             <span className="badge-chip">Edición {norma.edition}</span>
-            <span className="access-pill">{etiqueta(accessTypeLabels, norma.accessType)}</span>
+            <AccessBadge accessType={norma.accessType} />
           </div>
         </div>
       </section>
