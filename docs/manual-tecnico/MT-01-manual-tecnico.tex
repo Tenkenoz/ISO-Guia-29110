@@ -189,17 +189,16 @@
 29110}\label{mt-01-manual-tuxe9cnico-iso-guuxeda-29110}}
 
 \begin{quote}
-Actualización local de integración final (\#17), 13/12/2026: sobre
-develop \passthrough{\nolinkurl{d40aaf9}} (Jonathan integrado), la
-candidata de Erick \passthrough{\nolinkurl{1b0b32f}} incorpora V10
-(membresía exacta de ítems al finalizar), lectura de acciones
-conservadas tras pasar a C/NA y descripción estructurada en XLSX.
-Verificación central: 120 pruebas backend con PostgreSQL/Testcontainers
-y 140 frontend; lint sin errores (advertencias), build correcto. Esta
-evidencia no sustituye la instalación en otro equipo físico de §15.2 ni
-la aprobación independiente y merge pendientes. Los registros de
-\passthrough{\nolinkurl{9e9a012}} y \passthrough{\nolinkurl{ede7d00}} se
-conservan abajo como bases históricas, no como el SHA final publicado.
+Estado vigente de integración, 13/12/2026: main
+\passthrough{\nolinkurl{b00a7b6}} ya publica V11 y la persistencia de
+evidencias en PostgreSQL. La ampliación
+\passthrough{\nolinkurl{9441b38}} se revisa en PR \#72: 78 ítems
+académicos en 14 partes, trece del ejemplo de Tabla 7 y cinco por otra
+parte; fixtures previos conservados inactivos. Verificación: 125 pruebas
+backend, 140 frontend y 36 comprobaciones PostgreSQL/HTTP/Chromium; 220
+muestras locales de rendimiento. No se transforma el diagnóstico local
+en laboratorio, ni este manual en una instalación externa. Los registros
+antiguos se conservan como históricos.
 \end{quote}
 
 \begin{longtable}[]{@{}
@@ -222,31 +221,29 @@ Autor & Carlos Caiza \\
 Revisores & Sebastián Lasso (primera versión, PR \#52); Erick Obando
 (actualización del Sprint 3) \\
 Sprint & 3 --- Integración funcional y entrega \\
-Rama & \nolinkurl{fix/erick-s3-integracion-final} (conserva autoría documental de Carlos) \\
+Rama & \passthrough{\nolinkurl{fix/erick-s3-integracion-final}}
+(conserva autoría documental de Carlos) \\
 Issue & \href{https://github.com/Tenkenoz/ISO-Guia-29110/issues/15}{\#15
 --- {[}S3 · 2/4{]} Carlos: fichas, enlaces, historial y manual técnico},
 que absorbió a \#27 \\
 Versión verificada (histórica) & \passthrough{\nolinkurl{develop}} en
 \passthrough{\nolinkurl{9e9a012}} para la ejecución de §15.1 \\
-Candidata de integración & \passthrough{\nolinkurl{1b0b32f}}, sobre
-develop \passthrough{\nolinkurl{d40aaf9}} (\#66 integrado) \\
+Ampliación en revisión & \passthrough{\nolinkurl{9441b38}}, PR \#72;
+base publicada main \passthrough{\nolinkurl{b00a7b6}} con V11 \\
 Fecha & 13 de diciembre de 2026 (actualización de alcance) \\
 Estado & Candidata pendiente de integración y aceptación final; falta la
 instalación en un equipo distinto (§15.2) \\
 \end{longtable}
 
 \begin{quote}
-\textbf{Alcance de esta versión.} Describe la candidata
-\passthrough{\nolinkurl{1b0b32f}} sobre develop
-\passthrough{\nolinkurl{d40aaf9}}, que ya integra evidencias, acciones y
-administración (V1--V9). La candidata incorpora V10, separa
-producto/evidencia y corrige historial, acciones y XLSX. IP-01 registra
-pruebas actuales con PostgreSQL y navegador; §15.1 conserva la medición
-histórica de \passthrough{\nolinkurl{9e9a012}}, no una instalación
-externa nueva. Los ítems demo son sintéticos y \textbf{no normativos}.
-Siguen pendientes revisión independiente, instalación en otro equipo
-(§15.2), validación humana, contenido normativo y despliegue/publicación
-finales.
+\textbf{Alcance de esta versión.} Base publicada main
+\passthrough{\nolinkurl{b00a7b6}} con V1--V11. Este manual documenta
+además la ampliación de checklists de \passthrough{\nolinkurl{9441b38}},
+PR \#72 en revisión: 78 ítems académicos con procedencia explícita.
+IP-01 registra 36 comprobaciones reales y §15.1 conserva una instalación
+histórica distinta. No se afirman integración de \#72, validación
+normativa completa, aceptación docente ni instalación externa que
+todavía no consten.
 \end{quote}
 
 \hypertarget{contenido}{%
@@ -767,8 +764,8 @@ instalación}\label{verificaciuxf3n-posterior-a-la-instalaciuxf3n}}
 
 Las comprobaciones V-01 a V-11 forman la lista de aceptación. §15.1
 conserva la ejecución histórica de \passthrough{\nolinkurl{9e9a012}}. La
-regresión actual de \passthrough{\nolinkurl{1b0b32f}} se registra en
-IP-01, con PostgreSQL real y35 comprobaciones HTTP/navegador; no
+regresión actual de \passthrough{\nolinkurl{9441b38}} se registra en
+IP-01, con PostgreSQL real y 36 comprobaciones HTTP/navegador; no
 sustituye una instalación externa ni afirma ejecutar todos los
 procedimientos de respaldo/restauración.
 
@@ -804,14 +801,12 @@ V-04 & Recarga de ruta SPA & Abrir \url{http://localhost:5173/historial}
 y \url{http://localhost:5173/administracion} y recargar & La aplicación
 carga; Nginx no devuelve 404 (la ruta administrativa exige rol
 \passthrough{\nolinkurl{ADMINISTRADOR}}) \\
-V-05 & Migraciones & Consulta 1 & En develop
-\passthrough{\nolinkurl{d40aaf9}}: V1--V9; en la candidata
-\passthrough{\nolinkurl{1b0b32f}}: V1--V10. Cuatro repetibles (cinco con
-el perfil \passthrough{\nolinkurl{demo}}), todas con
-\passthrough{\nolinkurl{success = t}} \\
-V-06 & Catálogo inicial & Consulta 2 & 1 familia, 14 normas y 19
-relaciones; con el perfil \passthrough{\nolinkurl{demo}}, además 1
-apartado y 4 ítems \\
+V-05 & Migraciones & Consulta 1 & Base y ampliación: V1--V11. Con la
+ampliación hay cinco repetibles (seis con perfil demo), todas con
+success = t; el dataset nuevo es R\_\_04 \\
+V-06 & Catálogo inicial & Consulta 2 & 1 familia, 14 normas, 19
+relaciones y 78 ítems académicos activos de R\_\_04; fixtures demo
+conservados inactivos \\
 V-07 & Inicio de sesión & Ingresar con una cuenta (§9) & Se muestra el
 panel; recargar la página conserva la sesión \\
 V-08 & Persistencia & Crear una organización,
@@ -821,11 +816,11 @@ registrada \\
 V-09 & Biblioteca y fichas & Abrir \textbf{Biblioteca} y la ficha de
 29110-5-1-2 & 14 normas; la ficha muestra el enlace al sitio oficial y
 las normas relacionadas \\
-V-10 & Evaluación (perfil \passthrough{\nolinkurl{demo}}) & Como
-evaluador, crear una organización y, en \textbf{Listas de verificación},
-una evaluación de 29110-5-1-2; responder los 4 ítems y finalizarla &
-Queda finalizada y en solo lectura; aparece en \textbf{Historial} y en
-\textbf{Tablero y reportes} \\
+V-10 & Evaluación académica & Como evaluador, crear una organización y,
+en \textbf{Listas de verificación}, una evaluación de 29110-5-1-2;
+responder los 13 ítems académicos y finalizarla & Queda finalizada y en
+solo lectura; aparece en \textbf{Historial} y en \textbf{Tablero y
+reportes} \\
 V-11 & Reportes & En \textbf{Tablero y reportes}, como administrador o
 evaluador, «Descargar PDF» y «Descargar XLSX» & Ambos archivos se
 descargan y se abren \\
@@ -910,8 +905,13 @@ develop \passthrough{\nolinkurl{d40aaf9}} mediante \#66 \\
 \passthrough{\nolinkurl{V10\_\_membresia\_congelada\_evaluacion.sql}} &
 Versionada & Miembros exactos del checklist de cada cierre; relleno
 histórico solo si todas las respuestas y sus conteos coinciden con el
-resultado congelado & \#17; checkout final probado, pendiente de
-revisión/merge \\
+resultado congelado & \#17; integrado mediante \#68/\#69 \\
+\passthrough{\nolinkurl{V11\_\_evidencia\_persistente\_en\_base.sql}} &
+Versionada & Contenido BYTEA de archivos, persistencia database para
+hosting & PR \#70/\#71 integrado en main b00a7b6 \\
+\passthrough{\nolinkurl{R\_\_04\_checklists\_normativos.sql}} &
+Repetible & 78 ítems académicos en 14 partes; no autovalida fuentes ni
+reactiva bajas & PR \#72 en revisión \\
 \passthrough{\nolinkurl{R\_\_01\_familia\_iso29110.sql}} & Repetible &
 Familia ISO/IEC 29110 & \#11, \#15 \\
 \passthrough{\nolinkurl{R\_\_02\_catalogo\_iso29110.sql}} & Repetible &
@@ -949,11 +949,25 @@ Reglas de mantenimiento:
   \passthrough{\nolinkurl{DEMO\_NO\_NORMATIVO}}; la validación humana
   del contenido sigue pendiente (\#20).
 \item
-  Develop \passthrough{\nolinkurl{d40aaf9}} cierra en V9. La candidata
-  \passthrough{\nolinkurl{1b0b32f}} incluye
-  \passthrough{\nolinkurl{V10\_\_membresia\_congelada\_evaluacion.sql}},
-  probada con PostgreSQL y pendiente de revisión/integración.
+  Main \passthrough{\nolinkurl{b00a7b6}} incluye V1--V11. V11 añade
+  contenido BYTEA para evidencia en modo database. La ampliación de
+  datos R\_\_04 se revisa en \#72; no es una nueva migración versionada
+  ni está desplegada por existir este documento.
 \end{itemize}
+
+\hypertarget{persistencia-v11-para-hosting-gratuito}{%
+\subsubsection{Persistencia V11 para hosting
+gratuito}\label{persistencia-v11-para-hosting-gratuito}}
+
+Configurar \passthrough{\nolinkurl{EVIDENCE\_STORAGE\_MODE=database}}
+almacena los bytes de nuevos archivos en
+\passthrough{\nolinkurl{evidencia.contenido}}; el modo local por defecto
+sigue siendo filesystem. Mantener las credenciales de BD fuera de Git.
+Antes de cambiar de modo en una base existente, respaldar archivos/BD y
+comprobar la descarga de los archivos previos: V11 no importa
+automáticamente archivos antiguos al BYTEA. El despliegue gratuito usa
+PostgreSQL/Supabase para sobrevivir al filesystem efímero del
+contenedor.
 
 \hypertarget{semillas}{%
 \subsubsection{8.2 Semillas}\label{semillas}}
@@ -965,7 +979,7 @@ Reglas de mantenimiento:
 \begin{minipage}[b]{\linewidth}\raggedright
 Semilla
 \end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
-Estado en la candidata \passthrough{\nolinkurl{1b0b32f}}
+Estado en la ampliación \passthrough{\nolinkurl{9441b38}}
 \end{minipage} \\
 \midrule\noalign{}
 \endhead
@@ -973,12 +987,11 @@ Estado en la candidata \passthrough{\nolinkurl{1b0b32f}}
 \endlastfoot
 Familia y catálogo de normas & Cargados automáticamente: 1 familia, 14
 normas con su ficha y 19 relaciones. \\
-Apartados e ítems de verificación & Sin datos normativos (el checklist
-completo es \#20). Con
-\passthrough{\nolinkurl{SPRING\_PROFILES\_ACTIVE=demo}} se cargan 1
-apartado y 4 ítems sintéticos \textbf{no normativos} de 29110-5-1-2,
-suficientes para probar evaluación, métricas, reportes e historial. No
-sirven para evaluar conformidad. \\
+Apartados e ítems de verificación & Ampliación PR \#72: 78 ítems
+académicos para 14 partes (13 del ejemplo del Perfil Básico y cinco por
+otra parte). Se cargan sin perfil demo, con fuentes y revisión
+pendiente; no equivalen al texto íntegro ISO. Los fixtures previos se
+conservan inactivos. \\
 Evidencias y acciones de mejora & Sin datos iniciales; se crean desde la
 aplicación con las tablas de V6 y V7. \\
 Usuarios & Ninguno por migración; ver §9. \\

@@ -1,180 +1,374 @@
 {
-  "slide_size": "16:9",
+  "title": "ISO-Guía 29110 — preparación de exposición y guía de estudio",
+  "code_sha": "9441b38a0028a079f1fe354786657dc1a2b1f2ff",
+  "date": "13 de diciembre de 2026",
+  "scope": "Base publicada main b00a7b6 con V11; ampliación académica de 78 ítems probada localmente, PR72 en revisión. El material no acredita despliegue de esa ampliación, laboratorio ni aceptación docente.",
   "slides": [
     {
-      "layout": "title_content",
+      "n": 1,
       "title": "ISO-Guía 29110",
+      "subtitle": "Una guía digital para consultar y autoevaluar",
+      "speaker": "Erick",
+      "seconds": 20,
       "bullets": [
-        "Candidata de integración final · Grupo 1",
-        "Biblioteca → evaluación → evidencias → resultados",
+        "Biblioteca de normas y evaluación trazable",
         "Erick Obando · Carlos Caiza · Sebastián Lasso · Jonathan Jaguaco",
-        "Datos de demostración sintéticos; no certificación ISO"
+        "Autoevaluación académica: no certificación ISO"
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 30 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true
-    },
-    {
-      "layout": "title_content",
-      "title": "Arquitectura y persistencia",
-      "bullets": [
-        "Carlos · 60 s",
-        "React/TypeScript + Spring Boot/Java 21 + PostgreSQL 16",
-        "Nginx sin privilegios; API del mismo origen",
-        "Migraciones Flyway y archivos fuera del web root"
-      ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 60 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true
-    },
-    {
-      "layout": "title_content",
-      "title": "Biblioteca y ficha",
-      "bullets": [
+      "layout": "cover",
+      "source": "Guía docente, §2; EDT-01",
+      "link": "repo",
+      "dialogue": [
         {
-          "text": "Jonathan 30 s · Carlos 60 s",
-          "size": 18
-        },
-        {
-          "text": "Catálogo de 14 partes y relaciones",
-          "size": 18
-        },
-        {
-          "text": "Ficha, fuente y condición de acceso",
-          "size": 18
-        },
-        {
-          "text": "Enlaces ISO: separar HTTP 403 de corroboración indexada",
-          "size": 18
+          "speaker": "Erick · 20 s",
+          "text": "Buenos días. Somos Erick, Carlos, Sebastián y Jonathan. ISO-Guía 29110 permite consultar normas y registrar una autoevaluación con evidencias, resultados y acciones de mejora. Mostraremos cómo funciona y cómo comprobamos su comportamiento.",
+          "seconds": 20
         }
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 90 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true,
-      "images": [
-        {
-          "path": "docs/manual-usuario/capturas/ficha.png",
-          "left": 8.4,
-          "top": 1.7,
-          "width": 4.1,
-          "height": 4.3
-        }
-      ]
+      "actions": [
+        "Mostrar la portada; no abrir todavía el navegador."
+      ],
+      "transition": "Continúa Jonathan."
     },
     {
-      "layout": "title_content",
-      "title": "Evaluar y conservar evidencia",
+      "n": 2,
+      "title": "Problema, usuarios y alcance",
+      "subtitle": "¿Qué necesidad resolvemos y hasta dónde llegamos?",
+      "speaker": "Jonathan",
+      "seconds": 40,
       "bullets": [
+        "Problema: consulta y evaluación dispersas, sin trazabilidad común",
+        "Usuarios: administrador, evaluador y consultor",
+        "Alcance: biblioteca → evaluación → evidencias → resultados",
+        "Carga ampliada probada:14 fichas y 78 ítems académicos trazables"
+      ],
+      "layout": "cards",
+      "source": "Guía docente, §§1–4.1; REQ-01; manual de usuario §10",
+      "link": "requirements",
+      "dialogue": [
         {
-          "text": "Sebastián · 150 s",
-          "size": 18
-        },
-        {
-          "text": "C/P/NC/NA, observación y responsable",
-          "size": 18
-        },
-        {
-          "text": "Archivo UTF8 y enlace por API real",
-          "size": 18
-        },
-        {
-          "text": "Acción estructurada, historial y conservación tras C/NA",
-          "size": 18
+          "speaker": "Jonathan · 40 s",
+          "text": "El problema es organizar la información de las normas y relacionarla con una evaluación verificable. La aplicación permite consultar fichas, registrar respuestas, conservar evidencias y revisar resultados. Separamos tres roles: quien mantiene el contenido, quien evalúa y quien consulta. Tenemos catorce fichas y una carga ampliada de setenta y ocho ítems académicos, con fuente y estado de revisión. No equivale al texto íntegro de las normas.",
+          "seconds": 40
         }
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 150 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true,
-      "images": [
-        {
-          "path": "docs/manual-usuario/capturas/evidencia-accion.png",
-          "left": 8.4,
-          "top": 1.7,
-          "width": 4.1,
-          "height": 4.3
-        }
-      ]
+      "actions": [
+        "Señalar problema, usuarios y alcance; no prometer certificación ni listas completas."
+      ],
+      "transition": "Continúa Carlos."
     },
     {
-      "layout": "title_content",
-      "title": "Métricas, tablero y reportes",
+      "n": 3,
+      "title": "Requisitos que se convierten en módulos",
+      "subtitle": "Trazabilidad: requisito → función → prueba",
+      "speaker": "Carlos",
+      "seconds": 40,
       "bullets": [
+        "M1–M3: biblioteca, ficha y acceso oficial · RF-01–04",
+        "M4: checklist, respuestas y evidencias · RF-06–08",
+        "M5–M6: organizaciones, métricas, historial y reportes",
+        "M7: administración por rol · RF-15",
+        "Calidad: persistencia, seguridad, usabilidad y portabilidad"
+      ],
+      "layout": "modules",
+      "source": "Guía docente, tablas 1–3 y 10; REQ-01",
+      "link": "requirements",
+      "dialogue": [
         {
-          "text": "Erick · 120 s",
-          "size": 18
-        },
-        {
-          "text": "((C + 0,5P) / (T − NA)) × 100",
-          "size": 18
-        },
-        {
-          "text": "Todos NA: porcentaje nulo, no cero",
-          "size": 18
-        },
-        {
-          "text": "PDF/XLSX leídos con parsers independientes",
-          "size": 18
+          "speaker": "Carlos · 40 s",
+          "text": "Tomamos los requisitos de la guía y los organizamos en módulos. Biblioteca, fichas y acceso oficial cubren la consulta. Las listas guardan respuestas y evidencias. El tablero calcula indicadores, muestra brechas e historial, y genera reportes. Administración mantiene contenido y usuarios. Además, verificamos permisos y persistencia. La ampliación cubre catorce partes con datos trazables. Se midió rendimiento local; la medición del laboratorio es una comprobación distinta.",
+          "seconds": 40
         }
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 120 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true,
-      "images": [
+      "actions": [
+        "Mostrar las familias de requisitos, no leer los quince uno por uno."
+      ],
+      "transition": "Continúa Carlos."
+    },
+    {
+      "n": 4,
+      "title": "Arquitectura de la solución",
+      "subtitle": "Cómo viaja una solicitud desde la pantalla hasta los datos",
+      "speaker": "Carlos",
+      "seconds": 50,
+      "bullets": [
+        "React + TypeScript: interacción y navegación",
+        "Spring Boot + Java 21: API, reglas y autorización",
+        "PostgreSQL + Flyway: datos e integridad",
+        "V11: archivos en PostgreSQL para no depender del disco efímero"
+      ],
+      "layout": "diagram",
+      "diagram": "01_arquitectura",
+      "source": "Guía docente, §§4.6 y 4.8; pom.xml; package.json; SecurityConfig",
+      "link": "technical",
+      "dialogue": [
         {
-          "path": "docs/manual-usuario/capturas/tablero.png",
-          "left": 8.4,
-          "top": 1.7,
-          "width": 4.1,
-          "height": 4.3
+          "speaker": "Carlos · 50 s",
+        "text": "La solicitud comienza en la interfaz React, llega a la API Spring Boot y solo después de validar identidad, permisos y reglas se guarda en PostgreSQL. Flyway controla las migraciones y V11 conserva los bytes de las evidencias para no depender del disco efímero. Al guardar Parcial, el recorrido completo vuelve con una respuesta autorizada.",
+          "seconds": 50
         }
-      ]
+      ],
+      "actions": [
+    "Recorrer las tres capas: presentación, aplicación y datos.",
+    "Señalar las flechas HTTP/JSON, SQL, reglas y persistencia.",
+    "Explicar V11 y el ejemplo de guardar Parcial; la descarga conserva autorización."
+      ],
+      "transition": "Continúa Erick."
     },
     {
-      "layout": "title_content",
-      "title": "Historial y reapertura",
+      "n": 5,
+      "title": "Modelo de datos y relaciones",
+      "subtitle": "El catálogo normativo se conecta con la evaluación y sus evidencias",
+      "speaker": "Carlos",
+      "seconds": 45,
       "bullets": [
-        "Carlos · 60 s",
-        "Finalización congela conteos y resultado",
-        "V10 guarda los ítems exactos del cierre",
-        "Reapertura/refinalización no resucita respuestas excluidas"
+        "Familia → Norma → Apartado → Ítem",
+        "Organización → Evaluación → Respuesta",
+        "Usuario asignado como evaluador de la evaluación",
+        "Respuesta → Evidencia (0..N) y Acción de mejora (0..1)"
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 60 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true
+      "layout": "diagram",
+      "diagram": "02_modelo_datos",
+      "source": "DIS-01; REQ-01; esquema Flyway y entidades de evaluación",
+      "link": "technical",
+      "dialogue": [
+        {
+          "speaker": "Carlos · 45 s",
+          "text": "Este diagrama explica cómo se relacionan los datos. La familia agrupa las normas; cada norma se divide en apartados e ítems verificables. Una organización puede tener varias evaluaciones y cada evaluación conserva sus respuestas. El usuario queda registrado como evaluador. Una respuesta puede tener varias evidencias y como máximo una acción de mejora, manteniendo el historial. Por eso el sistema puede mostrar no solo un porcentaje, sino también qué se respondió, con qué evidencia y qué se debe mejorar.",
+          "seconds": 45
+        }
+      ],
+      "actions": [
+        "Seguir primero la cadena normativa superior.",
+        "Continuar por organización, evaluación y respuesta.",
+        "Cerrar señalando las cardinalidades 0..N y 0..1 de evidencias y acciones."
+      ],
+      "transition": "Continúa Erick con la organización del equipo."
     },
     {
-      "layout": "title_content",
-      "title": "Administración y seguridad",
+      "n": 6,
+      "title": "Plan de trabajo y responsabilidades",
+      "subtitle": "Responsabilidades y revisión cruzada",
+      "speaker": "Erick",
+      "seconds": 35,
       "bullets": [
-        "Jonathan · 60 s",
-        "CRUD, roles y auditoría real en servidor",
-        "401/403 y propietario; consultor sin exportación",
-        "Cinco pestañas comprobadas a 390 px"
+        "Erick: coordinación, organizaciones, métricas e integración",
+        "Carlos: requisitos, datos, fichas, historial y manual técnico",
+        "Sebastián: evaluación, evidencias, acciones y manual de usuario",
+        "Jonathan: biblioteca, interfaz, administración, accesibilidad y CI",
+        "Issue → rama → pruebas → PR → revisión → integración"
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 60 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true
+      "layout": "team",
+      "source": "PP-01 (responsabilidades); EDT-01 (cliente académico); ARQ-01 y DIS-01; aportes en Git. Correspondencia de roles según trabajo documentado.",
+      "link": "history",
+      "dialogue": [
+        {
+          "speaker": "Erick · 35 s",
+          "text": "Aquí vinculamos los roles con nuestros aportes. Yo, Erick, asumí gestión, liderazgo técnico y programación: GP, LT y PR. Carlos trabajó análisis, diseño y programación: AN, DIS y PR. Jonathan, diseño y programación: DIS y PR. Sebastián, programación y pruebas: PR. Los cuatro formamos el equipo de trabajo, ET. EDT-01 identifica al docente y al Grupo 1 como cliente académico, CL. El plan organiza tres sprints con revisión de cambios.",
+          "seconds": 35
+        }
+      ],
+      "actions": [
+        "Mostrar las siglas junto al nombre de cada integrante.",
+        "Explicar la correspondencia entre roles y aportes documentados, sin presentarla como una designación formal adicional.",
+        "Señalar ET para los cuatro y CL para el cliente académico indicado en EDT-01.",
+        "Los roles del proyecto son distintos de Administrador, Evaluador y Consultor en la aplicación."
+      ],
+      "transition": "Desde aquí pasamos al navegador para demostrar el flujo."
     },
     {
-      "layout": "title_content",
-      "title": "Verificación y cierre pendiente",
+      "n": 7,
+      "title": "Demostración: de la organización al resultado",
+      "subtitle": "ABRIR SISTEMA · misma organización durante todo el recorrido",
+      "speaker": "Jonathan → Carlos → Sebastián → Erick",
+      "seconds": 190,
       "bullets": [
-        "Erick · 30 s",
-        "120 pruebas backend · 140 frontend",
-        "35 comprobaciones integradas + capturas reales",
-        "Pendientes: fuentes normativas, validación externa, revisión/publicación"
+        "Biblioteca y ficha → organización → evaluación",
+        "Respuesta C/P/NC/NA → evidencia → acción de mejora",
+        "Tablero y brechas → cierre e historial",
+        "Sesión de Evaluador; respuestas sintéticas sobre ítems académicos"
       ],
-      "background": "F7F8FA",
-      "notes": "Guion propuesto, no ensayo ejecutado. Tiempo: 30 segundos. Mostrar funcionalidad real; no afirmar aceptación de pendientes.",
-      "footer": "ISO-Guía 29110 · candidata técnica · 13/12/2026",
-      "slide_number": true
+      "layout": "flow",
+      "diagram": "04_flujo_evaluador",
+      "source": "Guía docente M1–M5; manual de usuario; servicios de evaluación y métricas",
+      "link": "system",
+      "dialogue": [
+        {
+          "speaker": "Jonathan · 30 s",
+          "text": "Buscamos la guía del Perfil Básico y abrimos su ficha. Aquí se consulta el propósito de la norma y su enlace oficial. La captura sirve como respaldo; durante la demostración recorreremos la aplicación. Las fichas no garantizan que todos los checklists estén completos.",
+          "seconds": 30
+        },
+        {
+          "speaker": "Carlos · 30 s",
+          "text": "Seleccionamos la organización ficticia que usaremos en toda la demo. Registramos su tamaño y perfil objetivo. Iniciamos la evaluación de esta norma porque tiene trece ítems académicos de Tabla 7 disponibles en la ampliación probada. Si una norma no tiene ítems activos, el servidor rechaza el inicio de una evaluación.",
+          "seconds": 30
+        },
+        {
+          "speaker": "Sebastián · 75 s",
+          "text": "Usamos trece respuestas:un Cumple, un Parcial, un No cumple y diez No aplica. Dejamos la lista preparada y guardamos un cambio en vivo. Cada respuesta queda asociada al usuario autenticado. En una respuesta guardada adjuntamos este archivo sintético y comprobamos que aparece. Para el ítem Parcial registramos el hallazgo y una acción de mejora con prioridad y estado. La evidencia respalda la valoración; la acción describe qué vamos a mejorar. Al finalizar, el sistema bloquea la edición. Los datos de este ejemplo son de ensayo y no acreditan cumplimiento normativo real.",
+          "seconds": 75
+        },
+        {
+          "speaker": "Erick · 25 s",
+          "text": "El tablero calcula el porcentaje con los datos guardados. Cumple aporta uno, Parcial aporta medio y No aplica sale del denominador. Con diez No aplica quedan tres ítems aplicables y obtenemos cincuenta por ciento. Las respuestas Parcial y No cumple forman las brechas.",
+          "seconds": 25
+        },
+        {
+          "speaker": "Carlos · 30 s",
+          "text": "Mostramos una evaluación cerrada que preparamos para el ensayo. El cierre conserva el resultado y los ítems que participaron. El historial permite consultar y comparar evaluaciones. Para corregir un cierre se requiere una reapertura autorizada con motivo, y el sistema registra esa operación.",
+          "seconds": 30
+        }
+      ],
+      "actions": [
+        "Antes de exponer, verificar que la instancia contiene la ampliación del PR72; no afirmar que Render ya la tiene mientras no se integre y redespliegue.",
+        "Antes de empezar: iniciar sesión como evaluador y preparar la organización y los campos largos, sin declarar que la demo ya ocurrió.",
+        "Jonathan abre Biblioteca y ficha; Carlos selecciona organización; Sebastián trabaja en la misma evaluación.",
+        "Preparar trece respuestas:1 C,1 P,1 NC y10 NA; cargar un TXT o PDF sintético y guardar una acción en P.",
+        "Erick abre Tablero y reportes, selecciona la misma organización y muestra 50 % y las brechas.",
+        "Carlos muestra un cierre/historial preparado; no perder tiempo creando una segunda evaluación completa en vivo."
+      ],
+      "transition": "Seguimos en el navegador para exportar y mostrar administración."
+    },
+    {
+      "n": 8,
+      "title": "Demostración: reportes, CRUD y permisos",
+      "subtitle": "FIN DE LA DEMO · luego volvemos a las diapositivas",
+      "speaker": "Erick → Jonathan",
+      "seconds": 130,
+      "bullets": [
+        "Evaluador: exportar y abrir PDF / XLSX",
+        "Administrador: crear → consultar → editar → desactivar usuario de prueba",
+        "Consultor: consultar tablero e historial, sin exportar ni administrar",
+        "Tres sesiones separadas; nunca proyectar contraseñas"
+      ],
+      "layout": "roles",
+      "source": "RF-13 y RF-15; permisos.ts; SecurityConfig; manual administrador",
+      "link": "admin",
+      "dialogue": [
+        {
+          "speaker": "Erick · 50 s",
+          "text": "Exportamos la evaluación en PDF y Excel y abrimos ambos archivos. Comparamos la organización, el porcentaje, las respuestas, la evidencia y la descripción de la acción con el tablero. El servidor genera los documentos desde los datos persistidos. El evaluador exporta sus propias evaluaciones, el administrador tiene permisos más amplios y el consultor no puede exportar. Esta comprobación permite detectar diferencias entre lo que vemos en pantalla y lo que entregamos.",
+          "seconds": 50
+        },
+        {
+          "speaker": "Jonathan · 55 s",
+          "text": "En otra sesión entramos como administrador. Creamos una cuenta temporal, consultamos su registro, editamos el nombre y la desactivamos. La baja conserva el historial. Este módulo también mantiene normas e ítems. El servidor verifica los permisos en cada operación; ocultar un botón no basta para proteger una función. Para la demo usamos una cuenta de prueba y conservamos activa la cuenta administradora.",
+          "seconds": 55
+        },
+        {
+          "speaker": "Jonathan · 25 s",
+          "text": "Ahora mostramos el consultor: puede revisar biblioteca, tablero e historial, pero no responder, exportar ni administrar. Un estudiante que únicamente revisa puede usar este rol. Si necesita responder el checklist, debe tener una cuenta Evaluador. Regresamos a las diapositivas.",
+          "seconds": 25
+        }
+      ],
+      "actions": [
+        "Abrir PDF y XLSX, no limitarse a pulsar Descargar.",
+        "Mantener perfiles de navegador separados para Evaluador, Administrador y Consultor; no compartir cookies entre pestañas del mismo perfil.",
+        "Preparar formulario de cuenta ficticia antes del turno; introducir la clave fuera de la proyección.",
+        "Mostrar creación, fila consultada, edición y desactivación del registro temporal, no de una cuenta real.",
+        "Comprobar ausencia de controles del consultor; una prueba HTTP de 403 queda en evidencia de respaldo."
+      ],
+      "transition": "Volvemos a diapositivas: ahora mostramos las pruebas y evidencias."
+    },
+    {
+      "n": 9,
+      "title": "Pruebas y defectos corregidos",
+      "subtitle": "Resultados medidos; no porcentajes de cobertura inventados",
+      "speaker": "Sebastián",
+      "seconds": 55,
+      "bullets": [
+        "125 pruebas backend · 140 frontend",
+        "36 comprobaciones HTTP + PostgreSQL + Chromium",
+        "CI: backend, frontend, contratos y seguridad aprobados",
+        "Regresiones: historial tras desactivar ítems y descripción de acción en XLSX"
+      ],
+      "layout": "metrics",
+      "source": "IP-01; acceptance.json; XML Surefire; CI 49109051500",
+      "link": "ci",
+      "dialogue": [
+        {
+          "speaker": "Sebastián · 55 s",
+          "text": "La ejecución registrada aprobó 125 pruebas backend, 140 frontend y 36 comprobaciones integradas. Explicamos dos defectos. Primero, Excel omitía la descripción de la acción: se incorporó el campo estructurado y la prueba abre el XLSX para comprobar el texto. Segundo, una respuesta excluida podía reaparecer en un informe tras reabrir y cerrar: guardamos los ítems que realmente participaron en el cierre. Las pruebas cubren la exclusión y una segunda desactivación. Tenemos los enlaces al informe y al CI, y una ficha con el antes, la corrección y la prueba. Esto no significa cobertura total; faltan validaciones externas.",
+          "seconds": 55
+        }
+      ],
+      "actions": [
+        "Mostrar las cifras registradas y los dos defectos resumidos en pantalla.",
+        "Explicar antes, corrección y prueba de cada defecto.",
+        "Si preguntan, abrir 06-dos-defectos-antes-correccion-prueba.html. Mantener los botones al informe y al CI, sin abrir todos los logs."
+      ],
+      "transition": "Sebastián conecta las pruebas con las evidencias GP/IS."
+    },
+    {
+      "n": 10,
+      "title": "Perfil Básico aplicado al propio proyecto",
+      "subtitle": "La herramienta se desarrolla con evidencias de gestión e implementación",
+      "speaker": "Sebastián",
+      "seconds": 20,
+      "bullets": [
+        "GP: enunciado, plan, seguimiento, riesgos y cambios",
+        "IS: requisitos → diseño → código → pruebas → entrega",
+        "Trazabilidad: requisito → issue / PR → prueba → evidencia",
+        "Acta de entrega preparada y evidencias organizadas"
+      ],
+      "layout": "process",
+      "source": "Guía docente, tablas 7–9; EDT-01; PP-01; REQ-01; AV-02; IP-01",
+      "link": "evidence",
+      "dialogue": [
+        {
+          "speaker": "Sebastián · 20 s",
+          "text": "Aquí están las evidencias: el enunciado define el alcance; el plan reparte el trabajo; requisitos y arquitectura guían la construcción; IP-01 registra las pruebas. El acta de entrega organiza la documentación y cada archivo respalda una actividad del proyecto.",
+          "seconds": 20
+        }
+      ],
+      "actions": [
+        "Señalar los seis documentos y su contenido resumido visible en la diapositiva.",
+        "Relacionar EDT y PP con gestión, y REQ, ARQ e IP con implementación.",
+        "Aclarar que ACT-ACE está preparada, sin aceptación real. Abrir documentos solo para ampliar."
+      ],
+      "transition": "Erick presenta las conclusiones."
+    },
+    {
+      "n": 11,
+  "title": "Cierre del proyecto",
+  "subtitle": "Conclusiones · recomendaciones · trabajos futuros",
+  "speaker": "Erick · Carlos · Jonathan · Sebastián",
+  "seconds": 60,
+      "bullets": [
+    "Conclusión: resolvimos la consulta, evaluación, evidencia y reporte en un mismo flujo",
+    "Conclusión: la arquitectura separa interfaz, reglas y datos; el trabajo queda documentado",
+    "Recomendaciones: revisar evidencias con el docente, ejecutar RNF04 en laboratorio y mantener la validación normativa controlada",
+    "Trabajos futuros: integrar otras normas ISO, ampliar analíticas, mejorar rendimiento y sumar familias con alcance aprobado"
+      ],
+      "layout": "closing",
+  "source": "Tabla 9; §10 de la guía; checklist de entrega; main b00a7b6; PR72 en revisión",
+      "link": "delivery",
+      "dialogue": [
+        {
+      "speaker": "Erick · 15 s",
+      "text": "Como conclusión, resolvimos en un mismo flujo la consulta de la guía, la evaluación de una organización, el registro de evidencias y la generación de reportes. La aplicación queda funcional y documentada.",
+      "seconds": 15
+    },
+    {
+      "speaker": "Carlos · 15 s",
+      "text": "Nuestra primera recomendación es revisar las fuentes y evidencias con el docente y mantener PENDIENTE_VALIDACION hasta esa revisión. También conviene ejecutar RNF04 en el equipo de laboratorio identificado.",
+      "seconds": 15
+    },
+    {
+      "speaker": "Jonathan · 15 s",
+      "text": "Como cierre técnico, recomendamos revisar el CI, aceptar el PR72 y volver a desplegar. Así la versión que se muestre será la misma que quedó revisada y respaldada por las pruebas.",
+      "seconds": 15
+    },
+    {
+      "speaker": "Sebastián · 15 s",
+      "text": "Como trabajos futuros proponemos integrar otras normas ISO cuando se apruebe el alcance, añadir analíticas por proceso, mejorar rendimiento y ampliar las familias normativas. Gracias; quedamos atentos a sus preguntas.",
+      "seconds": 15
+        }
+      ],
+      "actions": [
+        "Mostrar el índice de entrega. Responder preguntas con los documentos enlazados y distinguir publicación técnica de aceptación académica."
+      ],
+      "transition": "Continúa la sesión de preguntas."
     }
   ]
 }

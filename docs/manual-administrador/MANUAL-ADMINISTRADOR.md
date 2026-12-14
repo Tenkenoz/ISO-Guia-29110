@@ -1,6 +1,8 @@
 # Manual del administrador — ISO-Guía 29110
 
-Versión 0.1 · Sprint 3 · Responsable: Jonathan Jaguaco
+Versión 0.2 · Sprint 3 · Autor original: Jonathan Jaguaco; actualización de integración: Erick Obando
+
+Base publicada: main b00a7b6/V11. Ampliación de checklists en PR #72, probada localmente: 78 ítems académicos para 14 partes. La importación no marca VALIDADO automáticamente y su reaplicación conserva las bajas y estados de revisión. Los fixtures DEMO quedan guardados pero inactivos; no se borran respuestas ni evidencias históricas.
 Módulo M7 / RF-15 · Rama `feature/jonathan-s3-integral`
 
 ## 1. Propósito

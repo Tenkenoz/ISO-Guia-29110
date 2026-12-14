@@ -1,5 +1,9 @@
 # Erick — aceptación técnica local de Sprint 3, fase E (#17)
 
+> Estado vigente:base publicada b00a7b6/V11; ampliación78 ítems/14 partes en PR72. Ver IP-01 y evidence/s3-checklists para125 pruebas backend/140 frontend/36 integradas y220 muestras locales. El contenido inferior registra una ejecución anterior; no es el estado pendiente de los PR ya integrados.
+
+## Registro histórico conservado
+
 ## Alcance y estado
 
 Implementados RF-09/RF-10 (métricas/estados), RF-11 (tablero) y RF-13/M6 (PDF y XLSX). Base integrada: `c60d5e9`, que incluye S2 y los PR parciales #52/#53 de Carlos. **Estado: pruebas locales ejecutadas; revisión de otro integrante y merge a develop pendientes.** No cierra #17 ni sustituye la fase F, la aceptación académica o el trabajo de #15/#16/#23.

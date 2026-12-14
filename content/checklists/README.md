@@ -1,15 +1,7 @@
-# Estado del contenido de checklists
+# Inventario de checklists
 
-## Pendiente de fuente aprobada
+R__04_checklists_normativos.sql contiene78 ítems académicos trazables:13 del ejemplo de Tabla7 y cinco por otra parte, cubriendo14 fichas. No equivale al inventario completo del texto normativo ISO. Ver CHK-01 para fuente y límites.
 
-No se recibió ni se encontró en el repositorio una fuente documental aprobada para construir el inventario normativo pedido por Issue #16. Por tanto, no se cargan paráfrasis, tareas ni evidencias esperadas como si fueran texto oficial de ISO/IEC 29110.
+Cada ítem incluye proceso, actividad, tarea, evidencia y referencia. Se carga PENDIENTE_VALIDACION; VALIDADO requiere revisión suficiente, no una asignación automática del importador. Las revisiones y bajas administrativas se conservan al reaplicar la semilla.
 
-Las 14 partes de Tabla 6 (GP.1–GP.4, IS.1–IS.6 y las partes restantes) y el mínimo de cinco ítems para las otras normas permanecen pendientes de contrastar con la fuente y la edición correctas. La Issue #16 incorpora campos de trazabilidad (`proceso`, `actividad`, `tarea`, `evidencia_esperada`, fuente y referencia) y estado de validación:
-
-- `PENDIENTE_VALIDACION`: valor inicial; fuente y contenido no han sido aprobados.
-- `VALIDADO`: reservado para datos revisados con fuente verificable.
-- `DEMO_NO_NORMATIVO`: fixture sintético exclusivo del perfil `demo`, no se debe utilizar para determinar conformidad.
-
-No cambiar un ítem a `VALIDADO` sin anotar fuente, referencia verificable, edición y revisión humana. La migración V8 no fabrica ítems ni altera la estructura vigente norma → apartado → ítem.
-
-Para completar el inventario se necesitan los documentos o referencias de Tabla 6 aprobados por el equipo docente/proyecto. Hasta recibirlos, queda bloqueada la carga normativa, no el desarrollo del esquema de trazabilidad ni el flujo técnico de evaluación.
+Los fixtures DEMO_NO_NORMATIVO se guardan inactivos para conservar historia sin contaminar nuevas evaluaciones académicas. No se redistribuye texto protegido.

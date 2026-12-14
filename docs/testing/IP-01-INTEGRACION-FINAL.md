@@ -1,3 +1,34 @@
+# IP-01 — Integración con checklists ampliados
+
+Fecha:13/12/2026. Código probado:9441b38; base publicada main b00a7b6 con V11. PR #72 revisa la ampliación; no se declara desplegada antes de integración/promoción.
+
+## Resultado actual
+
+- 125 pruebas backend, 0 fallos/errores/omitidas; incluye tres regresiones PostgreSQL nuevas.
+- 140 pruebas frontend, lint 0 errores/19 advertencias y build correcto.
+- 36 comprobaciones PostgreSQL/HTTP/Chromium reales, sin sustituir evidencia/acciones por SQL.
+- 14 listas y 78 ítems académicos:13 del ejemplo de Tabla 7 y cinco por otra parte; cobertura y procedencia en evidence/s3-checklists/.
+- Evidencias database V11, recuperación tras reinicio, PDF/XLSX abiertos con parsers y descripción de acción presente.
+- 220 muestras de rendimiento en dos ciclos de navegador; datos CSV/JSON y entorno identificados. Diagnóstico local, no RNF04 de laboratorio.
+
+## Defectos de la carga nueva
+
+1. Autovalidación de 78 filas sin revisión independiente:corregida a PENDIENTE_VALIDACION.
+2. Reaplicar semilla reactivaba bajas y sobrescribía revisión:corregido, se conserva la decisión administrativa.
+3. Perfil demo mezclaba cuatro fixtures:se conservan inactivos, sin eliminar respuestas/evidencias/cierres.
+
+RED:3 fallos reproducidos; GREEN:3 regresiones PostgreSQL aprobadas. Los errores iniciales de infraestructura/URL del harness no se contaron como defectos del producto.
+
+## Alcance y repetición
+
+Guía docente:fuente directa para 13 paráfrasis de Tabla 7; los 65 controles restantes son preparación/conocimiento, no certificación de todas las tareas ISO. Revisión normativa, equipo externo, laboratorio y aceptación conservan su criterio.
+
+Con JAVA_HOME JDK21 y Docker:backend ./mvnw -B clean verify; frontend npm ci, npm run lint, npm test, npm run build. Desde raíz:ISOGUIA_MEASURE_RNF04=1 python tests/e2e/erick_final_integration.py, con requests/playwright/pypdf/openpyxl y Chromium. No subir runtime logs con secretos.
+
+---
+
+## Registro anterior conservado como histórico
+
 # IP-01 — Informe de pruebas de integración final
 
 Fecha: 13/12/2026. Responsable técnico: Erick Obando con asistencia de Hermes. No se atribuye ejecución manual a otro integrante.

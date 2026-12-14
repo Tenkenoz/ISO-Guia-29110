@@ -125,7 +125,8 @@ La guía sugiere guardar el contenido de las normas y de las listas en la base d
 - **Dónde está:** tablas `familia`, `norma`, `relacion_norma`, `apartado` e `item_verificacion` (ver [DIS-01](DIS-01-modelo-fisico.md)). Otra familia de normas se agrega con filas nuevas, sin cambiar código.
 - **Cómo se carga:** scripts SQL repetibles de Flyway (`R__01` familia, `R__02` catálogo, `R__02z` mapa, `R__03` relaciones) versionados en Git. Flyway vuelve a aplicar un repetible cuando cambia su contenido.
 - **Cómo se revisa:** el texto de cada ficha y su cita están en `R__02_catalogo_iso29110.sql` y se leen sin compilar nada. Cambiar ese archivo no exige recompilar el código Java, pero sí reconstruir la imagen del backend, porque los scripts viajan dentro del JAR. La edición desde la aplicación corresponde a M7 (pendiente en #23).
-- **Lista de verificación de demostración:** el perfil `demo` carga `db/demo/R__03_checklist_demo.sql`, con ítems sintéticos y no normativos para 29110-5-1-2; sirve para probar evaluaciones, métricas e historial. El checklist normativo está pendiente en [#20](https://github.com/Tenkenoz/ISO-Guia-29110/issues/20).
+- **Listas académicas ampliadas:** R__04 carga78 ítems en14 partes (13 del ejemplo de Tabla7 y cinco por otra parte) sin perfil demo. Los fixtures antiguos se conservan inactivos; no se borran respuestas ni cierres históricos. Cada ítem conserva procedencia y revisión; la carga no se autoetiqueta VALIDADO ni equivale al texto íntegro ISO. Ampliación probada y en revisión PR72, no declarada desplegada.
+- **Persistencia V11:** hosting gratuito puede almacenar bytes de evidencias en PostgreSQL con EVIDENCE_STORAGE_MODE=database; local puede usar filesystem protegido. Cambiar el modo no importa automáticamente archivos antiguos.
 
 ### 2.3 Diagrama
 

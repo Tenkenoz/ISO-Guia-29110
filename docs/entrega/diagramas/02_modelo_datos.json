@@ -1,0 +1,218 @@
+{
+  "title": "Datos: relaciones normativas y ciclo de evaluación",
+  "nodes": [
+    {
+      "key": "fam",
+      "x": 35,
+      "y": 160,
+      "w": 300,
+      "h": 120,
+      "title": "Familia",
+      "body": "Agrupa el catálogo",
+      "color": "#087F8C"
+    },
+    {
+      "key": "norma",
+      "x": 395,
+      "y": 160,
+      "w": 300,
+      "h": 120,
+      "title": "Norma",
+      "body": "Una parte del perfil",
+      "color": "#087F8C"
+    },
+    {
+      "key": "sec",
+      "x": 755,
+      "y": 160,
+      "w": 300,
+      "h": 120,
+      "title": "Apartado",
+      "body": "Organiza ítems",
+      "color": "#087F8C"
+    },
+    {
+      "key": "item",
+      "x": 1115,
+      "y": 160,
+      "w": 300,
+      "h": 120,
+      "title": "Ítem",
+      "body": "Unidad verificable",
+      "color": "#087F8C"
+    },
+    {
+      "key": "user",
+      "x": 35,
+      "y": 445,
+      "w": 300,
+      "h": 120,
+      "title": "Usuario",
+      "body": "Identidad + rol",
+      "color": "#087F8C"
+    },
+    {
+      "key": "org",
+      "x": 395,
+      "y": 445,
+      "w": 300,
+      "h": 120,
+      "title": "Organización",
+      "body": "Nombre, tamaño, perfil",
+      "color": "#087F8C"
+    },
+    {
+      "key": "eval",
+      "x": 755,
+      "y": 445,
+      "w": 300,
+      "h": 120,
+      "title": "Evaluación",
+      "body": "Norma, dueño y estado",
+      "color": "#087F8C"
+    },
+    {
+      "key": "resp",
+      "x": 1115,
+      "y": 445,
+      "w": 300,
+      "h": 120,
+      "title": "Respuesta",
+      "body": "C / P / NC / NA",
+      "color": "#087F8C"
+    },
+    {
+      "key": "action",
+      "x": 755,
+      "y": 730,
+      "w": 300,
+      "h": 120,
+      "title": "Acción de mejora",
+      "body": "0..1 por respuesta\nCon historial",
+      "color": "#087F8C"
+    },
+    {
+      "key": "ev",
+      "x": 1115,
+      "y": 730,
+      "w": 300,
+      "h": 120,
+      "title": "Evidencias",
+      "body": "0..N por respuesta\nArchivo o enlace",
+      "color": "#087F8C"
+    }
+  ],
+  "edges": [
+    {
+      "a": "fam",
+      "b": "norma",
+      "label": "1 → N",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "norma",
+      "b": "sec",
+      "label": "1 → N",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "sec",
+      "b": "item",
+      "label": "1 → N",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "org",
+      "b": "eval",
+      "label": "1 → N",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "eval",
+      "b": "resp",
+      "label": "1 → N",
+      "sidea": "right",
+      "sideb": "left",
+      "via": null
+    },
+    {
+      "a": "item",
+      "b": "resp",
+      "label": "1 → N",
+      "sidea": "bottom",
+      "sideb": "top",
+      "via": null
+    },
+    {
+      "a": "norma",
+      "b": "eval",
+      "label": "1 → N",
+      "sidea": "bottom",
+      "sideb": "top",
+      "via": [
+        [
+          545,
+          350
+        ],
+        [
+          905,
+          350
+        ]
+      ]
+    },
+    {
+      "a": "user",
+      "b": "eval",
+      "label": "evaluador · 1 → N",
+      "sidea": "bottom",
+      "sideb": "bottom",
+      "via": [
+        [
+          185,
+          650
+        ],
+        [
+          905,
+          650
+        ]
+      ]
+    },
+    {
+      "a": "resp",
+      "b": "ev",
+      "label": "1 → N",
+      "sidea": "bottom",
+      "sideb": "top",
+      "via": null
+    },
+    {
+      "a": "resp",
+      "b": "action",
+      "label": "1 → 0..1",
+      "sidea": "left",
+      "sideb": "top",
+      "via": [
+        [
+          1060,
+          505
+        ],
+        [
+          1060,
+          675
+        ],
+        [
+          905,
+          675
+        ]
+      ]
+    }
+  ]
+}
