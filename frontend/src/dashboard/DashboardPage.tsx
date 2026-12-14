@@ -32,6 +32,17 @@ function mensajeError(error: unknown, porDefecto: string): string {
   return error instanceof Error && error.message ? error.message : porDefecto
 }
 
+const ETIQUETAS_ACCION: Record<string, string> = {
+  ABIERTA: 'Abierta',
+  EN_CURSO: 'En curso',
+  CERRADA: 'Cerrada',
+  CANCELADA: 'Cancelada',
+}
+
+function estadoAccionTexto(estado: string | null | undefined): string {
+  return estado ? ETIQUETAS_ACCION[estado] ?? estado : 'Sin acción'
+}
+
 function BarraAccesible({
   etiqueta,
   porcentaje,
@@ -272,6 +283,9 @@ function Desglose({
                 <th scope="col">Enunciado</th>
                 <th scope="col">Observación</th>
                 <th scope="col">Acción de mejora</th>
+                <th scope="col">Responsable</th>
+                <th scope="col">Fecha objetivo</th>
+                <th scope="col">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -287,7 +301,7 @@ function Desglose({
 }
 
 function GapRow({ brecha }: { brecha: Gap }) {
-  const accion = brecha.improvementAction?.description ?? brecha.actionText ?? null
+  const accion = brecha.improvementAction
   return (
     <tr>
       <td>{brecha.itemCode}</td>
@@ -297,7 +311,10 @@ function GapRow({ brecha }: { brecha: Gap }) {
       </td>
       <td>{brecha.statement}</td>
       <td>{brecha.observation ?? '—'}</td>
-      <td>{accion ?? 'Pendiente de registrar'}</td>
+      <td>{accion?.description ?? brecha.actionText ?? 'Pendiente de registrar'}</td>
+      <td>{accion?.responsible ?? '—'}</td>
+      <td>{accion?.dueDate ? diaTexto(accion.dueDate) : '—'}</td>
+      <td>{estadoAccionTexto(accion?.status)}</td>
     </tr>
   )
 }

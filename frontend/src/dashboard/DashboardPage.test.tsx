@@ -92,7 +92,14 @@ const gaps: Gap[] = [
   {
     itemId: 12, itemCode: 'ITEM-02', sectionCode: 'SEC-2',
     statement: 'La evidencia está incompleta', value: 'P',
-    observation: null, improvementAction: null, actionText: null,
+    observation: null,
+    improvementAction: {
+      description: 'Cargar la evidencia faltante',
+      responsible: 'Sebastián Lasso',
+      dueDate: '2026-12-20',
+      status: 'EN_CURSO',
+    },
+    actionText: null,
   },
 ]
 
@@ -125,7 +132,7 @@ afterEach(() => {
 })
 
 describe('DashboardPage', () => {
-  it('muestra métricas del servidor, tendencia, desglose accesible y brechas con aviso de edición pendiente', async () => {
+  it('muestra métricas del servidor, tendencia, desglose accesible y brechas en solo lectura', async () => {
     renderPage()
 
     expect(await screen.findByRole('heading', { name: 'Tablero y reportes' })).toBeInTheDocument()
@@ -151,6 +158,11 @@ describe('DashboardPage', () => {
     expect(within(brechas).getByText('ITEM-01')).toBeInTheDocument()
     expect(within(brechas).getByText('Revisar y aprobar el plan')).toBeInTheDocument()
     expect(within(brechas).getByText('Falta firma')).toBeInTheDocument()
+    expect(within(brechas).getByText('Cargar la evidencia faltante')).toBeInTheDocument()
+    expect(within(brechas).getByText('Sebastián Lasso')).toBeInTheDocument()
+    expect(within(brechas).getByText('20/12/2026')).toBeInTheDocument()
+    expect(within(brechas).getByText('En curso')).toBeInTheDocument()
+    expect(within(brechas).getByText('Sin acción')).toBeInTheDocument()
     expect(screen.getByText(/la edición de acciones y evidencias se realiza en la ficha de evaluación/i)).toBeInTheDocument()
     expect(screen.getAllByText(/DEMO/i).length).toBeGreaterThan(0)
   })
